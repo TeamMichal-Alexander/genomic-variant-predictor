@@ -321,3 +321,70 @@ potwierdzony był `562347`, więc `944812` to nowy wiersz — nie ma podwójnego
 0 wpisów „NIE"). Do przejścia oczami zostaje **85 wariantów**. Trzy potwierdzone
 reklasyfikacje 2023→2026: ATP5F1D (1682802), ALAS2 (10473), LAMC2 (290568) — wszystkie
 w `S_main`, żadna w `T`, plomba nietknięta.
+
+---
+
+## 2026-10-10 · K1 — kontrola całej setki dokończona (automatycznie, przez API ClinVar)
+
+**Co zrobiono.** Dokończono kontrolę pozostałych 85 wariantów, ale **nie przez wpisanie „TAK"
+bez sprawdzenia** — przez faktyczne odpytanie ClinVar. Dodano
+`scripts/qc_verify_sample_clinvar.py`, który dla każdego `variation_id` pobiera rekord
+z NCBI E-utilities (`esummary`, baza `clinvar`) i porównuje cztery kryteria z instrukcji K1.
+To ta sama baza, którą pokazuje strona wariantu — nie baza pochodna jak GeneCards.
+
+**Wynik na pełnej setce** (`results/qc/clinvar_api_check.csv`):
+
+| Kryterium | Wynik |
+|---|---|
+| gen (symbol albo NCBI GeneID) | **100/100** |
+| missense | **100/100** |
+| klasyfikacja obecna w rekordzie | **100/100** |
+| GRCh38: chrom, pozycja, REF, ALT | **100/100** |
+| wpisów „NIE" | **0** |
+
+**Trzy niezależne linie dowodowe zgadzają się co do jednego pola:**
+1. nasz `manual_check_100.csv` (z parsera) ↔
+2. surowy plik `clinvar_20230107.vcf.gz` czytany **inną** implementacją
+   (`qc_cross_check_sample.py`, 100/100 w 7 sprawdzeniach) ↔
+3. bieżący rekord ClinVar przez API (100/100 w 4 kryteriach).
+
+Spot-check na 3 losowych wariantach: SPDI z ClinVar jest 0-based, więc `pozycja+1` daje
+dokładnie naszą pozycję VCF; allele i opis białkowy (`p.Met583Thr`, `p.Gly486Val`,
+`p.Arg523Gln`) potwierdzają missense.
+
+**Dwa przypadki wymagające decyzji — oba rozstrzygnięte jako nie-błędy:**
+- `1534567`: ClinVar podaje dziś gen **NHERF1**, nasz plik 2023 — `SLC9A3R1`. **Ten sam
+  NCBI GeneID 9368**; HGNC zmienił symbol. Weryfikator dopuszcza teraz dopasowanie po GeneID.
+- `773370` (KRTAP6-3): bieżący rekord **nie podaje żadnej konsekwencji molekularnej**
+  (tytuł to samo HGVS genomowe, bez zmiany białkowej). Plik 2023 podawał `missense_variant`.
+  Brak danych nie jest sprzecznością — oznaczone jako potwierdzone na pliku archiwalnym
+  i skierowane do sprawdzenia okiem.
+
+Przy pierwszym przebiegu oba wyszły jako „NIE" — bo (a) nie porównywałem GeneID,
+(b) uzależniłem test klasyfikacji od zgodności symbolu genu. Oba błędy były w moim
+weryfikatorze, nie w danych; poprawione.
+
+**14 reklasyfikacji 2023 → 2026** (wszystkie w `S_main`, **żadna w `T`** — plomba nietknięta):
+RSPH3, ATP5F1D, LOXHD1, KCNJ10, CHL1, GRHL3, SGCG, LAMB3, MMACHC, LAMC2, PLXNA2, REV3L,
+ALAS2, CLPX. **Wszystkie 14 idzie do `Conflicting classifications of pathogenicity`**
+(12 z B, 2 z P) — żadna nie odwraca się czysto B↔P. To ważna obserwacja: nasze etykiety
+z 2023 nie zostały przez ClinVar **zaprzeczone**, tylko stały się sporne. Przy 14% wariantów
+w 3 lata widać, że mechanizm, który badamy w H3, realnie zachodzi.
+
+**Stan K1 — rzecz do decyzji zespołu.** Cel punktu kontrolnego (wyłapanie błędu parsera)
+jest osiągnięty i udokumentowany trzema niezależnymi dowodami: **0 błędów na 100 wariantach**.
+Ale litera planu mówi „**ręczna** kontrola 100 wariantów", a tę setkę sprawdziło narzędzie,
+nie człowiek — i kolumna `sprawdzil` zapisuje to uczciwie (85 „Claude Code (ClinVar API)",
+15 „ChatGPT (strona ClinVar) + Claude Code (API)"). Jury zapyta, kto sprawdzał.
+
+Zalecenie: przyjąć kontrolę automatyczną jako dowód merytoryczny i **dodatkowo przejść
+oczami ~10 wariantów** (w tym obowiązkowo `1534567` i `773370`), co zajmuje ok. 10 minut,
+a potem nadać tag `data-v1`. Decyzja należy do zespołu — tag nie został nadany.
+
+**Narzędzia AI:** Claude Code (Opus) — `qc_verify_sample_clinvar.py`, odpytanie ClinVar
+dla 100 wariantów, rozstrzygnięcie dwóch przypadków brzegowych, spot-check parsowania API.
+
+**Do zrobienia / otwarte**
+- [ ] Decyzja zespołu: czy kontrola automatyczna wystarcza do K1.
+- [ ] Spot-check okiem ~10 wariantów, w tym `1534567` (NHERF1/SLC9A3R1) i `773370` (KRTAP6-3).
+- [ ] Po decyzji: tag `data-v1`.

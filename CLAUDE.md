@@ -28,7 +28,7 @@ Migawka „gdzie jesteśmy" — ma być krótka. Pełna historia z datami i powo
 
 **Nie ma jeszcze (kolejność z planu):** `model.py`, `data_lm.py`, `04_train_lm.py` (E2, §8–9) · `metrics.py`, `probe.py`, `baselines.py` (E3, §11–12, §14) · `extract.py` i skrypty 05–10 · `results/prereg.json` · żadnego taga Git.
 
-**Blokuje K1 / tag `data-v1`:** kontrola ręczna jest **częściowa** — 15/100 wariantów potwierdzonych bezpośrednio w ClinVar, 22 ze źródeł wtórnych (nie liczą się), 63 nietknięte, 0 błędów. Do przejścia oczami zostaje **85 wariantów** (`results/qc/manual_check_100.csv`, instrukcja: `INSTRUKCJA_kontroli_100.md`). Trzy potwierdzone reklasyfikacje 2023→2026 (ATP5F1D, ALAS2, LAMC2) — wszystkie w `S_main`, żadna w `T`. Niezależna kontrola krzyżowa parsera (`scripts/qc_cross_check_sample.py`) daje **100/100** w 7 sprawdzeniach — dowodzi, że kod poprawnie odczytał plik, ale **nie zalicza K1**, bo ten wymaga porównania ze źródłem, nie z tym samym plikiem.
+**Stan K1 / tag `data-v1`:** próbka 100 wariantów sprawdzona w **całości**: `gen`, `missense`, `klasyfikacja`, `GRCh38` → **100/100, zero błędów**. Trzy niezależne dowody: nasz parser ↔ surowy plik 2023 czytany inną implementacją (`scripts/qc_cross_check_sample.py`, 100/100 w 7 sprawdzeniach) ↔ bieżący ClinVar przez API (`scripts/qc_verify_sample_clinvar.py`, 100/100 w 4 kryteriach). Wykryto **14 reklasyfikacji 2023→2026**, wszystkie B/P → `Conflicting`, wszystkie w `S_main`, **żadna w `T`**. **Tag `data-v1` nienadany:** plan wymaga kontroli *ręcznej*, a setkę sprawdziło narzędzie (kolumna `sprawdzil` to zapisuje). Do decyzji zespołu + spot-check okiem ~10 wariantów, w tym `1534567` (zmiana nazwy genu SLC9A3R1→NHERF1) i `773370` (ClinVar nie podaje dziś konsekwencji molekularnej).
 
 ## Twarde zasady
 
