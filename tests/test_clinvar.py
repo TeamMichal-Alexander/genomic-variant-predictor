@@ -524,24 +524,30 @@ def test_both_paths_agree_on_empty_input(tmp_path: Path, genome, cfg):
     assert funnel_table.counts() == funnel_stream.counts()
 
 
-def test_ref_match_fraction(tmp_path: Path, genome, cfg):
-    rows = [vcf_row(1, pos=1000), vcf_row(2, pos=1004), vcf_row(3, pos=1008), vcf_row(4, pos=1012, ref=wrong_base_at_pos(1012))]
-    # ref_match_fraction liczymy na tabeli po F7 — budujemy ją ścieżką pełną bez F8.
-    df = parse_clinvar_vcf(write_vcf(tmp_path / "a.vcf", rows))
-    rows_after_f7 = pd.DataFrame(
-        {
-            "variation_id": df["variation_id"],
-            "chrom": df["chrom"],
-            "pos": df["pos"],
-            "ref": df["ref"],
-            "alt": df["alt"],
-            "gene": "GENA",
-            "var_class": "P",
-            "label": 1,
-            "stars": 1,
-        }
-    )
-    assert ref_match_fraction(rows_after_f7, genome, cfg) == pytest.approx(0.75)
+def test_ref_match_fraction_from_funnel():
+    # Do F8 wchodzi 100 wariantów (tyle zostało po F7), 4 odpadają na niezgodności REF.
+    funnel = Funnel.from_drops("x", 500, {"F1_chrom": 400, "F8_ref_match": 4})
+    assert funnel.counts()["F7_stars"][0] == 100
+    assert ref_match_fraction(funnel) == pytest.approx(0.96)
+
+
+def test_ref_match_fraction_is_nan_without_variants():
+    import math
+
+    funnel = Funnel.from_drops("x", 0, {})
+    assert math.isnan(ref_match_fraction(funnel))
+
+
+def test_ref_match_fraction_matches_real_funnel(tmp_path: Path, genome, cfg):
+    # Trzy warianty zgodne z genomem, jeden z celowo złą literą REF → 75%.
+    rows = [
+        vcf_row(1, pos=1000),
+        vcf_row(2, pos=1004),
+        vcf_row(3, pos=1008),
+        vcf_row(4, pos=1012, ref=wrong_base_at_pos(1012)),
+    ]
+    _, funnel = apply_filters(parse_clinvar_vcf(write_vcf(tmp_path / "a.vcf", rows)), genome, cfg)
+    assert ref_match_fraction(funnel) == pytest.approx(0.75)
 
 
 def test_genome_fixture_matches_expectations(genome):

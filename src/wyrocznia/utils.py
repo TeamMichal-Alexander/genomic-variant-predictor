@@ -137,6 +137,30 @@ def read_vcf_file_date(path: str | Path) -> str | None:
     return None
 
 
+def df_to_markdown(df: Any, floatfmt: str = "{:.4g}") -> str:
+    """Tabela `DataFrame` jako markdown, bez zależności od `tabulate`.
+
+    `DataFrame.to_markdown()` wymaga biblioteki `tabulate`, której nie ma
+    w `requirements.txt` — a raportów jakości nie warto okupować nową zależnością (§2).
+    """
+    columns = [str(c) for c in df.columns]
+
+    def fmt(value: Any) -> str:
+        if value is None:
+            return ""
+        if isinstance(value, float):
+            return "" if value != value else floatfmt.format(value)  # NaN → pusto
+        return str(value)
+
+    rows = [[fmt(v) for v in record] for record in df.itertuples(index=False, name=None)]
+    widths = [max(len(columns[i]), *(len(r[i]) for r in rows)) if rows else len(columns[i]) for i in range(len(columns))]
+
+    header = "| " + " | ".join(c.ljust(w) for c, w in zip(columns, widths)) + " |"
+    divider = "|" + "|".join("-" * (w + 2) for w in widths) + "|"
+    body = ["| " + " | ".join(v.ljust(w) for v, w in zip(row, widths)) + " |" for row in rows]
+    return "\n".join([header, divider, *body])
+
+
 def _prefer_gz(paths: list[Path]) -> Path | None:
     """Z kilku plików tego samego wydania wybiera spakowany i najnowszy z nazwy.
 

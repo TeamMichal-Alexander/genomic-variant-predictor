@@ -138,3 +138,83 @@ pomijanie plików `.md5` i pierwszeństwo `.gz` nad wersją rozpakowaną).
 **Decyzja porządkowa:** katalogi `.claude/` (komendy i skille OpenSpec) oraz `openspec/config.yaml`
 commitujemy. Powód: to konfiguracja narzędzi, nie dane prywatne ani maszynowo-specyficzne
 (nie ma `settings.local.json`), a regulamin wymaga oddania kodu wraz z procedurą uruchomienia.
+
+---
+
+## 2026-10-10 · E1 Dane — zbiory S_main / T i okna DNA
+
+**Zrobione** (plan E1, zadania 1–6; artefakty OpenSpec w `openspec/changes/e1-dane-clinvar-okna/`)
+- `src/wyrocznia/clinvar.py`: parser ClinVar VCF w czystym Pythonie, normalizacja `CLNSIG`
+  do B/P/VUS, gwiazdki z `CLNREVSTAT`, filtry F1–F10 z lejkiem, audyt przecieku.
+- `src/wyrocznia/windows.py`: granice okna, sprawdzenie poprawności (treść F9), wycinanie
+  okien REF i liter ALT.
+- `scripts/02_build_variants.py` (zbiory + plomba + raport QC) i `scripts/03_build_windows.py`.
+- `tests/test_clinvar.py`, `tests/test_windows.py`, `tests/test_leakage.py`,
+  `tests/synthetic.py` (wspólny sztuczny genom i generator VCF). `pytest -q`: **181 passed**.
+
+**Liczby z pełnego przebiegu**
+
+| Wielkość | Wartość |
+|---|---|
+| ClinVar 2023 (`clinvar_20230107`) → po F1–F10 | 1 577 987 → **525 883** |
+| ClinVar 2026 (`clinvar_20261004`) → po F1–F10 | 4 588 517 → **2 075 953** |
+| `S_all` | **81 579** wariantów (53 443 B / 28 136 P), 7 602 genów |
+| `S_main` | **36 893** wariantów (31 292 B / 5 601 P), 6 478 genów |
+| `T` | **7 303** wariantów, 1 124 genów (etykiety zaplombowane) |
+| Zgodność litery REF z genomem | **100,00%** w obu wydaniach |
+| Okna | `windows_S.npy` (36 893 × 512), `windows_T.npy` (7 303 × 512) |
+
+Największe ubytki w lejku: F4 (missense bez splicingu) — 739 tys. w 2023 i 1,48 mln w 2026;
+F2 (tylko SNV) — 163 tys. i 324 tys. Filtry F8 i F9 nie odrzuciły **ani jednego** wariantu.
+Sprawdziliśmy to niezależnie: w zapisanych oknach jest zero liter N, REF zgadza się dla
+wszystkich 44 196 wierszy, a najmniejsza pozycja wariantu to 47 143 — warianty missense
+leżą w regionach kodujących, więc z natury są daleko od krawędzi chromosomów i od bloków N.
+Filtry działają (dowodzą tego testy na sztucznym genomie), tylko nie mają tu czego odrzucić.
+
+**Warunek K1:** zgodność REF 100% (próg ≥ 95%) — spełniony. Pozostaje **ręczna kontrola
+100 wariantów**: `results/qc/manual_check_100.csv` (po ~33 na osobę, kolumny do wypełnienia).
+
+**Decyzje**
+- *Zbiór T jest duży (7 303 ≫ próg 300)* — plan awaryjny z wydaniem ze stycznia 2022
+  **nie jest potrzebny**. `data.clinvar_archive_year` zostaje 2023.
+- *`S_main` to 45,2% `S_all`* (próg ostrzegawczy 30%) — wykluczenie genów `T` nie wymaga
+  analizy wrażliwości jako wyniku głównego. **Ale:** wykluczenie zmieniło balans klas
+  z 1,9:1 (B:P w `S_all`) na **5,6:1** w `S_main`, bo warianty chorobotwórcze skupiają się
+  w tych samych genach, w których ClinVar przeklasyfikował VUS-y. To wzmacnia decyzję z §12
+  o `class_weight="balanced"` i o AUC jako metryce głównej — dokładność byłaby tu bezużyteczna.
+- *Dwie ścieżki przetwarzania zamiast jednej z §6.1.* Powód: tabela z 4,6 mln rekordów
+  i sześcioma polami INFO jako napisami Pythona nie mieści się w pamięci. Ścieżka
+  tabelaryczna (`parse_clinvar_vcf` + `apply_filters`) została dokładnie jak w specyfikacji
+  i jest używana w testach; ścieżka strumieniowa (`parse_and_filter`) stosuje F1–F7 w trakcie
+  czytania. Filtry F1–F7 są predykatami jednego wiersza, więc wyniki muszą być identyczne —
+  i są, co sprawdza test `test_both_paths_agree`. **To jedyne odstępstwo od TECHNICAL w E1.**
+- *Gwiazdki dopasowujemy przedrostkiem dla rodzin wartości.* Powód: ClinVar zmienił słownictwo
+  między wydaniami (2023: `criteria_provided,_conflicting_interpretations`,
+  2026: `..._conflicting_classifications`). Lista dokładnych wartości cicho dawałaby 0 gwiazdek
+  i warianty wypadałyby w F7 bez śladu. Nieznana wartość = 0 gwiazdek **i ostrzeżenie w logu**;
+  w obu wydaniach nie wystąpiła ani raz (sprawdzone na pełnych plikach).
+- *Odsetek zgodności REF liczymy z lejka*, nie drugim przejściem po genomie — jedna droga
+  obliczenia zamiast dwóch, które mogłyby się rozjechać.
+- *Reguła okna żyje tylko w `windows.py`.* Filtr F9 w `clinvar.py` woła `valid_window_mask()`,
+  a konwencję „VCF jest 1-based" — `genome.bases_at()`. Gdyby reguła istniała w dwóch kopiach,
+  pierwsza zmiana rozmiaru okna rozjechałaby filtr z wycinaniem.
+- *Nie dodaliśmy `tabulate`* (wymaga go `DataFrame.to_markdown()`): zamiast nowej zależności
+  jest `utils.df_to_markdown()`.
+- *Taga `data-v1` nie nadajemy automatycznie.* Powód: K1 wymaga ręcznej kontroli 100/100
+  wariantów przez ludzi — kod nie może jej wykonać za zespół.
+
+**Plomba:** `data/sealed/T_labels_SEALED.parquet`, SHA-256
+`eef641bb26e1825a...` w `MANIFEST.json`. Zapis wykonał wyłącznie `02_build_variants.py`;
+skrypt wypisał tylko łączną liczność T, a `T_ids.parquet` ma dokładnie kolumny
+`variation_id, chrom, pos, ref, alt, gene` — bez żadnej etykiety (sprawdza to test).
+`tests/test_leakage.py` potwierdza na prawdziwych danych: zero wspólnych ID i zero wspólnych
+genów między `S_main` a `T`, żaden gen nie jest rozdzielony między foldy.
+
+**Narzędzia AI:** Claude Code (Opus) — artefakty OpenSpec (proposal, design, specs, tasks),
+`clinvar.py`, `windows.py`, skrypty 02–03, 181 testów, raport QC. Przebiegi na prawdziwych
+danych uruchomione lokalnie.
+
+**Do zrobienia / otwarte**
+- [ ] Ręczna kontrola 100 wariantów (`results/qc/manual_check_100.csv`) — po ~33 na osobę.
+- [ ] Po kontroli 100/100: tag `data-v1` i wpis, że dane są zamrożone (zmiana = nowy tag).
+- [ ] E2: `model.py` + test przyczynowości (§8, §17).

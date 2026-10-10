@@ -21,5 +21,5 @@
     "sha256": "4bff32d11c1757330d39b27605a6b2cbf0a81aa1213221f93988357064413581",
     "komentarz": "wydanie biezace (2026); po tagu data-v1 nie pobieramy ponownie"
   },
-  "sealed_labels_sha256": null
+  "sealed_labels_sha256": "eef641bb26e1825a6e1a080ce40afb3477ff46520b8f9ab236c1ec121f695306"
 }

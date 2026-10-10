@@ -1,0 +1,27 @@
+wydanie,krok,pozostalo,odrzucono,uwagi
+2023,wejscie,1577987,0,
+2023,F1_chrom,1575037,2950,
+2023,F2_snv,1411896,163141,
+2023,F3_germline,1362852,49044,brak pola ORIGIN: 2662
+2023,F4_missense,623696,739156,
+2023,F5_single_gene,576323,47373,
+2023,F6_class,540128,36195,
+2023,F7_stars,525883,14245,
+2023,F8_ref_match,525883,0,
+2023,F9_window,525883,0,
+2023,F10_duplicates,525883,0,"sprzeczne: 0, powtorzone: 0"
+biezace,wejscie,4588517,0,
+biezace,F1_chrom,4584633,3884,
+biezace,F2_snv,4260447,324186,
+biezace,F3_germline,3973936,286511,brak pola ORIGIN: 1624
+biezace,F4_missense,2490771,1483165,
+biezace,F5_single_gene,2216663,274108,
+biezace,F6_class,2105545,111118,
+biezace,F7_stars,2075953,29592,
+biezace,F8_ref_match,2075953,0,
+biezace,F9_window,2075953,0,
+biezace,F10_duplicates,2075953,0,"sprzeczne: 0, powtorzone: 0"
+zbiory,S_all,81579,0,
+zbiory,S_main,36893,0,
+zbiory,T,7303,0,
+zbiory,geny_S_main,6478,0,

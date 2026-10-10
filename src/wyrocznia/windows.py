@@ -52,6 +52,7 @@ def valid_window_mask(
     pos: np.ndarray,
     cfg: dict[str, Any],
     candidates: np.ndarray | None = None,
+    chunk: int = 100_000,
 ) -> np.ndarray:
     """Maska wariantów, dla których okno jest poprawne — treść filtru F9 (§6.2).
 
@@ -60,19 +61,25 @@ def valid_window_mask(
 
     `candidates` pozwala policzyć N tylko dla wybranych wierszy (np. tych, które przeszły F8) —
     reszta i tak jest odrzucona, a czytanie z `mmap` kosztuje.
+
+    Litery czytamy porcjami po `chunk` okien: jedna porcja to `chunk × window` bajtów,
+    więc przy 100 tys. okien jest to ~50 MB niezależnie od tego, ile wariantów ma chromosom.
     """
     window, _ = window_size(cfg)
     pos = np.asarray(pos, dtype=np.int64)
     start = window_starts(pos, cfg)
     fits = (start >= 0) & (start + window <= chrom_array.shape[0])
     if candidates is not None:
-        fits &= candidates
+        fits = fits & np.asarray(candidates, dtype=bool)
 
     ok = np.zeros(pos.shape, dtype=bool)
-    if fits.any():
-        # Fancy indexing: dla każdego okna bierzemy window kolejnych pozycji naraz.
-        block = chrom_array[start[fits][:, None] + np.arange(window)]
-        ok[fits] = ~(block == N_CODE).any(axis=1)
+    idx = np.flatnonzero(fits)
+    offsets = np.arange(window)
+    for lo in range(0, idx.size, chunk):
+        part = idx[lo : lo + chunk]
+        # Fancy indexing: dla każdego okna bierzemy `window` kolejnych pozycji naraz.
+        block = chrom_array[start[part][:, None] + offsets]
+        ok[part] = ~(block == N_CODE).any(axis=1)
     return ok
 
 

@@ -8,23 +8,27 @@ Uczniowski projekt badawczy (konkurs NAUKOLATEK): mały model językowy DNA (GPT
 
 Migawka „gdzie jesteśmy" — ma być krótka. Pełna historia z datami i powodami decyzji: `docs/dziennik.md`.
 
-**Ostatnia aktualizacja:** 2026-10-10 · etap **E0 zakończony**, następny: **E1 Dane** (§6) · `pytest -q`: 36 passed
+**Ostatnia aktualizacja:** 2026-10-10 · etap **E1 Dane zakończony**, następny: **E2 Model** (§8–9) · `pytest -q`: 181 passed
 
 | Moduł / skrypt | Stan |
 |---|---|
-| `utils.py` — `get_device`, `set_seed`, `load_config`, `resolve_path`, `write_meta`, `sha256_file`, `read_vcf_file_date`, `record_download` | gotowe + testy |
-| `genome.py` — kodowanie liter, parser FASTA, `encode_fasta_to_npy`, `base_at`, `reverse_complement`, `count_n`, `load_chrom` | gotowe + testy |
-| `scripts/00_download.sh` | gotowe; kontrola kompletności (`gzip -t` + md5, chromosomy w FASTA, ≥100 tys. wierszy VCF); do manifestu wpisuje tylko pliki, które ją przeszły; wydanie archiwalne vs bieżące rozstrzyga `find_clinvar_files()` wg `data.clinvar_archive_year` |
-| `scripts/01_prepare_genome.py` | gotowe, uruchomione na pełnym genomie (23 chromosomy, 3 031 042 417 nt, N 3,95% — kontrola §5 OK) |
-| `configs/default.yaml` | wszystkie parametry z §18 + dodana sekcja `paths` |
-| `tests/` | `test_genome.py`, `test_utils.py`, `test_sealed_access.py` |
+| `utils.py` — urządzenie, ziarna, config, `write_meta`, SHA-256, `find_clinvar_files`, `df_to_markdown` | gotowe + testy |
+| `genome.py` — kodowanie liter, parser FASTA, `base_at` / `bases_at`, `reverse_complement`, `load_chrom` | gotowe + testy |
+| `clinvar.py` — parser VCF, normalizacja `CLNSIG`, gwiazdki, filtry **F1–F10** + `Funnel`, `leakage_report` | gotowe + testy |
+| `windows.py` — `window_bounds`, `valid_window_mask` (treść F9), `extract_windows`, `make_alt_window` | gotowe + testy |
+| `scripts/00_download.sh`, `01_prepare_genome.py` | gotowe, uruchomione na pełnych danych |
+| `scripts/02_build_variants.py` (zbiory + plomba + raport QC), `03_build_windows.py` | gotowe, uruchomione |
+| `configs/default.yaml` | parametry z §18 + sekcje `paths`, `qc`, progi ostrzeżeń |
+| `tests/` | `test_genome`, `test_utils`, `test_clinvar`, `test_windows`, `test_leakage`, `test_sealed_access` + `synthetic.py` |
 | środowisko | Python 3.11.15, torch 2.14.1, MPS dostępne (`.venv`) |
 
-**Nie ma jeszcze (kolejność z planu):** `clinvar.py` + `02_build_variants.py` (E1, §6) · `windows.py` + `03_build_windows.py` (E1, §7) · `model.py`, `data_lm.py`, `04_train_lm.py` (E2, §8–9) · `metrics.py`, `probe.py`, `baselines.py` (E3, §11–12, §14) · `extract.py` i skrypty 05–10 · `results/prereg.json` · żadnego taga Git.
+**Dane gotowe na dysku:** genom 23 chromosomy / 3 031 042 417 nt · `S_all` 81 579 · **`S_main` 36 893** (31 292 B / 5 601 P, 6 478 genów, foldy 0–4) · **`T` 7 303** (etykiety zaplombowane) · `windows_S.npy` (36 893×512), `windows_T.npy` (7 303×512). Zgodność REF z genomem **100%**. Raport: `results/qc/data_report.md`.
 
-**E0 zakończony:** kompletne archiwa `.gz` przeszły `gzip -t`, md5, kontrolę chromosomów i próg VCF. Manifest zawiera genom, ClinVar 2023 (`1 577 987` rekordów) i ClinVar 2026 (`4 588 517` rekordów); przeliczone SHA-256 zgodne z plikami (3/3). Genom zakodowany: 23 chromosomy, `3 031 042 417 nt` (zgadza się ze znaną sumą GRCh38 dla chr1–22+X), N `3,95%`, najwięcej N na chr22 (22,9% — krótkie ramię akrocentryczne). Szczegóły: wpisy z 2026-10-10 w `docs/dziennik.md`.
+**Uwaga do modelowania:** `S_main` jest mocno niezrównoważone — **5,6:1** (B:P), bo wykluczenie genów `T` usunęło głównie warianty chorobotwórcze. Stąd AUC jako metryka główna i `class_weight="balanced"` w sondzie (§12).
 
-**Następne zadanie (E1, §6):** `src/wyrocznia/clinvar.py` — `parse_clinvar_vcf()` + `apply_filters()` (F1–F10, normalizacja `CLNSIG`, gwiazdki) i testy na ręcznym VCF. Oba wydania mają wszystkie pola INFO z §6.1 (`CLNSIG`, `CLNREVSTAT`, `CLNVC`, `MC`, `ORIGIN`, `GENEINFO`) — sprawdzone.
+**Nie ma jeszcze (kolejność z planu):** `model.py`, `data_lm.py`, `04_train_lm.py` (E2, §8–9) · `metrics.py`, `probe.py`, `baselines.py` (E3, §11–12, §14) · `extract.py` i skrypty 05–10 · `results/prereg.json` · żadnego taga Git.
+
+**Blokuje K1 / tag `data-v1`:** ręczna kontrola 100 wariantów — `results/qc/manual_check_100.csv` (po ~33 na osobę, kolumny do wypełnienia). Dopiero po 100/100 nadajemy tag `data-v1`; kod tego nie zrobi za zespół. Szczegóły i decyzje E1: wpis „E1 Dane" w `docs/dziennik.md`.
 
 ## Twarde zasady
 

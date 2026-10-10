@@ -23,6 +23,15 @@ data:
   # jest przewidzianym planem awaryjnym, gdy zbiór T wyjdzie za mały (< ~300) —
   # decyzja musi trafić do docs/dziennik.md PRZED ewaluacją.
   clinvar_archive_year: 2023
+  # Progi, przy których skrypt budowy zbiorów ma krzyknąć (§6.4, ryzyko z planu E1).
+  min_t_size: 300
+  min_s_main_fraction: 0.30
+
+qc:
+  # Losowa próbka wariantów do ręcznej kontroli przez zespół (E1, zadanie 6).
+  sample_size: 100
+  sample_seed: 0
+  clinvar_url: "https://www.ncbi.nlm.nih.gov/clinvar/variation/{variation_id}/"
 
 model:
   vocab_size: 5

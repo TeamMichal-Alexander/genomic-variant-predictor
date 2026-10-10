@@ -508,20 +508,42 @@ def parse_and_filter(
     return _finalize(kept), Funnel.from_drops(label, total, drops, notes)
 
 
-def ref_match_fraction(
-    df: pd.DataFrame,
-    genome: dict[str, np.ndarray],
-    cfg: dict[str, Any],
-) -> float:
-    """Odsetek wariantów, których litera REF zgadza się z genomem (warunek K1 ≥ 95%).
+def leakage_report(s_main: pd.DataFrame, t_ids: pd.DataFrame) -> dict[str, list]:
+    """Audyt przecieku między zbiorem treningowym a testem czasowym (§13.4, §17).
 
-    Liczony na tabeli po F7, czyli przed odrzuceniem niezgodnych — dokładnie tak, jak
-    wymaga punkt kontrolny: „ile procent wariantów jest zgodnych z genomem”.
+    Zwraca trzy listy, które **muszą** być puste:
+
+    * `shared_ids` — te same warianty w `S_main` i `T`;
+    * `shared_genes` — ten sam gen po obu stronach (wniosek wymaga rozłączności genowej,
+      bo warianty jednego genu nie są niezależne);
+    * `genes_in_multiple_folds` — gen rozdzielony między foldy, co psułoby walidację krzyżową.
+
+    Funkcja tylko raportuje; decyzję „przerwać czy nie" podejmuje wołający (test albo
+    skrypt predykcji), żeby dało się ją użyć również do wypisania diagnostyki.
     """
-    if df.empty:
+    report: dict[str, list] = {
+        "shared_ids": sorted(set(s_main["variation_id"]) & set(t_ids["variation_id"])),
+        "shared_genes": sorted(set(s_main["gene"]) & set(t_ids["gene"])),
+        "genes_in_multiple_folds": [],
+    }
+    if "fold" in s_main.columns and len(s_main):
+        per_gene = s_main.groupby("gene")["fold"].nunique()
+        report["genes_in_multiple_folds"] = sorted(per_gene[per_gene > 1].index)
+    return report
+
+
+def ref_match_fraction(funnel: Funnel) -> float:
+    """Odsetek wariantów zgodnych z genomem — warunek punktu kontrolnego K1 (≥ ~95%).
+
+    Liczymy go z lejka, a nie drugim przejściem po genomie: mianownikiem jest liczba
+    wariantów wchodzących do F8 (czyli po F7), a licznikiem ta liczba minus odrzucenia
+    w F8. Jedna droga obliczenia = brak ryzyka, że dwie się rozjadą.
+    """
+    counts = funnel.counts()
+    entering_f8 = counts["F7_stars"][0]
+    if entering_f8 == 0:
         return float("nan")
-    _, dropped_ref, _ = _apply_genome_filters(df, genome, cfg)
-    return (len(df) - dropped_ref) / len(df)
+    return (entering_f8 - counts["F8_ref_match"][1]) / entering_f8
 
 
 __all__ = [
