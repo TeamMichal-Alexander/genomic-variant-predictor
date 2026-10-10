@@ -1,101 +1,101 @@
 variation_id,chrom,pos,ref,alt,gene,klasa_2023,stars,link_clinvar,sprawdzil,gen_zgodny,missense_zgodny,klasyfikacja_zgodna,ref_zgodny,uwagi
-103355,16,3563450,C,T,NLRC3,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/103355/,,,,,,
-66094,6,98875423,T,C,FBXL4,P (chorobotworczy),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/66094/,,,,,,
-781358,18,36159822,T,C,ELP2,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/781358/,,,,,,
-1098725,12,132730124,C,T,ANKLE2,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/1098725/,,,,,,
-224872,1,218436119,C,T,TGFB2,P (chorobotworczy),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/224872/,,,,,,
-1164523,8,144059941,C,T,OPLAH,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1164523/,,,,,,
-944812,16,56885363,C,T,SLC12A3,P (chorobotworczy),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/944812/,,,,,,
-707756,2,196841356,T,C,PGAP1,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/707756/,,,,,,
-770862,1,223814261,G,A,TP53BP2,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/770862/,,,,,,
-988032,16,88811842,G,A,APRT,P (chorobotworczy),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/988032/,,,,,,
-1137539,14,65077917,C,T,MAX,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1137539/,,,,,,
-402664,1,225377313,T,C,DNAH14,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/402664/,,,,,,
-788204,6,158986418,C,T,RSPH3,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/788204/,,,,,,
-258951,1,158623057,G,A,SPTA1,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/258951/,,,,,,
-788220,2,241126835,C,T,PASK,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/788220/,,,,,,
-1682802,19,1241875,C,T,ATP5F1D,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1682802/,,,,,,
-713756,10,98429811,C,T,HPS1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/713756/,,,,,,
-723604,18,46507684,T,G,LOXHD1,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/723604/,,,,,,
-562347,16,56887937,G,A,SLC12A3,P (chorobotworczy),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/562347/,,,,,,
-702299,2,44359640,G,T,PREPL,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/702299/,,,,,,
-1335935,1,160042418,C,T,KCNJ10,P (chorobotworczy),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1335935/,,,,,,
-167605,14,21326062,C,T,RPGRIP1,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/167605/,,,,,,
-746282,2,219214964,G,C,ABCB6,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/746282/,,,,,,
-1233474,7,113879741,C,T,PPP1R3A,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/1233474/,,,,,,
-1166617,16,77295093,C,A,ADAMTS18,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1166617/,,,,,,
-748581,12,52515154,C,T,KRT5,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/748581/,,,,,,
-1598609,3,134552002,G,T,CEP63,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1598609/,,,,,,
-745282,12,123804876,C,A,DNAH10,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/745282/,,,,,,
-402703,17,78426518,C,T,DNAH17,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/402703/,,,,,,
-727698,X,50308731,T,A,CCNB3,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/727698/,,,,,,
-1169634,3,189988973,G,A,P3H2,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1169634/,,,,,,
-242164,16,84177797,C,G,DNAAF1,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/242164/,,,,,,
-1414498,1,119712023,A,G,PHGDH,P (chorobotworczy),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1414498/,,,,,,
-710678,19,8085393,G,A,FBN3,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/710678/,,,,,,
-1127931,3,325995,T,C,CHL1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1127931/,,,,,,
-790883,17,50675684,G,A,ABCC3,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/790883/,,,,,,
-719502,12,52573525,G,A,KRT74,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/719502/,,,,,,
-749772,11,14819150,T,C,PDE3B,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/749772/,,,,,,
-1176531,7,6402360,C,G,RAC1,P (chorobotworczy),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1176531/,,,,,,
-788093,3,33124409,G,A,CRTAP,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/788093/,,,,,,
-1269634,3,171686688,C,A,PLD1,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/1269634/,,,,,,
-298457,10,99819195,T,G,ABCC2,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/298457/,,,,,,
-722207,13,114325313,C,T,CHAMP1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/722207/,,,,,,
-790225,1,24342226,C,T,GRHL3,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/790225/,,,,,,
-345537,3,45968581,C,A,FYCO1,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/345537/,,,,,,
-716309,10,104187334,G,A,CFAP43,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/716309/,,,,,,
-778587,12,26486222,G,A,ITPR2,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/778587/,,,,,,
-728614,8,11845144,T,G,CTSB,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/728614/,,,,,,
-788168,8,144056450,C,T,OPLAH,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/788168/,,,,,,
-735626,10,128106009,G,T,MKI67,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/735626/,,,,,,
-1235105,1,205169193,G,C,DSTYK,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/1235105/,,,,,,
-754786,X,68720352,C,T,STARD8,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/754786/,,,,,,
-733974,X,124894311,C,T,TENM1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/733974/,,,,,,
-530807,13,23279470,G,A,SGCG,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/530807/,,,,,,
-128656,16,89187483,C,T,CDH15,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/128656/,,,,,,
-681158,9,69336241,C,T,ENTREP1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/681158/,,,,,,
-776478,9,137020868,G,A,ABCA2,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/776478/,,,,,,
-733024,16,4902510,C,T,PPL,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/733024/,,,,,,
-763952,1,209626008,C,T,LAMB3,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/763952/,,,,,,
-459537,7,83367765,T,C,SEMA3E,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/459537/,,,,,,
-377133,14,66681169,G,T,GPHN,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/377133/,,,,,,
-781385,19,8951946,G,A,MUC16,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/781385/,,,,,,
-215333,22,50528552,T,A,TYMP,P (chorobotworczy),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/215333/,,,,,,
-788403,4,1655033,C,T,FAM53A,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/788403/,,,,,,
-732757,6,30685631,G,A,PPP1R18,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/732757/,,,,,,
-1127547,1,942228,C,G,SAMD11,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1127547/,,,,,,
-1541108,19,8591981,A,G,ADAMTS10,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1541108/,,,,,,
-1526424,16,11553678,T,A,LITAF,P (chorobotworczy),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1526424/,,,,,,
-1534567,17,74762108,C,T,SLC9A3R1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1534567/,,,,,,
-504775,9,100586048,G,A,CAVIN4,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/504775/,,,,,,
-775548,1,45508267,G,A,MMACHC,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/775548/,,,,,,
-773370,21,30592588,G,T,KRTAP6-3,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/773370/,,,,,,
-778168,4,186621773,T,C,FAT1,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/778168/,,,,,,
-720986,1,41510639,C,T,HIVEP3,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/720986/,,,,,,
-1331725,X,41218416,G,A,USP9X,P (chorobotworczy),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1331725/,,,,,,
-735186,17,4892427,A,C,MINK1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/735186/,,,,,,
-66688,8,24956493,G,C,NEFL,P (chorobotworczy),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/66688/,,,,,,
-290568,1,183218478,C,T,LAMC2,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/290568/,,,,,,
-1244815,12,52544536,C,T,KRT71,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/1244815/,,,,,,
-770351,4,20617111,G,A,SLIT2,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/770351/,,,,,,
-1789259,2,110677974,G,A,BUB1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1789259/,,,,,,
-723965,1,208210318,C,G,PLXNA2,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/723965/,,,,,,
-179963,X,83509292,G,A,POU3F4,P (chorobotworczy),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/179963/,,,,,,
-735806,6,111373137,G,A,REV3L,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/735806/,,,,,,
-770391,9,133108786,T,C,RALGDS,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/770391/,,,,,,
-1167257,5,41159090,C,T,C6,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1167257/,,,,,,
-768175,7,84007493,T,C,SEMA3A,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/768175/,,,,,,
-10473,X,55021176,C,T,ALAS2,P (chorobotworczy),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/10473/,,,,,,
-309570,12,52519945,C,T,KRT5,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/309570/,,,,,,
-1596385,15,65166681,C,T,CLPX,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1596385/,,,,,,
-1125935,11,6624030,C,T,DCHS1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1125935/,,,,,,
-1600443,20,62322048,C,T,LAMA5,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1600443/,,,,,,
-714593,15,42013699,C,T,PLA2G4E,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/714593/,,,,,,
-724416,18,6943344,G,A,LAMA1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/724416/,,,,,,
-768059,6,1313717,A,G,FOXQ1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/768059/,,,,,,
-521308,X,154532766,T,A,G6PD,P (chorobotworczy),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/521308/,,,,,,
-1101358,7,138919049,T,C,KIAA1549,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1101358/,,,,,,
-55829,16,13935697,C,T,ERCC4,P (chorobotworczy),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/55829/,,,,,,
-730731,21,26840001,C,T,ADAMTS1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/730731/,,,,,,
-1618248,1,223005136,G,T,DISP1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1618248/,,,,,,
+103355,16,3563450,C,T,NLRC3,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/103355/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+66094,6,98875423,T,C,FBXL4,P (chorobotworczy),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/66094/,ChatGPT,TAK,,TAK,,"WSTĘPNIE – źródło wtórne, nie zaliczać do K1 bez potwierdzenia 4 pól w ClinVar NCBI. Sugi Atlas: FBXL4; Likely pathogenic, p.Asp565Gly."
+781358,18,36159822,T,C,ELP2,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/781358/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+1098725,12,132730124,C,T,ANKLE2,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/1098725/,ChatGPT,TAK,TAK,TAK,,"WSTĘPNIE – źródło wtórne, nie zaliczać do K1 bez potwierdzenia 4 pól w ClinVar NCBI. JoGo: ANKLE2; Benign; missense."
+224872,1,218436119,C,T,TGFB2,P (chorobotworczy),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/224872/,ChatGPT,TAK,TAK,TAK,TAK,"Potwierdzono bezpośrednio w ClinVar NCBI: P/LP (TGFB2); GRCh38, genomowy HGVS, missense."
+1164523,8,144059941,C,T,OPLAH,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1164523/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+944812,16,56885363,C,T,SLC12A3,P (chorobotworczy),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/944812/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+707756,2,196841356,T,C,PGAP1,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/707756/,ChatGPT,TAK,TAK,TAK,TAK,"Potwierdzono bezpośrednio w ClinVar NCBI: Benign/Likely benign (PGAP1); GRCh38, genomowy HGVS, missense."
+770862,1,223814261,G,A,TP53BP2,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/770862/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+988032,16,88811842,G,A,APRT,P (chorobotworczy),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/988032/,ChatGPT,TAK,TAK,TAK,TAK,"Potwierdzono bezpośrednio w ClinVar NCBI: Likely pathogenic (APRT); GRCh38, genomowy HGVS, missense."
+1137539,14,65077917,C,T,MAX,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1137539/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+402664,1,225377313,T,C,DNAH14,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/402664/,ChatGPT,TAK,TAK,TAK,TAK,"Potwierdzono bezpośrednio w ClinVar NCBI: Benign (DNAH14); GRCh38, genomowy HGVS, missense."
+788204,6,158986418,C,T,RSPH3,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/788204/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+258951,1,158623057,G,A,SPTA1,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/258951/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+788220,2,241126835,C,T,PASK,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/788220/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+1682802,19,1241875,C,T,ATP5F1D,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1682802/,ChatGPT,TAK,TAK,TAK,TAK,reklasyfikacja 2023→2026: B → Conflicting classifications of pathogenicity (Benign / Uncertain significance); potwierdzone w ClinVar NCBI.
+713756,10,98429811,C,T,HPS1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/713756/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+723604,18,46507684,T,G,LOXHD1,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/723604/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+562347,16,56887937,G,A,SLC12A3,P (chorobotworczy),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/562347/,ChatGPT,TAK,TAK,TAK,TAK,"Potwierdzono bezpośrednio w ClinVar NCBI: P/LP (SLC12A3); GRCh38, genomowy HGVS, missense."
+702299,2,44359640,G,T,PREPL,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/702299/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+1335935,1,160042418,C,T,KCNJ10,P (chorobotworczy),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1335935/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+167605,14,21326062,C,T,RPGRIP1,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/167605/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+746282,2,219214964,G,C,ABCB6,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/746282/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+1233474,7,113879741,C,T,PPP1R3A,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/1233474/,ChatGPT,TAK,TAK,TAK,,"WSTĘPNIE – źródło wtórne, nie zaliczać do K1 bez potwierdzenia 4 pól w ClinVar NCBI. GeneCards: PPP1R3A; Benign; missense; chr7:113879741, brak pełnych alleli."
+1166617,16,77295093,C,A,ADAMTS18,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1166617/,ChatGPT,TAK,TAK,TAK,TAK,"WSTĘPNIE – źródło wtórne, nie zaliczać do K1 bez potwierdzenia 4 pól w ClinVar NCBI. JoGo: ADAMTS18; Benign; missense; chr16:77295093 C>A."
+748581,12,52515154,C,T,KRT5,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/748581/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+1598609,3,134552002,G,T,CEP63,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1598609/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+745282,12,123804876,C,A,DNAH10,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/745282/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+402703,17,78426518,C,T,DNAH17,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/402703/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+727698,X,50308731,T,A,CCNB3,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/727698/,ChatGPT,TAK,TAK,TAK,,"WSTĘPNIE – źródło wtórne, nie zaliczać do K1 bez potwierdzenia 4 pól w ClinVar NCBI. GeneCards: CCNB3; Benign; missense/intronic; bez pełnej pary alleli."
+1169634,3,189988973,G,A,P3H2,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1169634/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+242164,16,84177797,C,G,DNAAF1,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/242164/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+1414498,1,119712023,A,G,PHGDH,P (chorobotworczy),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1414498/,ChatGPT,TAK,,TAK,,"WSTĘPNIE – źródło wtórne, nie zaliczać do K1 bez potwierdzenia 4 pól w ClinVar NCBI. Sugi Atlas: PHGDH; Pathogenic/Likely pathogenic; c.1A>G na początku kodonu START — typ missense nieustalony."
+710678,19,8085393,G,A,FBN3,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/710678/,ChatGPT,TAK,TAK,TAK,TAK,"WSTĘPNIE – źródło wtórne, nie zaliczać do K1 bez potwierdzenia 4 pól w ClinVar NCBI. JoGo: FBN3; Benign; missense; chr19:8085393 G>A."
+1127931,3,325995,T,C,CHL1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1127931/,ChatGPT,TAK,TAK,,TAK,"WSTĘPNIE – źródło wtórne, nie zaliczać do K1 bez potwierdzenia 4 pól w ClinVar NCBI. GeneCards: CHL1; missense; chr3:325995 T>C; podane różne klasy dla zgłoszeń, nieustalona zbiorcza klasa germline."
+790883,17,50675684,G,A,ABCC3,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/790883/,ChatGPT,TAK,TAK,TAK,,"WSTĘPNIE – źródło wtórne, nie zaliczać do K1 bez potwierdzenia 4 pól w ClinVar NCBI. GeneCards: ABCC3; Benign; missense, bez pełnej pary alleli."
+719502,12,52573525,G,A,KRT74,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/719502/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+749772,11,14819150,T,C,PDE3B,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/749772/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+1176531,7,6402360,C,G,RAC1,P (chorobotworczy),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1176531/,ChatGPT,TAK,,TAK,,"WSTĘPNIE – źródło wtórne, nie zaliczać do K1 bez potwierdzenia 4 pól w ClinVar NCBI. Sugi Atlas: RAC1; Likely pathogenic."
+788093,3,33124409,G,A,CRTAP,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/788093/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+1269634,3,171686688,C,A,PLD1,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/1269634/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+298457,10,99819195,T,G,ABCC2,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/298457/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+722207,13,114325313,C,T,CHAMP1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/722207/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+790225,1,24342226,C,T,GRHL3,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/790225/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+345537,3,45968581,C,A,FYCO1,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/345537/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+716309,10,104187334,G,A,CFAP43,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/716309/,ChatGPT,TAK,TAK,TAK,,"WSTĘPNIE – źródło wtórne, nie zaliczać do K1 bez potwierdzenia 4 pól w ClinVar NCBI. GeneCards: CFAP43; Benign; missense; bez pełnej pary alleli."
+778587,12,26486222,G,A,ITPR2,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/778587/,ChatGPT,TAK,TAK,TAK,,"WSTĘPNIE – źródło wtórne, nie zaliczać do K1 bez potwierdzenia 4 pól w ClinVar NCBI. GeneCards: ITPR2; Benign; missense; bez pełnej pary alleli."
+728614,8,11845144,T,G,CTSB,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/728614/,ChatGPT,TAK,TAK,TAK,TAK,"Potwierdzono bezpośrednio w ClinVar NCBI: Benign (CTSB); GRCh38, genomowy HGVS, missense."
+788168,8,144056450,C,T,OPLAH,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/788168/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+735626,10,128106009,G,T,MKI67,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/735626/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+1235105,1,205169193,G,C,DSTYK,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/1235105/,ChatGPT,TAK,TAK,TAK,,"WSTĘPNIE – źródło wtórne, nie zaliczać do K1 bez potwierdzenia 4 pól w ClinVar NCBI. GeneCards: DSTYK; Benign; missense; bez pełnej pary alleli."
+754786,X,68720352,C,T,STARD8,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/754786/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+733974,X,124894311,C,T,TENM1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/733974/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+530807,13,23279470,G,A,SGCG,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/530807/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+128656,16,89187483,C,T,CDH15,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/128656/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+681158,9,69336241,C,T,ENTREP1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/681158/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+776478,9,137020868,G,A,ABCA2,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/776478/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+733024,16,4902510,C,T,PPL,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/733024/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+763952,1,209626008,C,T,LAMB3,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/763952/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+459537,7,83367765,T,C,SEMA3E,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/459537/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+377133,14,66681169,G,T,GPHN,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/377133/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+781385,19,8951946,G,A,MUC16,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/781385/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+215333,22,50528552,T,A,TYMP,P (chorobotworczy),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/215333/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+788403,4,1655033,C,T,FAM53A,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/788403/,ChatGPT,TAK,TAK,TAK,,"WSTĘPNIE – źródło wtórne, nie zaliczać do K1 bez potwierdzenia 4 pól w ClinVar NCBI. GeneCards: FAM53A; Benign; missense; bez pełnej pary alleli."
+732757,6,30685631,G,A,PPP1R18,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/732757/,ChatGPT,TAK,TAK,TAK,,"WSTĘPNIE – źródło wtórne, nie zaliczać do K1 bez potwierdzenia 4 pól w ClinVar NCBI. GeneCards: PPP1R18; Benign; missense; bez pełnej pary alleli."
+1127547,1,942228,C,G,SAMD11,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1127547/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+1541108,19,8591981,A,G,ADAMTS10,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1541108/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+1526424,16,11553678,T,A,LITAF,P (chorobotworczy),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1526424/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+1534567,17,74762108,C,T,SLC9A3R1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1534567/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+504775,9,100586048,G,A,CAVIN4,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/504775/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+775548,1,45508267,G,A,MMACHC,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/775548/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+773370,21,30592588,G,T,KRTAP6-3,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/773370/,ChatGPT,TAK,,TAK,,"WSTĘPNIE – źródło wtórne, nie zaliczać do K1 bez potwierdzenia 4 pól w ClinVar NCBI. GeneCards: KRTAP6-3; Benign; rodzaj konsekwencji molekularnej nieudokumentowany."
+778168,4,186621773,T,C,FAT1,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/778168/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+720986,1,41510639,C,T,HIVEP3,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/720986/,ChatGPT,TAK,TAK,TAK,,"WSTĘPNIE – źródło wtórne, nie zaliczać do K1 bez potwierdzenia 4 pól w ClinVar NCBI. GeneCards: HIVEP3; Benign; missense; bez pełnej pary alleli."
+1331725,X,41218416,G,A,USP9X,P (chorobotworczy),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1331725/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+735186,17,4892427,A,C,MINK1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/735186/,ChatGPT,TAK,TAK,TAK,,"WSTĘPNIE – źródło wtórne, nie zaliczać do K1 bez potwierdzenia 4 pól w ClinVar NCBI. GeneCards: MINK1; Benign; missense/intronic; bez pełnej pary alleli."
+66688,8,24956493,G,C,NEFL,P (chorobotworczy),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/66688/,ChatGPT,TAK,TAK,TAK,TAK,"Potwierdzono bezpośrednio w ClinVar NCBI: P/LP (NEFL); GRCh38, genomowy HGVS, missense."
+290568,1,183218478,C,T,LAMC2,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/290568/,ChatGPT,TAK,TAK,TAK,TAK,"WSTĘPNIE – źródło wtórne, nie zaliczać do K1 bez potwierdzenia 4 pól w ClinVar NCBI. Sugi Atlas / GeneCards: LAMC2; Conflicting (Likely benign + Uncertain significance); chr1:183218478 C>T. Potencjalna reklasyfikacja 2023→2026: B → Conflicting (do potwierdzenia w ClinVar)."
+1244815,12,52544536,C,T,KRT71,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/1244815/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+770351,4,20617111,G,A,SLIT2,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/770351/,ChatGPT,TAK,TAK,TAK,,"WSTĘPNIE – źródło wtórne, nie zaliczać do K1 bez potwierdzenia 4 pól w ClinVar NCBI. GeneCards: SLIT2; Benign/Likely benign; missense; bez pełnej pary alleli."
+1789259,2,110677974,G,A,BUB1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1789259/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+723965,1,208210318,C,G,PLXNA2,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/723965/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+179963,X,83509292,G,A,POU3F4,P (chorobotworczy),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/179963/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+735806,6,111373137,G,A,REV3L,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/735806/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+770391,9,133108786,T,C,RALGDS,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/770391/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+1167257,5,41159090,C,T,C6,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1167257/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+768175,7,84007493,T,C,SEMA3A,B (lagodny),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/768175/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+10473,X,55021176,C,T,ALAS2,P (chorobotworczy),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/10473/,ChatGPT,TAK,TAK,TAK,TAK,reklasyfikacja 2023→2026: P → Conflicting classifications of pathogenicity (Likely pathogenic / Uncertain significance); potwierdzone w ClinVar NCBI.
+309570,12,52519945,C,T,KRT5,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/309570/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+1596385,15,65166681,C,T,CLPX,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1596385/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+1125935,11,6624030,C,T,DCHS1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1125935/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+1600443,20,62322048,C,T,LAMA5,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1600443/,ChatGPT,TAK,TAK,TAK,TAK,"Potwierdzono bezpośrednio w ClinVar NCBI: Benign (LAMA5); GRCh38, genomowy HGVS, missense."
+714593,15,42013699,C,T,PLA2G4E,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/714593/,ChatGPT,TAK,TAK,TAK,,"WSTĘPNIE – źródło wtórne, nie zaliczać do K1 bez potwierdzenia 4 pól w ClinVar NCBI. GeneCards: PLA2G4E; Benign; missense; bez pełnej pary alleli."
+724416,18,6943344,G,A,LAMA1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/724416/,ChatGPT,TAK,TAK,TAK,TAK,"Potwierdzono bezpośrednio w ClinVar NCBI: Benign (LAMA1); GRCh38, genomowy HGVS, missense."
+768059,6,1313717,A,G,FOXQ1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/768059/,ChatGPT,TAK,TAK,TAK,,"WSTĘPNIE – źródło wtórne, nie zaliczać do K1 bez potwierdzenia 4 pól w ClinVar NCBI. GeneCards: FOXQ1; Benign; missense; bez pełnej pary alleli."
+521308,X,154532766,T,A,G6PD,P (chorobotworczy),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/521308/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+1101358,7,138919049,T,C,KIAA1549,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1101358/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.
+55829,16,13935697,C,T,ERCC4,P (chorobotworczy),2,https://www.ncbi.nlm.nih.gov/clinvar/variation/55829/,ChatGPT,TAK,TAK,TAK,TAK,"Potwierdzono bezpośrednio w ClinVar NCBI: P/LP (ERCC4); GRCh38, genomowy HGVS, missense."
+730731,21,26840001,C,T,ADAMTS1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/730731/,ChatGPT,TAK,TAK,TAK,TAK,"WSTĘPNIE – źródło wtórne, nie zaliczać do K1 bez potwierdzenia 4 pól w ClinVar NCBI. JoGo: ADAMTS1; Likely benign; missense; chr21:26840001 C>T."
+1618248,1,223005136,G,T,DISP1,B (lagodny),1,https://www.ncbi.nlm.nih.gov/clinvar/variation/1618248/,,,,,,DO SPRAWDZENIA: nie udało się niezależnie potwierdzić 4 pól na stronie ClinVar NCBI; pola pozostawiono puste.

@@ -219,3 +219,82 @@ danych uruchomione lokalnie.
       (podział wierszy A: 2–35, B: 36–68, C: 69–101; ~20 min na osobę).
 - [ ] Po kontroli 100/100: tag `data-v1` i wpis, że dane są zamrożone (zmiana = nowy tag).
 - [ ] E2: `model.py` + test przyczynowości (§8, §17).
+
+---
+
+## 2026-10-10 · K1 — kontrola próbki 100 wariantów: **częściowa, punkt NIEZALICZONY**
+
+**Co zrobiono.** Pierwsze podejście do kontroli ręcznej wykonał ChatGPT (sprawdzanie stron
+w sieci), bez podziału na osoby A/B/C. Materiał przyszedł jako archiwum
+`kontrola_K1_wynik_czesciowy.zip` poza Gitem.
+
+| Wynik | Wariantów |
+|---|---|
+| Wszystkie 4 pola potwierdzone **bezpośrednio w ClinVar** | 12 |
+| Wypełnione ze **źródeł wtórnych** (GeneCards, JoGo, Sugi Atlas) — nie liczą się do K1 | 23 (z tego 4 z pełnymi czterema „TAK") |
+| **Nietknięte** (wszystkie 4 pola puste) | 65 |
+| Wpisów „NIE" z potwierdzonym błędem | **0** |
+
+Z 400 komórek kontrolnych wypełnionych jest 117, puste pozostają 283. **Puste pole nie znaczy
+„zgodne"** — i tak zostało to w pliku oznaczone (kolumna `uwagi` dla wszystkich 100 wierszy).
+Kolumny źródłowe (`variation_id`, `chrom`, `pos`, `ref`, `alt`, `gene`, `klasa_2023`, `stars`)
+są nietknięte i w pierwotnej kolejności — sprawdzone programowo.
+
+**Potwierdzone reklasyfikacje 2023 → 2026** (oba bezpośrednio w ClinVar, oba w `S_main`,
+żaden **nie** należy do `T`, więc plomba nietknięta):
+- `1682802` **ATP5F1D**: `Benign` → `Conflicting classifications of pathogenicity`;
+- `10473` **ALAS2**: `Likely_pathogenic` → `Conflicting classifications of pathogenicity`.
+
+Zgodnie z instrukcją oznaczone jako „TAK" z opisem w `uwagi` — to przewidziane zachowanie,
+nie błąd danych. Zgłoszona trzecia, możliwa reklasyfikacja (`290568` LAMC2, B → Conflicting)
+pochodzi ze źródła wtórnego i **wymaga potwierdzenia na stronie ClinVar**.
+
+**Kontrola krzyżowa (Claude Code) — nowy, niezależny dowód.** Dołożyliśmy
+`scripts/qc_cross_check_sample.py`: czyta surowe linie z `clinvar_20230107.vcf.gz`
+i **celowo nie importuje `wyrocznia.clinvar`** — reguły §6.2/§6.3 są w nim napisane od zera.
+Z kodu projektu bierze wyłącznie obsługę ścieżek. Wynik na pełnej setce
+(`results/qc/krzyzowa_kontrola_100.csv`):
+
+| Sprawdzenie | Wynik |
+|---|---|
+| `chrom`, `pos`, `ref`, `alt` zgodne z plikiem | **100/100** |
+| gen z `GENEINFO` | **100/100** |
+| missense bez `splice` | **100/100** |
+| klasa B/P z `CLNSIG` | **100/100** |
+| gwiazdki z `CLNREVSTAT` | **100/100** |
+| SNV / germline | **100/100** |
+
+Dwie niezależne implementacje tej samej specyfikacji zgadzają się co do jednego pola.
+To **mocny dowód, że parser nie przekłamał danych** — w szczególności że nie ma przesunięcia
+o jeden ani pomyłki w tabeli normalizacji `CLNSIG`.
+
+**Dlaczego K1 jednak nie jest zaliczony.** Kontrola krzyżowa odpowiada na pytanie
+„czy kod dobrze odczytał **plik**". K1 pyta o coś innego: „czy nasze dane zgadzają się
+z **ClinVar jako źródłem**" — czyli czy plik, który pobraliśmy, mówi to, co widać na stronie
+wariantu. Tego nie da się sprawdzić, czytając ten sam plik drugi raz. Zostaje 65 wariantów
+nietkniętych i 23 oparte na źródłach wtórnych, których sam raport słusznie nie zalicza.
+
+**Decyzje**
+- *Taga `data-v1` nie nadajemy.* Warunek to 100/100 bezpośrednio w ClinVar; mamy 12.
+- *Dziennika z archiwum NIE wgraliśmy.* Plik w ZIP-ie miał 1,9 kB, a nasz 14,7 kB — był
+  **zamiennikiem**, nie dopiskiem; nadpisanie usunęłoby całą historię E0 i E1. Treść wpisu
+  została scalona tutaj ręcznie. Na przyszłość: materiały do dziennika przekazujemy jako
+  **fragment do dopisania**, nigdy jako kompletny plik.
+- *Źródła wtórne (GeneCards, JoGo, Sugi Atlas) nie liczą się do K1.* Powód: to bazy pochodne,
+  często z innego wydania ClinVar, a w kilku przypadkach nie podają nawet pełnej pary alleli —
+  czyli nie da się nimi sprawdzić kolumny `ref_zgodny`. Raport sam to zaznaczył, co jest słuszne.
+- *Kontrolę ręczną powinni dokończyć ludzie, nie asystent AI.* Powód nie jest formalny:
+  K1 ma być **niezależny od narzędzi, które wyprodukowały dane**. Asystent czytający strony
+  internetowe jest narzędziem tej samej klasy co sprawdzany kod, a regulamin konkursu ocenia
+  samodzielność — jury zapyta, kto sprawdzał. Zostaje 88 wariantów do przejścia oczami
+  (65 nietkniętych + 23 ze źródeł wtórnych).
+
+**Narzędzia AI:** ChatGPT — częściowa kontrola źródeł online (12 wariantów bezpośrednio,
+23 wstępnie). Claude Code (Opus) — weryfikacja liczb z raportu, niezależna kontrola krzyżowa
+`qc_cross_check_sample.py`, scalenie wpisu do dziennika bez utraty historii.
+
+**Do zrobienia / otwarte**
+- [ ] Dokończyć kontrolę ręczną: **88 wariantów** (65 pustych + 23 ze źródeł wtórnych),
+      wyłącznie na stronach ClinVar. Podział z instrukcji: A 2–35, B 36–68, C 69–101.
+- [ ] Potwierdzić lub odrzucić trzecią reklasyfikację: `290568` LAMC2.
+- [ ] Po 100/100: commit + tag `data-v1`.
