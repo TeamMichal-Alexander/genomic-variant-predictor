@@ -43,10 +43,54 @@ powód lądują tutaj (TECHNICAL, zasada nadrzędna).
 `01_prepare_genome.py`, `00_download.sh`, testy E0. Kod przegląda druga osoba z zespołu.
 
 **Do zrobienia / otwarte**
-- [ ] Pobrać genom GRCh38 i oba wydania ClinVar → `data/raw/`, uruchomić `00_download.sh`,
+- [x] ~~Pobrać dane do `data/raw/`~~ — pierwsza próba, pliki ucięte (patrz wpis niżej).
+- [x] Nazwy wydań ClinVar ustalone: archiwalne **`clinvar_20230107.vcf.gz`** (`##fileDate=2023-01-07`
+      — pierwsze wydanie ze stycznia 2023, zgodnie z §4), bieżące **`clinvar_20261004.vcf.gz`**
+      (`##fileDate=2026-10-04`).
+- [ ] Pobrać dane **ponownie i w całości** (patrz wpis z 14:30), uruchomić `00_download.sh`,
       zacommitować uzupełniony `data/MANIFEST.json`.
-- [ ] Wpisać tutaj dokładną nazwę archiwalnego pliku ClinVar ze stycznia 2023
-      (np. `clinvar_20230107.vcf.gz`) i jego `##fileDate`.
-- [ ] Uruchomić `01_prepare_genome.py` i wpisać długości chromosomów + udział N
-      (kontrola: chr1 = 248 956 422 nt, N w chr1 < 10%).
+- [ ] Uruchomić `01_prepare_genome.py` na pełnym genomie i wpisać tu długości chromosomów
+      oraz udział N.
 - [ ] Każdy członek zespołu: `pytest -q` na własnym komputerze — zapisać wynik i system.
+
+---
+
+## 2026-10-10 (14:30) · dzień 1 — pierwsza próba pobrania danych: pliki ucięte
+
+**Co się stało.** Do `data/raw/` trafiły trzy pliki danych (rozpakowane, bez `.gz`) + dwa `.md5`.
+Wszystkie trzy okazały się **niekompletne**:
+
+| Plik | Co w nim jest | Co powinno być |
+|---|---|---|
+| `Homo_sapiens.GRCh38.dna.primary_assembly.fa` | 253 MB, **tylko chromosom 1** (kompletny) | ~3,1 GB, 1–22, X, Y, MT + scaffoldy |
+| `clinvar_20261004.vcf` | 6 kB, **0 wariantów** (sam nagłówek) | ~2 GB, >1 mln wariantów |
+| `clinvar_20230107.vcf` | 65 kB, **198 wariantów** (wszystkie z chr1, do pozycji 939 398) | ~1,5 GB, >1 mln wariantów |
+
+Pliki `.md5` z NCBI potwierdzają, że nazwy wydań są wybrane **poprawnie**
+(`clinvar_20230107.vcf.gz`, `clinvar_20261004.vcf.gz`) — problem jest tylko z kompletnością pobrania.
+Sum md5 nie dało się sprawdzić, bo odnoszą się do archiwów `.gz`, a pliki były już rozpakowane.
+
+**Decyzje**
+- *Pliki źródłowe trzymamy w `.gz` i nie rozpakowujemy ich ręcznie.* Powód: archiwum gzip ma
+  w sobie sumę kontrolną, więc `gzip -t` natychmiast wykrywa obcięcie. Po rozpakowaniu tracimy
+  i tę kontrolę, i możliwość sprawdzenia md5 z NCBI. Ucięty plik jest groźniejszy niż brak pliku:
+  nic się nie wysypie, a wyniki byłyby policzone na ułamku danych.
+- *`00_download.sh` dostał trzystopniową kontrolę kompletności* i **nie dopisuje do manifestu
+  pliku, który jej nie przeszedł**: (1) `gzip -t` + md5 z NCBI, (2) FASTA musi zawierać wszystkie
+  chromosomy z configu, (3) VCF musi mieć ≥ 100 000 wierszy danych. Powód: ten błąd ma wyłapywać
+  skrypt, a nie człowiek patrzący na rozmiar pliku.
+- *Skrypt najpierw szuka plików lokalnie* (również rozpakowanych) i tylko ich brak uruchamia
+  pobieranie. Powód: dane pobiera człowiek, często przez przeglądarkę; skrypt ma je sprawdzić,
+  a nie ściągać 0,9 GB po raz drugi.
+- *`MANIFEST.json` zostaje na razie pusty.* Powód: manifest jest dowodem „na tych bajtach
+  policzyliśmy wyniki" — wpisanie do niego pliku, o którym wiemy, że jest ucięty, zepsułoby
+  jego jedyną funkcję.
+- *Zakodowaliśmy chromosom 1, mimo że reszty brakuje.* Powód: w tym pliku chr1 jest kompletny,
+  więc to darmowy test potoku na prawdziwych danych.
+
+**Wynik kontroli z §5 (prawdziwe dane, nie syntetyczne):** chr1 = **248 956 422 nt** — zgadza się
+co do nukleotydu z wartością oczekiwaną; udział N = **7,42%** (próg: < 10%). Kodowanie 6 sekund.
+Dzięki temu `test_real_chr1_length_and_n_fraction` przestał być pomijany: `pytest -q` → **31 passed**.
+
+**Narzędzia AI:** Claude Code (Opus) — diagnoza ucięcia plików, kontrole w `00_download.sh`,
+przeniesienie danych do `data/raw/`.

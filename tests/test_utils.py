@@ -99,6 +99,18 @@ def test_record_download_fills_manifest(tmp_path: Path):
     assert saved["clinvar_old"] == entry
 
 
+def test_record_download_reads_date_from_unpacked_vcf(tmp_path: Path):
+    # Dane mogą przyjść rozpakowane (np. z przeglądarki) — datę wydania
+    # musimy odczytać tak samo jak z .vcf.gz.
+    manifest = tmp_path / "MANIFEST.json"
+    manifest.write_text(json.dumps({}))
+    vcf = tmp_path / "clinvar_20261004.vcf"
+    vcf.write_text("##fileDate=2026-10-04\n#CHROM\n1\t100\n")
+
+    entry = record_download(manifest, "clinvar_new", vcf)
+    assert entry["fileDate"] == "2026-10-04"
+
+
 def test_write_meta_contains_config_and_commit(tmp_path: Path):
     cfg = load_config(CONFIG_PATH)
     path = write_meta(tmp_path / "out", cfg, extra={"script": "test"})

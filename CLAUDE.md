@@ -8,20 +8,21 @@ Uczniowski projekt badawczy (konkurs NAUKOLATEK): mały model językowy DNA (GPT
 
 Migawka „gdzie jesteśmy" — ma być krótka. Pełna historia z datami i powodami decyzji: `docs/dziennik.md`.
 
-**Ostatnia aktualizacja:** 2026-10-10 · etap **E0 Start** (dni 1–2) · `pytest -q`: 29 passed, 1 skipped
+**Ostatnia aktualizacja:** 2026-10-10 · etap **E0 Start** (dni 1–2) · `pytest -q`: 31 passed
 
 | Moduł / skrypt | Stan |
 |---|---|
 | `utils.py` — `get_device`, `set_seed`, `load_config`, `resolve_path`, `write_meta`, `sha256_file`, `read_vcf_file_date`, `record_download` | gotowe + testy |
 | `genome.py` — kodowanie liter, parser FASTA, `encode_fasta_to_npy`, `base_at`, `reverse_complement`, `count_n`, `load_chrom` | gotowe + testy |
-| `scripts/00_download.sh`, `scripts/01_prepare_genome.py` | gotowe, **nieuruchomione na prawdziwych danych** |
+| `scripts/00_download.sh` | gotowe; kontrola kompletności (`gzip -t` + md5, chromosomy w FASTA, ≥100 tys. wierszy VCF); do manifestu wpisuje tylko pliki, które ją przeszły |
+| `scripts/01_prepare_genome.py` | gotowe, **uruchomione na prawdziwych danych tylko dla chr1** (248 956 422 nt, N 7,42% — kontrola §5 OK) |
 | `configs/default.yaml` | wszystkie parametry z §18 + dodana sekcja `paths` |
 | `tests/` | `test_genome.py`, `test_utils.py`, `test_sealed_access.py` |
 | środowisko | Python 3.11.15, torch 2.14.1, MPS dostępne (`.venv`) |
 
-**Nie ma jeszcze (kolejność z planu):** danych w `data/raw` i `data/genome` · `clinvar.py` + `02_build_variants.py` (E1, §6) · `windows.py` + `03_build_windows.py` (E1, §7) · `model.py`, `data_lm.py`, `04_train_lm.py` (E2, §8–9) · `metrics.py`, `probe.py`, `baselines.py` (E3, §11–12, §14) · `extract.py` i skrypty 05–10 · `results/prereg.json` · żadnego taga Git.
+**Nie ma jeszcze (kolejność z planu):** `clinvar.py` + `02_build_variants.py` (E1, §6) · `windows.py` + `03_build_windows.py` (E1, §7) · `model.py`, `data_lm.py`, `04_train_lm.py` (E2, §8–9) · `metrics.py`, `probe.py`, `baselines.py` (E3, §11–12, §14) · `extract.py` i skrypty 05–10 · `results/prereg.json` · żadnego taga Git.
 
-**Blokuje nas:** człowiek musi pobrać genom GRCh38 i dwa wydania ClinVar (2026 + styczeń 2023) do `data/raw/`, uruchomić `00_download.sh` i `01_prepare_genome.py`. Lista otwartych punktów: koniec `docs/dziennik.md`.
+**Blokuje nas (E0 niedomknięty):** pliki w `data/raw/` są **ucięte** — genom zawiera tylko chr1, `clinvar_20261004.vcf` ma 0 wariantów, `clinvar_20230107.vcf` ma 198. Trzeba pobrać je ponownie **w całości i jako `.gz`** (nie rozpakowywać — `gzip -t` i md5 z NCBI to nasza jedyna kontrola obcięcia), potem `00_download.sh` i `01_prepare_genome.py`. `data/MANIFEST.json` celowo pusty do tego czasu. Szczegóły: wpis 2026-10-10 (14:30) w `docs/dziennik.md`.
 
 ## Twarde zasady
 

@@ -151,7 +151,7 @@ def record_download(manifest_path: str | Path, key: str, file_path: str | Path) 
     entry["file"] = file_path.name
     entry["downloaded"] = date.today().isoformat()
     entry["sha256"] = sha256_file(file_path)
-    if file_path.name.endswith(".vcf.gz"):
+    if file_path.name.endswith((".vcf", ".vcf.gz")):
         entry["fileDate"] = read_vcf_file_date(file_path)
     manifest[key] = entry
 

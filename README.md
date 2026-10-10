@@ -49,6 +49,18 @@ stycznia 2023 trzeba wybrać ręcznie** (katalog archiwum zawiera wiele wydań) 
 skrypt napisze, skąd je wziąć, i po wrzuceniu pliku do `data/raw/` uzupełni manifest.
 Jest idempotentny: pliki już obecne pomija.
 
+**Pliki trzymamy spakowane (`.gz`) i nie rozpakowujemy ich ręcznie.** Archiwum gzip
+ma w sobie sumę kontrolną, więc urwane pobieranie wychodzi natychmiast (`gzip -t`);
+po rozpakowaniu tracimy i tę kontrolę, i sumy md5 z NCBI. Skrypt sprawdza trzy rzeczy
+i do manifestu wpisuje **tylko** pliki, które przeszły kontrolę:
+
+1. `gzip -t` + md5 z NCBI,
+2. FASTA zawiera wszystkie chromosomy z configu (1–22, X),
+3. każdy VCF ma co najmniej 100 000 wierszy danych.
+
+Ucięty plik jest groźniejszy niż brak pliku: nic się nie wysypie, a wyniki byłyby
+policzone na ułamku danych.
+
 Samych danych nie commitujemy (są w `.gitignore`) — commitujemy **manifest**,
 czyli dowód, na jakich dokładnie plikach policzono wyniki.
 
