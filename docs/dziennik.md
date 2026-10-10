@@ -215,6 +215,7 @@ genów między `S_main` a `T`, żaden gen nie jest rozdzielony między foldy.
 danych uruchomione lokalnie.
 
 **Do zrobienia / otwarte**
-- [ ] Ręczna kontrola 100 wariantów (`results/qc/manual_check_100.csv`) — po ~33 na osobę.
+- [ ] Ręczna kontrola 100 wariantów — instrukcja: `results/qc/INSTRUKCJA_kontroli_100.md`
+      (podział wierszy A: 2–35, B: 36–68, C: 69–101; ~20 min na osobę).
 - [ ] Po kontroli 100/100: tag `data-v1` i wpis, że dane są zamrożone (zmiana = nowy tag).
 - [ ] E2: `model.py` + test przyczynowości (§8, §17).

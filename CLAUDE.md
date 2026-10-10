@@ -28,7 +28,7 @@ Migawka „gdzie jesteśmy" — ma być krótka. Pełna historia z datami i powo
 
 **Nie ma jeszcze (kolejność z planu):** `model.py`, `data_lm.py`, `04_train_lm.py` (E2, §8–9) · `metrics.py`, `probe.py`, `baselines.py` (E3, §11–12, §14) · `extract.py` i skrypty 05–10 · `results/prereg.json` · żadnego taga Git.
 
-**Blokuje K1 / tag `data-v1`:** ręczna kontrola 100 wariantów — `results/qc/manual_check_100.csv` (po ~33 na osobę, kolumny do wypełnienia). Dopiero po 100/100 nadajemy tag `data-v1`; kod tego nie zrobi za zespół. Szczegóły i decyzje E1: wpis „E1 Dane" w `docs/dziennik.md`.
+**Blokuje K1 / tag `data-v1`:** ręczna kontrola 100 wariantów — plik `results/qc/manual_check_100.csv`, instrukcja dla zespołu `results/qc/INSTRUKCJA_kontroli_100.md`. Dopiero po 100/100 nadajemy tag `data-v1`; kod tego nie zrobi za zespół. Szczegóły i decyzje E1: wpis „E1 Dane" w `docs/dziennik.md`.
 
 ## Twarde zasady
 
