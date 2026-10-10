@@ -19,6 +19,10 @@ data:
   min_stars: 1
   n_folds: 5
   fold_seed: 0
+  # Rok wydania archiwalnego ClinVar do testu czasowego (§4, §6.4). Zmiana na 2022
+  # jest przewidzianym planem awaryjnym, gdy zbiór T wyjdzie za mały (< ~300) —
+  # decyzja musi trafić do docs/dziennik.md PRZED ewaluacją.
+  clinvar_archive_year: 2023
 
 model:
   vocab_size: 5

@@ -12,6 +12,7 @@ import torch
 
 from wyrocznia.utils import (
     REPO_ROOT,
+    find_clinvar_files,
     get_device,
     load_config,
     read_vcf_file_date,
@@ -43,6 +44,7 @@ def test_default_config_has_values_from_technical():
     assert cfg["data"]["window"] == 512
     assert cfg["data"]["var_index"] == 256
     assert len(cfg["data"]["chroms"]) == 23  # 1–22 i X
+    assert cfg["data"]["clinvar_archive_year"] == 2023  # wydanie do testu czasowego (§4)
     assert cfg["model"]["n_layer"] == 6 and cfg["model"]["d_model"] == 256
     assert cfg["model"]["vocab_size"] == 5
     assert cfg["train"]["steps"] == 16000 and cfg["train"]["batch_size"] == 64
@@ -80,6 +82,49 @@ def test_read_vcf_file_date_missing_header(tmp_path: Path):
     p = tmp_path / "plain.vcf"
     p.write_text("##fileformat=VCFv4.1\n#CHROM\tPOS\n")
     assert read_vcf_file_date(p) is None
+
+
+def test_find_clinvar_files_splits_archive_and_current(tmp_path: Path):
+    for name in ("clinvar_20230107.vcf.gz", "clinvar_20261004.vcf.gz"):
+        (tmp_path / name).write_bytes(b"")
+    archive, current = find_clinvar_files(tmp_path, 2023)
+    assert archive.name == "clinvar_20230107.vcf.gz"
+    assert current.name == "clinvar_20261004.vcf.gz"
+
+
+def test_find_clinvar_files_follows_config_year(tmp_path: Path):
+    # §4 przewiduje zapasowe wydanie ze stycznia 2022 — po zmianie roku w configu
+    # ten sam katalog musi dać inny podział, bez dotykania kodu.
+    for name in ("clinvar_20220130.vcf.gz", "clinvar_20261004.vcf.gz"):
+        (tmp_path / name).write_bytes(b"")
+    archive, current = find_clinvar_files(tmp_path, 2022)
+    assert archive.name == "clinvar_20220130.vcf.gz"
+    assert current.name == "clinvar_20261004.vcf.gz"
+    # Przy roku 2023 archiwum nie istnieje, a plik z 2022 staje się "nie-archiwalnym".
+    archive_2023, _ = find_clinvar_files(tmp_path, 2023)
+    assert archive_2023 is None
+
+
+def test_find_clinvar_files_ignores_md5_and_prefers_gz(tmp_path: Path):
+    (tmp_path / "clinvar_20230107.vcf.gz").write_bytes(b"")
+    (tmp_path / "clinvar_20230107.vcf").write_bytes(b"")
+    (tmp_path / "clinvar_20230107.vcf.gz.md5").write_text("abc  plik\n")
+    archive, current = find_clinvar_files(tmp_path, 2023)
+    # Spakowany ma pierwszeństwo — tylko jego da się sprawdzić (gzip -t, md5).
+    assert archive.name == "clinvar_20230107.vcf.gz"
+    assert current is None
+
+
+def test_find_clinvar_files_falls_back_to_unpacked(tmp_path: Path):
+    (tmp_path / "clinvar_20261004.vcf").write_bytes(b"")
+    archive, current = find_clinvar_files(tmp_path, 2023)
+    assert archive is None
+    assert current.name == "clinvar_20261004.vcf"
+
+
+def test_find_clinvar_files_on_empty_or_missing_dir(tmp_path: Path):
+    assert find_clinvar_files(tmp_path, 2023) == (None, None)
+    assert find_clinvar_files(tmp_path / "nie-ma", 2023) == (None, None)
 
 
 def test_record_download_fills_manifest(tmp_path: Path):

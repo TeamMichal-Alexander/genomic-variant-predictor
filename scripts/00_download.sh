@@ -29,6 +29,20 @@ CLINVAR_ARCHIVE_URL="https://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/archive
 mkdir -p "$RAW_DIR"
 cd "$REPO_ROOT"
 
+# Interpreter: najpierw projektowy .venv (wtedy skrypt działa bez `activate`),
+# potem python3, na końcu python. Na macOS samo `python` często nie istnieje.
+if [[ -x "$REPO_ROOT/.venv/bin/python" ]]; then
+  PYTHON="$REPO_ROOT/.venv/bin/python"
+elif command -v python3 >/dev/null 2>&1; then
+  PYTHON="python3"
+elif command -v python >/dev/null 2>&1; then
+  PYTHON="python"
+else
+  echo "BŁĄD: nie znalazłem Pythona. Utwórz środowisko: python3.11 -m venv .venv" >&2
+  exit 1
+fi
+export PYTHONPATH="$REPO_ROOT/src"
+
 # --- pomocniki ---------------------------------------------------------------
 
 # Pierwszy istniejący plik pasujący do wzorca (także wersja rozpakowana).
@@ -42,9 +56,22 @@ find_local() {  # find_local <wzorzec>...
   return 1
 }
 
+# Który plik ClinVar jest archiwalny, a który bieżący — rozstrzyga funkcja
+# w Pythonie (pokryta testami), na podstawie roku z configu. W skrypcie nie ma
+# wpisanego żadnego roku, więc nie przestanie działać w kolejnym roku.
+clinvar_path() {  # clinvar_path archive|current
+  "$PYTHON" -c "
+import sys
+from wyrocznia.utils import find_clinvar_files, load_config
+cfg = load_config(sys.argv[1])
+archive, current = find_clinvar_files(sys.argv[2], cfg['data']['clinvar_archive_year'])
+print((archive if sys.argv[3] == 'archive' else current) or '')
+" "$CONFIG" "$RAW_DIR" "$1"
+}
+
 # Wpis do manifestu robimy w Pythonie — ta sama funkcja, którą pokrywają testy.
 record() {  # record <klucz> <plik>
-  PYTHONPATH="$REPO_ROOT/src" python -c "
+  "$PYTHON" -c "
 import sys
 from wyrocznia.utils import record_download
 e = record_download(sys.argv[1], sys.argv[2], sys.argv[3])
@@ -83,7 +110,7 @@ check_archive() {  # check_archive <plik>
 # VCF bez ani jednego wiersza danych = pobrany sam nagłówek.
 check_vcf() {  # check_vcf <plik>
   local rows
-  rows="$(PYTHONPATH="$REPO_ROOT/src" python -c "
+  rows="$("$PYTHON" -c "
 import gzip, sys
 p = sys.argv[1]
 op = gzip.open if p.endswith('.gz') else open
@@ -110,7 +137,7 @@ check_fasta() {  # check_fasta <plik>
   else
     names="$(grep '^>' "$1" | awk '{print substr($1,2)}')"
   fi
-  PYTHONPATH="$REPO_ROOT/src" python -c "
+  "$PYTHON" -c "
 import sys, yaml
 cfg = yaml.safe_load(open(sys.argv[1]))
 have = {n.removeprefix('chr') for n in sys.stdin.read().split()}
@@ -139,17 +166,46 @@ check_archive "$GENOME_LOCAL"
 check_fasta "$GENOME_LOCAL"
 record genome "$GENOME_LOCAL"
 
-# --- 2. ClinVar bieżący ------------------------------------------------------
+# --- 2. ClinVar archiwalny (wydanie z roku `clinvar_archive_year`) -----------
+# Rozstrzygamy je PRZED wydaniem bieżącym: bieżącym jest każdy plik ClinVar,
+# który nie jest archiwalnym. Inaczej archiwum mogłoby wylądować w manifeście
+# jako wydanie bieżące.
 
-echo "[2/3] ClinVar — wydanie bieżące"
-if ! NEW_LOCAL="$(find_local "$RAW_DIR"/clinvar_20[2-9][0-9]*.vcf.gz "$RAW_DIR"/clinvar_20[2-9][0-9]*.vcf)"; then
+ARCHIVE_YEAR="$("$PYTHON" -c "
+import sys
+from wyrocznia.utils import load_config
+print(load_config(sys.argv[1])['data']['clinvar_archive_year'])
+" "$CONFIG")"
+
+echo "[2/3] ClinVar — wydanie archiwalne z $ARCHIVE_YEAR (wybierane ręcznie)"
+OLD_LOCAL="$(clinvar_path archive)"
+if [[ -z "$OLD_LOCAL" ]]; then
+  cat >&2 <<EOF
+  BRAK pliku clinvar_${ARCHIVE_YEAR}MMDD.vcf.gz w data/raw/.
+  1. Otwórz ${CLINVAR_ARCHIVE_URL}
+  2. Pobierz PIERWSZE wydanie ze stycznia $ARCHIVE_YEAR (clinvar_${ARCHIVE_YEAR}MMDD.vcf.gz) wraz z .md5.
+  3. Zapisz je w data/raw/ (NIE rozpakowuj) i uruchom ten skrypt ponownie.
+  4. Dokładną nazwę wpisz do docs/dziennik.md.
+EOF
+  exit 1
+fi
+echo "  jest już na dysku: $(basename "$OLD_LOCAL")"
+check_archive "$OLD_LOCAL"
+check_vcf "$OLD_LOCAL"
+record clinvar_old "$OLD_LOCAL"
+
+# --- 3. ClinVar bieżący ------------------------------------------------------
+
+echo "[3/3] ClinVar — wydanie bieżące"
+NEW_LOCAL="$(clinvar_path current)"
+if [[ -z "$NEW_LOCAL" ]]; then
   TMP_NEW="$RAW_DIR/clinvar_current.vcf.gz"
   echo "  pobieram: clinvar.vcf.gz"
   curl -L --fail --retry 3 -C - -o "$TMP_NEW" "$CLINVAR_NEW_URL"
   curl -sL --fail "$CLINVAR_NEW_URL.md5" -o "$TMP_NEW.md5" || echo "  (brak .md5 — pomijam kontrolę md5)"
   # Nazwę bierzemy z nagłówka ##fileDate: plik na serwerze NCBI nazywa się
   # zawsze clinvar.vcf.gz i zmienia się co tydzień.
-  NEW_DATE="$(PYTHONPATH="$REPO_ROOT/src" python -c "
+  NEW_DATE="$("$PYTHON" -c "
 import sys
 from wyrocznia.utils import read_vcf_file_date
 print((read_vcf_file_date(sys.argv[1]) or 'unknown').replace('-', ''))
@@ -163,24 +219,6 @@ fi
 check_archive "$NEW_LOCAL"
 check_vcf "$NEW_LOCAL"
 record clinvar_new "$NEW_LOCAL"
-
-# --- 3. ClinVar archiwalny (styczeń 2023) ------------------------------------
-
-echo "[3/3] ClinVar — wydanie archiwalne ze stycznia 2023 (wybierane ręcznie)"
-if ! OLD_LOCAL="$(find_local "$RAW_DIR"/clinvar_2023*.vcf.gz "$RAW_DIR"/clinvar_2023*.vcf)"; then
-  cat >&2 <<EOF
-  BRAK pliku clinvar_2023MMDD.vcf.gz w data/raw/.
-  1. Otwórz $CLINVAR_ARCHIVE_URL
-  2. Pobierz PIERWSZE wydanie ze stycznia 2023 (clinvar_2023MMDD.vcf.gz) wraz z .md5.
-  3. Zapisz je w data/raw/ (NIE rozpakowuj) i uruchom ten skrypt ponownie.
-  4. Dokładną nazwę wpisz do docs/dziennik.md.
-EOF
-  exit 1
-fi
-echo "  jest już na dysku: $(basename "$OLD_LOCAL")"
-check_archive "$OLD_LOCAL"
-check_vcf "$OLD_LOCAL"
-record clinvar_old "$OLD_LOCAL"
 
 echo
 echo "Gotowe. Zacommituj data/MANIFEST.json (same dane są w .gitignore)."

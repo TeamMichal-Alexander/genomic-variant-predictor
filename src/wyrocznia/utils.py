@@ -137,6 +137,42 @@ def read_vcf_file_date(path: str | Path) -> str | None:
     return None
 
 
+def _prefer_gz(paths: list[Path]) -> Path | None:
+    """Z kilku plików tego samego wydania wybiera spakowany i najnowszy z nazwy.
+
+    Spakowany ma pierwszeństwo, bo tylko on daje się sprawdzić (`gzip -t`, md5).
+    """
+    if not paths:
+        return None
+    gz = [p for p in paths if p.name.endswith(".gz")]
+    return sorted(gz or paths)[-1]
+
+
+def find_clinvar_files(raw_dir: str | Path, archive_year: int | str) -> tuple[Path | None, Path | None]:
+    """Rozdziela pliki ClinVar w katalogu na wydanie **archiwalne** i **bieżące**.
+
+    Oba wydania leżą w tym samym katalogu i nazywają się tak samo
+    (`clinvar_<YYYYMMDD>.vcf.gz`), więc rozróżnia je tylko rok z configu.
+    Rok nigdy nie jest wpisany w kodzie: bieżące wydanie to po prostu każdy
+    plik ClinVar, który nie jest archiwalnym — dzięki temu skrypt nie przestanie
+    działać w kolejnym roku kalendarzowym.
+
+    Zwraca `(archiwalne, bieżące)`; brakujące pozycje jako `None`.
+    """
+    raw = Path(raw_dir)
+    if not raw.is_dir():
+        return None, None
+    files = [
+        p
+        for p in sorted(raw.iterdir())
+        if p.name.startswith("clinvar_") and p.name.endswith((".vcf", ".vcf.gz"))
+    ]
+    prefix = f"clinvar_{archive_year}"
+    archive = _prefer_gz([p for p in files if p.name.startswith(prefix)])
+    current = _prefer_gz([p for p in files if not p.name.startswith(prefix)])
+    return archive, current
+
+
 def record_download(manifest_path: str | Path, key: str, file_path: str | Path) -> dict[str, Any]:
     """Wpisuje do manifestu nazwę pliku, datę, SHA-256 (i `fileDate` dla VCF).
 

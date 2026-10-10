@@ -94,3 +94,47 @@ Dzięki temu `test_real_chr1_length_and_n_fraction` przestał być pomijany: `py
 
 **Narzędzia AI:** Claude Code (Opus) — diagnoza ucięcia plików, kontrole w `00_download.sh`,
 przeniesienie danych do `data/raw/`.
+
+## 2026-10-10 · dzień 2 — E0 zakończony: kompletne dane
+
+**Co zrobiono.** Usunięto ucięte kopie i pobrano ponownie archiwa źródłowe bez rozpakowywania:
+`Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz`, `clinvar_20230107.vcf.gz` oraz
+`clinvar_20261004.vcf.gz`. Skrypt `00_download.sh` potwierdził `gzip -t`, md5, obecność
+chromosomów 1–22 i X oraz odpowiednio `1 577 987` i `4 588 517` wierszy VCF. Manifest został
+uzupełniony poprawnymi SHA-256 i datami wydań.
+
+Uruchomiono `01_prepare_genome.py`: zakodowano 23 chromosomy, razem `3 031 042 417 nt`,
+udział N `3,95%`. `pytest -q` → **31 passed**.
+
+**Decyzja.** W `00_download.sh` ograniczono wykrywanie bieżącego ClinVaru do nazw `clinvar_2026*`,
+żeby archiwum 2023 nie mogło zostać omyłkowo wpisane jako wydanie bieżące. Pierwsze uruchomienie
+zatrzymało się na macOS z `python: command not found`; kolejne wykonano w projektowym `.venv`.
+
+**Narzędzia AI:** GitHub Copilot — walidacja, poprawka selektora wydania, uruchomienie potoku,
+testy i aktualizacja dokumentacji. Dane pobrano przez `curl` w terminalu.
+
+**Kontrola niezależna (Claude Code).** Przeliczone SHA-256 wszystkich trzech archiwów zgadzają się
+z manifestem (3/3). Suma długości 23 chromosomów = **3 031 042 417 nt**, czyli dokładnie znana
+wartość GRCh38 dla chr1–22 + X; chr1 = 248 956 422 nt, chrX = 156 040 895 nt. Najwyższy udział N
+ma **chr22 (22,9%)** — to spodziewane (krótkie ramię akrocentryczne nie jest zsekwencjonowane);
+filtr F9 (okno bez N) i tak odrzuci warianty z tych okolic.
+
+**Dwie poprawki w `00_download.sh` po przeglądzie:**
+- *Rok wydania archiwalnego przeniesiony do configu* (`data.clinvar_archive_year: 2023`), a wybór
+  pliku do przetestowanej funkcji `find_clinvar_files()` w `utils.py`. Powód: `clinvar_2026*`
+  naprawiało realny błąd (mój wzorzec `clinvar_20[2-9][0-9]*` łapał też archiwum z 2023), ale
+  zostawiało rok wpisany w kodzie — skrypt przestałby działać w 2027. Teraz w skrypcie nie ma
+  żadnego roku: archiwalne wydanie rozstrzygamy pierwsze, a bieżącym jest każdy inny plik
+  ClinVar. Dodatkowo §4 przewiduje awaryjne przejście na wydanie ze stycznia 2022 — po tej
+  zmianie to jedna linia w configu plus wpis w dzienniku, a nie zmiana kodu.
+- *Wybór interpretera*: skrypt bierze `\.venv/bin/python`, a w razie braku `python3`, potem
+  `python`. Powód: pierwsze uruchomienie padło na `python: command not found` — na macOS samo
+  `python` zwykle nie istnieje, a skrypt nie powinien wymagać wcześniejszego `activate`.
+  Sprawdzone przez uruchomienie w `env -i` z minimalnym `PATH`.
+
+`pytest -q` → **36 passed** (5 nowych testów `find_clinvar_files`, m.in. przełączenie roku na 2022,
+pomijanie plików `.md5` i pierwszeństwo `.gz` nad wersją rozpakowaną).
+
+**Decyzja porządkowa:** katalogi `.claude/` (komendy i skille OpenSpec) oraz `openspec/config.yaml`
+commitujemy. Powód: to konfiguracja narzędzi, nie dane prywatne ani maszynowo-specyficzne
+(nie ma `settings.local.json`), a regulamin wymaga oddania kodu wraz z procedurą uruchomienia.

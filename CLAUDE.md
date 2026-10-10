@@ -8,21 +8,23 @@ Uczniowski projekt badawczy (konkurs NAUKOLATEK): mały model językowy DNA (GPT
 
 Migawka „gdzie jesteśmy" — ma być krótka. Pełna historia z datami i powodami decyzji: `docs/dziennik.md`.
 
-**Ostatnia aktualizacja:** 2026-10-10 · etap **E0 Start** (dni 1–2) · `pytest -q`: 31 passed
+**Ostatnia aktualizacja:** 2026-10-10 · etap **E0 zakończony**, następny: **E1 Dane** (§6) · `pytest -q`: 36 passed
 
 | Moduł / skrypt | Stan |
 |---|---|
 | `utils.py` — `get_device`, `set_seed`, `load_config`, `resolve_path`, `write_meta`, `sha256_file`, `read_vcf_file_date`, `record_download` | gotowe + testy |
 | `genome.py` — kodowanie liter, parser FASTA, `encode_fasta_to_npy`, `base_at`, `reverse_complement`, `count_n`, `load_chrom` | gotowe + testy |
-| `scripts/00_download.sh` | gotowe; kontrola kompletności (`gzip -t` + md5, chromosomy w FASTA, ≥100 tys. wierszy VCF); do manifestu wpisuje tylko pliki, które ją przeszły |
-| `scripts/01_prepare_genome.py` | gotowe, **uruchomione na prawdziwych danych tylko dla chr1** (248 956 422 nt, N 7,42% — kontrola §5 OK) |
+| `scripts/00_download.sh` | gotowe; kontrola kompletności (`gzip -t` + md5, chromosomy w FASTA, ≥100 tys. wierszy VCF); do manifestu wpisuje tylko pliki, które ją przeszły; wydanie archiwalne vs bieżące rozstrzyga `find_clinvar_files()` wg `data.clinvar_archive_year` |
+| `scripts/01_prepare_genome.py` | gotowe, uruchomione na pełnym genomie (23 chromosomy, 3 031 042 417 nt, N 3,95% — kontrola §5 OK) |
 | `configs/default.yaml` | wszystkie parametry z §18 + dodana sekcja `paths` |
 | `tests/` | `test_genome.py`, `test_utils.py`, `test_sealed_access.py` |
 | środowisko | Python 3.11.15, torch 2.14.1, MPS dostępne (`.venv`) |
 
 **Nie ma jeszcze (kolejność z planu):** `clinvar.py` + `02_build_variants.py` (E1, §6) · `windows.py` + `03_build_windows.py` (E1, §7) · `model.py`, `data_lm.py`, `04_train_lm.py` (E2, §8–9) · `metrics.py`, `probe.py`, `baselines.py` (E3, §11–12, §14) · `extract.py` i skrypty 05–10 · `results/prereg.json` · żadnego taga Git.
 
-**Blokuje nas (E0 niedomknięty):** pliki w `data/raw/` są **ucięte** — genom zawiera tylko chr1, `clinvar_20261004.vcf` ma 0 wariantów, `clinvar_20230107.vcf` ma 198. Trzeba pobrać je ponownie **w całości i jako `.gz`** (nie rozpakowywać — `gzip -t` i md5 z NCBI to nasza jedyna kontrola obcięcia), potem `00_download.sh` i `01_prepare_genome.py`. `data/MANIFEST.json` celowo pusty do tego czasu. Szczegóły: wpis 2026-10-10 (14:30) w `docs/dziennik.md`.
+**E0 zakończony:** kompletne archiwa `.gz` przeszły `gzip -t`, md5, kontrolę chromosomów i próg VCF. Manifest zawiera genom, ClinVar 2023 (`1 577 987` rekordów) i ClinVar 2026 (`4 588 517` rekordów); przeliczone SHA-256 zgodne z plikami (3/3). Genom zakodowany: 23 chromosomy, `3 031 042 417 nt` (zgadza się ze znaną sumą GRCh38 dla chr1–22+X), N `3,95%`, najwięcej N na chr22 (22,9% — krótkie ramię akrocentryczne). Szczegóły: wpisy z 2026-10-10 w `docs/dziennik.md`.
+
+**Następne zadanie (E1, §6):** `src/wyrocznia/clinvar.py` — `parse_clinvar_vcf()` + `apply_filters()` (F1–F10, normalizacja `CLNSIG`, gwiazdki) i testy na ręcznym VCF. Oba wydania mają wszystkie pola INFO z §6.1 (`CLNSIG`, `CLNREVSTAT`, `CLNVC`, `MC`, `ORIGIN`, `GENEINFO`) — sprawdzone.
 
 ## Twarde zasady
 

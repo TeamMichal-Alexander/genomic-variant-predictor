@@ -2,23 +2,23 @@
   "genome": {
     "file": "Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz",
     "url": "https://ftp.ensembl.org/pub/current_fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz",
-    "downloaded": null,
-    "sha256": null
+    "downloaded": "2026-10-10",
+    "sha256": "d8c3af0094a7bba6125763bad779ec18a81483c739c6ed122094bdf86c187b92"
   },
   "clinvar_old": {
-    "file": null,
+    "file": "clinvar_20230107.vcf.gz",
     "url": "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/archive_2.0/2023/",
-    "fileDate": null,
-    "downloaded": null,
-    "sha256": null,
+    "fileDate": "2023-01-07",
+    "downloaded": "2026-10-10",
+    "sha256": "c463223213d75450f34cdab3584476679134580633785fd42575c712e003beec",
     "komentarz": "pierwsze wydanie ze stycznia 2023, nazwa clinvar_2023MMDD.vcf.gz — wybrane recznie"
   },
   "clinvar_new": {
-    "file": null,
+    "file": "clinvar_20261004.vcf.gz",
     "url": "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/clinvar.vcf.gz",
-    "fileDate": null,
-    "downloaded": null,
-    "sha256": null,
+    "fileDate": "2026-10-04",
+    "downloaded": "2026-10-10",
+    "sha256": "4bff32d11c1757330d39b27605a6b2cbf0a81aa1213221f93988357064413581",
     "komentarz": "wydanie biezace (2026); po tagu data-v1 nie pobieramy ponownie"
   },
   "sealed_labels_sha256": null
