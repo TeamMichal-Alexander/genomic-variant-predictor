@@ -53,6 +53,19 @@ def base_at(chrom_array: np.ndarray, pos: int) -> int:
     return int(chrom_array[pos - 1])
 
 
+def bases_at(chrom_array: np.ndarray, pos: np.ndarray) -> np.ndarray:
+    """Kody liter na pozycjach **1-based** (wektorowa wersja `base_at`).
+
+    Pozycje poza chromosomem dają `N_CODE` zamiast wyjątku — filtry (F8) i tak je
+    odrzucą, a dzięki temu da się sprawdzić całą grupę wariantów jednym wywołaniem.
+    """
+    pos = np.asarray(pos)
+    out = np.full(pos.shape, N_CODE, dtype=np.uint8)
+    inside = (pos >= 1) & (pos <= chrom_array.shape[0])
+    out[inside] = chrom_array[pos[inside] - 1]
+    return out
+
+
 def reverse_complement(codes: np.ndarray) -> np.ndarray:
     """Odwrotny komplement: A↔T, C↔G, odwrócona kolejność; N zostaje N."""
     table = np.array([3, 2, 1, 0, 4], dtype=np.uint8)
