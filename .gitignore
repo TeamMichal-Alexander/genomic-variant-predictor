@@ -1,0 +1,21 @@
+# Dane, modele, reprezentacje — nie commitujemy (TECHNICAL §3)
+data/*
+!data/MANIFEST.json
+checkpoints/*
+!checkpoints/README.md
+features/*
+!features/.gitkeep
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# System / edytory
+.DS_Store
+.idea/
+.vscode/
