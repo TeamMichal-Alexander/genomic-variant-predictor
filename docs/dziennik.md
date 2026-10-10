@@ -298,3 +298,26 @@ nietkniętych i 23 oparte na źródłach wtórnych, których sam raport słuszni
       wyłącznie na stronach ClinVar. Podział z instrukcji: A 2–35, B 36–68, C 69–101.
 - [ ] Potwierdzić lub odrzucić trzecią reklasyfikację: `290568` LAMC2.
 - [ ] Po 100/100: commit + tag `data-v1`.
+
+### 2026-10-10 (dopisek) · K1 — trzy kolejne warianty potwierdzone bezpośrednio
+
+Potwierdzone bezpośrednio w NCBI ClinVar, wszystkie cztery pola:
+
+| VariationID | Gen | GRCh38 | Klasa 2023 (nasza) | Uwaga |
+|---|---|---|---|---|
+| 290568 | **LAMC2** | chr1:183218478 C>T | B (`Likely_benign`) | **reklasyfikacja 2023→2026**: B → `Conflicting classifications of pathogenicity` (6× Likely benign + 1× Uncertain significance), rekord VCV000290568.26 |
+| 944812 | **SLC12A3** | chr16:56885363 C>T | P (`Pathogenic`) | zgodne |
+| 1331725 | **USP9X** | chrX:41218416 G>A | P (`Likely_pathogenic`) | zgodne |
+
+Wszystkie trzy zweryfikowane też względem naszych danych: pozycja, allele, gen i rodzina klasy
+zgadzają się z `manual_check_100.csv` i z surowym rekordem z `clinvar_20230107.vcf.gz`.
+`290568` miał wcześniej cztery „TAK" ze źródła wtórnego — wpis zamieniono na potwierdzenie
+bezpośrednie. To domyka zgłoszoną wcześniej trzecią, możliwą reklasyfikację.
+
+Uwaga porządkowa: `SLC12A3` występuje w próbce **dwa razy** (`944812` i `562347`). Wcześniej
+potwierdzony był `562347`, więc `944812` to nowy wiersz — nie ma podwójnego liczenia.
+
+**Stan K1: 15/100 potwierdzonych bezpośrednio** (22 ze źródeł wtórnych, 63 nietknięte,
+0 wpisów „NIE"). Do przejścia oczami zostaje **85 wariantów**. Trzy potwierdzone
+reklasyfikacje 2023→2026: ATP5F1D (1682802), ALAS2 (10473), LAMC2 (290568) — wszystkie
+w `S_main`, żadna w `T`, plomba nietknięta.

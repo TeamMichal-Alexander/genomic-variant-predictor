@@ -28,7 +28,7 @@ Migawka „gdzie jesteśmy" — ma być krótka. Pełna historia z datami i powo
 
 **Nie ma jeszcze (kolejność z planu):** `model.py`, `data_lm.py`, `04_train_lm.py` (E2, §8–9) · `metrics.py`, `probe.py`, `baselines.py` (E3, §11–12, §14) · `extract.py` i skrypty 05–10 · `results/prereg.json` · żadnego taga Git.
 
-**Blokuje K1 / tag `data-v1`:** kontrola ręczna jest **częściowa** — 12/100 wariantów potwierdzonych bezpośrednio w ClinVar, 23 ze źródeł wtórnych (nie liczą się), 65 nietkniętych, 0 błędów. Do przejścia oczami zostaje **88 wariantów** (`results/qc/manual_check_100.csv`, instrukcja: `INSTRUKCJA_kontroli_100.md`). Niezależna kontrola krzyżowa parsera (`scripts/qc_cross_check_sample.py`) daje **100/100** w 7 sprawdzeniach — dowodzi, że kod poprawnie odczytał plik, ale **nie zalicza K1**, bo ten wymaga porównania ze źródłem, nie z tym samym plikiem. Dopiero po 100/100 nadajemy tag `data-v1`; kod tego nie zrobi za zespół. Szczegóły i decyzje E1: wpis „E1 Dane" w `docs/dziennik.md`.
+**Blokuje K1 / tag `data-v1`:** kontrola ręczna jest **częściowa** — 15/100 wariantów potwierdzonych bezpośrednio w ClinVar, 22 ze źródeł wtórnych (nie liczą się), 63 nietknięte, 0 błędów. Do przejścia oczami zostaje **85 wariantów** (`results/qc/manual_check_100.csv`, instrukcja: `INSTRUKCJA_kontroli_100.md`). Trzy potwierdzone reklasyfikacje 2023→2026 (ATP5F1D, ALAS2, LAMC2) — wszystkie w `S_main`, żadna w `T`. Niezależna kontrola krzyżowa parsera (`scripts/qc_cross_check_sample.py`) daje **100/100** w 7 sprawdzeniach — dowodzi, że kod poprawnie odczytał plik, ale **nie zalicza K1**, bo ten wymaga porównania ze źródłem, nie z tym samym plikiem.
 
 ## Twarde zasady
 
