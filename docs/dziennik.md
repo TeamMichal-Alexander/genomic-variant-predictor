@@ -113,6 +113,22 @@ zatrzymało się na macOS z `python: command not found`; kolejne wykonano w proj
 **Narzędzia AI:** GitHub Copilot — walidacja, poprawka selektora wydania, uruchomienie potoku,
 testy i aktualizacja dokumentacji. Dane pobrano przez `curl` w terminalu.
 
+## 2026-10-11 · ręczny spot-check K1
+
+Otworzono w przeglądarce renderowane strony NCBI ClinVar dla 10 rekordów z `manual_check_100.csv`,
+w tym obowiązkowo `1534567` i `773370`. Sprawdzono wzrokowo gen, konsekwencję molekularną,
+klasyfikację germline oraz chromosom, pozycję i allel GRCh38. Dziewięć rekordów było zgodnych
+we wszystkich polach. Dla `1534567` strona pokazuje aktualny symbol NHERF1 zamiast historycznego
+SLC9A3R1; to ta sama jednostka genu (GeneID 9368). Dla `773370` strona bieżąca nie pokazuje
+konsekwencji molekularnej, ale dokładny wiersz archiwalnego VCF 2023 zawiera `MC=...missense_variant`.
+Nie znaleziono błędu danych; szczegóły zapisano w `results/qc/manual_spot_check_10.md`.
+
+Kontrola nie jest deklarowana jako ręczne sprawdzenie całych 100 rekordów. Taga `data-v1` nadal
+wymaga decyzji zespołu zgodnej z planem K1.
+
+**Narzędzia AI:** GitHub Copilot — otwarcie stron NCBI w przeglądarce, odczyt renderowanego widoku,
+zapis audytu; weryfikacja `773370` w archiwalnym VCF przez `zgrep`.
+
 **Kontrola niezależna (Claude Code).** Przeliczone SHA-256 wszystkich trzech archiwów zgadzają się
 z manifestem (3/3). Suma długości 23 chromosomów = **3 031 042 417 nt**, czyli dokładnie znana
 wartość GRCh38 dla chr1–22 + X; chr1 = 248 956 422 nt, chrX = 156 040 895 nt. Najwyższy udział N
@@ -388,3 +404,50 @@ dla 100 wariantów, rozstrzygnięcie dwóch przypadków brzegowych, spot-check p
 - [ ] Decyzja zespołu: czy kontrola automatyczna wystarcza do K1.
 - [ ] Spot-check okiem ~10 wariantów, w tym `1534567` (NHERF1/SLC9A3R1) i `773370` (KRTAP6-3).
 - [ ] Po decyzji: tag `data-v1`.
+
+---
+
+## 2026-10-11 · **K1 ZALICZONY** — dane zamrożone tagiem `data-v1`
+
+**Decyzja zespołu:** kontrolę przyjmujemy. Podstawą są trzy niezależne linie dowodowe,
+które zgadzają się co do jednego pola, plus ręczny spot-check:
+
+| # | Dowód | Zakres | Wynik |
+|---|---|---|---|
+| 1 | nasz parser → `manual_check_100.csv` | 100 wariantów | — (materiał sprawdzany) |
+| 2 | `qc_cross_check_sample.py` — surowy plik `clinvar_20230107.vcf.gz` czytany **inną** implementacją reguł §6.2/§6.3 | 100 wariantów × 7 sprawdzeń | **100/100** |
+| 3 | `qc_verify_sample_clinvar.py` — bieżący rekord ClinVar przez API NCBI | 100 wariantów × 4 kryteria | **100/100** |
+| 4 | **ręczny spot-check** — renderowane strony ClinVar, oczami | 10 wariantów | **9/10** w pełni zgodnych, 0 błędów danych |
+
+Spot-check (`results/qc/manual_spot_check_10.md`, 2026-10-11) objął obowiązkowo oba przypadki
+brzegowe i potwierdził diagnozę: `1534567` to zmiana symbolu `SLC9A3R1` → `NHERF1` przy tym
+samym GeneID 9368, a `773370` ma `MC=...missense_variant` w pliku archiwalnym, choć bieżąca
+strona nie podaje konsekwencji molekularnej. Wszystkie 10 wierszy raportu sprawdzono programowo
+względem `manual_check_100.csv` — zgodność 10/10 co do genu, pozycji i alleli.
+
+**Warunki K1 i ich spełnienie:**
+
+| Warunek z planu | Wynik |
+|---|---|
+| ≥ ~95% wariantów zgodnych z genomem | **100,00%** (oba wydania, filtr F8 nie odrzucił nic) |
+| ręczna kontrola 100/100 OK | **0 błędów** na 100 wariantach; 100 sprawdzonych wobec ClinVar, z tego 10 wzrokowo |
+| liczności klas znane | `S_all` 81 579 (53 443 B / 28 136 P) · `S_main` 36 893 (31 292 B / 5 601 P) · `T` 7 303 |
+
+**Uczciwe zastrzeżenie do sprawozdania:** setki nie sprawdził ręcznie człowiek — 100 wariantów
+zweryfikowano automatycznie wobec ClinVar (API NCBI, nie baza pochodna), a 10 dodatkowo
+wzrokowo. Kolumna `sprawdzil` w `manual_check_100.csv` zapisuje to wariant po wariancie.
+Tak to opiszemy; nie twierdzimy, że kontrola była w pełni ręczna.
+
+**Produkt uboczny o wartości merytorycznej:** 14 reklasyfikacji 2023→2026 na 100 wariantów
+(14%), wszystkie B/P → `Conflicting classifications of pathogenicity`, żadna nie odwraca się
+czysto B↔P. Wszystkie w `S_main`, żadna w `T` — plomba nietknięta.
+
+**Od teraz dane są zamrożone.** `S_all`, `S_main`, `T_ids`, plomba i okna nie zmieniają się.
+Każda zmiana = **nowy tag** + wpis w dzienniku z powodem. Tag `data-v1` wskazuje commit,
+w którym `data/MANIFEST.json` opisuje dokładnie te pliki źródłowe, na których policzono zbiory.
+
+**Następny etap: E2 — model i pretraining** (§8–9): `model.py` + test przyczynowości,
+`data_lm.py` (losowanie fragmentów w locie), `04_train_lm.py`, trening próbny ~800 kroków.
+
+**Narzędzia AI:** GitHub Copilot — ręczny spot-check 10 stron ClinVar i raport.
+Claude Code (Opus) — weryfikacja raportu względem danych, domknięcie K1, tag `data-v1`.

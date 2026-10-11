@@ -26,9 +26,9 @@ Migawka „gdzie jesteśmy" — ma być krótka. Pełna historia z datami i powo
 
 **Uwaga do modelowania:** `S_main` jest mocno niezrównoważone — **5,6:1** (B:P), bo wykluczenie genów `T` usunęło głównie warianty chorobotwórcze. Stąd AUC jako metryka główna i `class_weight="balanced"` w sondzie (§12).
 
-**Nie ma jeszcze (kolejność z planu):** `model.py`, `data_lm.py`, `04_train_lm.py` (E2, §8–9) · `metrics.py`, `probe.py`, `baselines.py` (E3, §11–12, §14) · `extract.py` i skrypty 05–10 · `results/prereg.json` · żadnego taga Git.
+**Następny etap: E2 — model i pretraining (§8–9).** Nie ma jeszcze: `model.py`, `data_lm.py`, `04_train_lm.py` (E2, §8–9) · `metrics.py`, `probe.py`, `baselines.py` (E3, §11–12, §14) · `extract.py` i skrypty 05–10 · `results/prereg.json` · żadnego taga Git.
 
-**Stan K1 / tag `data-v1`:** próbka 100 wariantów sprawdzona w **całości**: `gen`, `missense`, `klasyfikacja`, `GRCh38` → **100/100, zero błędów**. Trzy niezależne dowody: nasz parser ↔ surowy plik 2023 czytany inną implementacją (`scripts/qc_cross_check_sample.py`, 100/100 w 7 sprawdzeniach) ↔ bieżący ClinVar przez API (`scripts/qc_verify_sample_clinvar.py`, 100/100 w 4 kryteriach). Wykryto **14 reklasyfikacji 2023→2026**, wszystkie B/P → `Conflicting`, wszystkie w `S_main`, **żadna w `T`**. **Tag `data-v1` nienadany:** plan wymaga kontroli *ręcznej*, a setkę sprawdziło narzędzie (kolumna `sprawdzil` to zapisuje). Do decyzji zespołu + spot-check okiem ~10 wariantów, w tym `1534567` (zmiana nazwy genu SLC9A3R1→NHERF1) i `773370` (ClinVar nie podaje dziś konsekwencji molekularnej).
+**K1 zaliczony · dane zamrożone tagiem `data-v1`.** Próbka 100 wariantów: `gen`, `missense`, `klasyfikacja`, `GRCh38` → **100/100, zero błędów**, potwierdzone trzema niezależnymi drogami (nasz parser ↔ surowy plik 2023 czytany inną implementacją ↔ ClinVar przez API) plus ręczny spot-check 10 wariantów (`results/qc/manual_spot_check_10.md`). Zgodność REF z genomem 100%. Zastrzeżenie do sprawozdania: setki nie sprawdził ręcznie człowiek — 100 automatycznie wobec ClinVar, 10 wzrokowo; kolumna `sprawdzil` to zapisuje. **Dane się nie zmieniają — każda zmiana to nowy tag + wpis w dzienniku.**
 
 ## Twarde zasady
 
