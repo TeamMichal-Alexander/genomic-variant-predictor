@@ -451,3 +451,25 @@ w którym `data/MANIFEST.json` opisuje dokładnie te pliki źródłowe, na któr
 
 **Narzędzia AI:** GitHub Copilot — ręczny spot-check 10 stron ClinVar i raport.
 Claude Code (Opus) — weryfikacja raportu względem danych, domknięcie K1, tag `data-v1`.
+
+---
+
+## 2026-10-20 · Odtworzenie środowiska i danych `data-v1`
+
+Na dysku brakowało `.venv` i całego `data/` (poza `MANIFEST.json`) — prawdopodobnie świeży klon.
+**Danych nie zmieniono; odtworzono dokładnie `data-v1`.**
+
+- Środowisko: `uv venv --python 3.11` + `requirements.txt` → Python 3.11.15, torch 2.14.1, MPS dostępne.
+- Pobrano pliki źródłowe **ręcznie, nie przez `00_download.sh`** — skrypt bierze *bieżący* ClinVar
+  (dziś 2026-10-19), a `data-v1` stoi na `clinvar_20261004`. Wydanie 2026-10-04 wzięto z
+  `archive_2.0/2026/`, 2023-01-07 z `archive_2.0/2023/`, genom z `current_fasta` Ensembl.
+- Kontrola: md5 z NCBI OK; **SHA-256 wszystkich trzech plików = `MANIFEST.json`**.
+- `01`–`03` uruchomione ponownie: genom 3 031 042 417 nt, REF 100%, `S_main` 36 893, `T` 7 303,
+  foldy jak wcześniej. **SHA-256 plomby identyczny** (`MANIFEST.json` i `data_report.md` bez zmian
+  w `git diff`). Plomby nie otwierano.
+- Uwaga: `02_build_variants.py` nadpisuje `results/qc/manual_check_100.csv` pustym szablonem
+  (kasuje wyniki K1). Sprawdzono, że próbka 100 ID jest identyczna, i przywrócono plik z Gita.
+  Przy kolejnym uruchomieniu `02` trzeba o tym pamiętać.
+- `pytest -q`: 181 passed.
+
+**Narzędzia AI:** Claude Code (Opus) — odtworzenie środowiska i danych, kontrola sum.

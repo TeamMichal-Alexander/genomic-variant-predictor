@@ -8,7 +8,7 @@ Uczniowski projekt badawczy (konkurs NAUKOLATEK): mały model językowy DNA (GPT
 
 Migawka „gdzie jesteśmy" — ma być krótka. Pełna historia z datami i powodami decyzji: `docs/dziennik.md`.
 
-**Ostatnia aktualizacja:** 2026-10-10 · etap **E1 Dane zakończony**, następny: **E2 Model** (§8–9) · `pytest -q`: 181 passed
+**Ostatnia aktualizacja:** 2026-10-20 · etap **E1 Dane zakończony**, następny: **E2 Model** (§8–9) · `pytest -q`: 181 passed
 
 | Moduł / skrypt | Stan |
 |---|---|
