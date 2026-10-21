@@ -395,7 +395,7 @@ Uwaga metodologiczna: pretraining widzi genom referencyjny, w tym okolice warian
 
 | Parametr | Wartość |
 |---|---|
-| batch | 64 okna × 512 = 32 768 liter / krok |
+| batch | 64 okna × 512 = 32 768 liter / krok; liczone w mikropartiach `micro_batch` = 16 z akumulacją gradientu (4 × 16 ≡ 64 — ta sama partia; powód: 8 GB RAM, dziennik 2026-10-21) |
 | kroki (pełny trening) | 16 000 (≈ 1 mln okien ≈ 0,5 mld liter) |
 | kroki (trening próbny) | 800 (≈ 50 tys. okien) |
 | optymalizator | AdamW, β = (0,9; 0,95), weight decay 0,1 (bez decay dla LayerNorm, biasów i osadzeń) |
@@ -624,6 +624,7 @@ model:
   dropout: 0.0
 train:
   batch_size: 64
+  micro_batch: 16      # akumulacja gradientu: 4 × 16 = 64
   steps: 16000
   smoke_steps: 800
   lr: 6.0e-4

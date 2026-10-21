@@ -44,6 +44,10 @@ model:
 
 train:
   batch_size: 64
+  # Akumulacja gradientu: krok = batch_size / micro_batch mikropartii (4 × 16 = partia 64).
+  # Partia 64 × 512 nie mieści się w 8 GB RAM MacBooka M1 (decyzja zespołu 2026-10-21,
+  # dziennik). Na GPU z dużą pamięcią: micro_batch = batch_size (bez akumulacji).
+  micro_batch: 16
   steps: 16000
   smoke_steps: 800
   lr: 6.0e-4

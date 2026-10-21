@@ -565,3 +565,61 @@ akrocentryczne (13, 14, 15, 21, 22), które dostają nieco mniej okien (np. chr2
 
 **Narzędzia AI:** Claude Code (Opus) — propozycja OpenSpec `e2-data-lm`, testy (TDD), `data_lm.py`,
 pomiar na genomie.
+
+---
+
+## 2026-10-21 · E2: pętla pretrainingu (`train_lm.py`, `04_train_lm.py`) + trening próbny
+
+**Zrobione:** `src/wyrocznia/train_lm.py` (optymalizator, harmonogram, akumulacja, walidacja,
+checkpointy, wznawianie, log, `summarize_log`), `scripts/04_train_lm.py` (`--smoke`, `--random`,
+`--resume`), `tests/test_train_lm.py` (17 testów, w tym wznowienie z §17). Zmiana OpenSpec:
+`e2-train-lm`. `pytest -q`: **234 passed, 1 skipped**.
+
+**Decyzja zespołu: akumulacja gradientu 4 × 16.** Partia 64 × 512 nie mieści się w 8 GB RAM.
+Krok liczymy więc jako 4 mikropartie po 16 okien: strata każdej jest dzielona przez 4, a gradient
+przycinamy dopiero po zsumowaniu. Matematycznie to **ta sama partia 64** (sampler losuje okna
+po kolei, a model nie ma dropoutu ani BatchNorm), co sprawdza test (`atol 1e-6`). Nowy klucz
+`train.micro_batch: 16` w configu. Pozostałe hiperparametry bez zmian. Na GPU z dużą pamięcią
+wystarczy `micro_batch: 64`.
+
+**Decyzje techniczne i powody:**
+- **Weight decay przypisany po typie warstwy:** tylko wagi `Linear`. Osadzenia (także głowa,
+  która ma wagi wspólne z osadzeniem liter), LayerNorm i biasy nie dostają decay. Popularna
+  reguła „tensor 2D → decay” objęłaby osadzenia, a §9.2 tego zabrania.
+- **`--random` to trening z 0 kroków**, ta sama ścieżka kodu. `rand_s<k>` ma wagi identyczne
+  z wagami startowymi `pre_s<k>` (sprawdzone dla seedów 0–2), więc w H1 jedyna różnica to trening.
+- **Checkpoint zawiera też stan samplera** (poza listą z §9.4). Bez niego wznowiony trening
+  losowałby inne okna. Wznowienie z innym configem, seedem albo liczbą kroków jest odrzucane.
+  Zapis jest atomowy, a log przycinany do kroku checkpointu.
+- Trening próbny ma własny, skrócony harmonogram (rozgrzewka 500 + cosinus na 300 krokach), a nie
+  początek długiego.
+- Kontrole z §9.5 tylko wypisują komunikaty i nigdy nie przerywają treningu. Fałszywy alarm
+  kosztowałby całą noc.
+
+**Trening próbny (MPS, M1 8 GB, seed 0, 800 kroków, 33 min):**
+
+| | wynik |
+|---|---|
+| val po kroku 1 | **1,624** (ln 5 = 1,609 ✓) |
+| val w kroku 500 / 800 | 1,315 / **1,307** (wyraźnie < ln 4 = 1,386 ✓; train 1,306 ≈ val ✓) |
+| mediana czasu kroku (4 × 16) | **2,37 s** |
+| ewaluacja (2000 okien) | ≈ 17 s |
+| szacunek 16 000 kroków | **10,5 h + ≈ 10 min ewaluacji ≈ 10,7 h** |
+
+Strata zeszła poniżej ln 4 już przed krokiem 100 (1,32), bez plateau widocznego w teście
+przeuczenia. Na prawdziwym genomie model od razu korzysta z kontekstu.
+
+**Wniosek do decyzji zespołu:** 10,7 h < 12 h, więc wg §9.5 **zostaje 16 000 kroków**. Trzy
+seedy to trzy noce. Uwaga: pomiar zrobiono przy otwartych Jupyter/VS Code; po ich zamknięciu
+może być szybciej.
+
+**Wznowienie na MPS** (pełny model, 20 kroków vs 10 + wznowienie + 10): log bez duplikatów,
+`train_loss` identyczne, wagi różne o ≤ 1,4e-8. MPS nie jest deterministyczny bit w bit, to nie
+błąd. Na CPU test wymaga pełnej równości i przechodzi.
+
+**Gotowe checkpointy:** `rand_s0`, `rand_s1`, `rand_s2` (`step_0.pt`), `smoke` (`step_800.pt`,
+tylko kontrola, nie do analiz). Następny krok: nocny `pre_s0`
+(`caffeinate -i python scripts/04_train_lm.py --config configs/default.yaml --tag pre_s0 --seed 0`).
+
+**Narzędzia AI:** Claude Code (Opus) — propozycja OpenSpec `e2-train-lm`, testy (TDD),
+`train_lm.py`, `04_train_lm.py`, trening próbny i kontrola wznowienia na MPS.
