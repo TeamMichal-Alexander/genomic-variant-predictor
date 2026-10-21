@@ -525,3 +525,43 @@ losowego (błąd względny ~2e-4).
 
 **Narzędzia AI:** Claude Code (Opus) — eksploracja i propozycja OpenSpec `e2-model`, testy (TDD),
 `model.py`, diagnoza plateau i pomiary pamięci/czasu na MPS.
+
+---
+
+## 2026-10-21 · E2: sampler okien do pretrainingu (`data_lm.py`)
+
+**Zrobione:** `src/wyrocznia/data_lm.py` wg §9.1 (`LMSampler.batch(n)`, `state_dict` /
+`load_state_dict`, `make_val_set`, `val_set_from_config`), `tests/test_data_lm.py` (21 testów).
+Zmiana OpenSpec: `e2-data-lm`. `pytest -q`: **217 passed, 1 skipped**.
+
+**Decyzje i powody:**
+- **Odwrotny komplement liczony na całym oknie 513, przed podziałem na `x` i `y`.** Gdyby
+  podział był pierwszy, na połowie partii cel byłby literą *poprzednią* na nici przeciwnej,
+  a strata i tak by spadała, więc błąd byłby niewidoczny. Test: `y[:, :-1] == x[:, 1:]`
+  również przy `rc_prob = 1`.
+- **Okno z N → losujemy od nowa chromosom *i* start.** Gdyby losować ponownie tylko start, rozkład
+  przesunąłby się w stronę chromosomów z dużą liczbą N. Limit 1000 prób → `RuntimeError`.
+- **Wagi chromosomów ∝ pełna długość tablicy (razem z N)**, dosłownie wg §9.1.
+- **Zbiór walidacyjny niezależny od ziarna treningu** (seed 12345, bez RC), więc `pre_s0…s2`
+  mają ten sam zbiór i ich krzywe `val_loss` da się porównać.
+- **Seed ustala kolejność danych**, a stan generatora trafia do checkpointu, więc wznowienie
+  daje dalszy ciąg tej samej sekwencji (pod `test_train_resume.py`, §17).
+- **Testy na własnym losowym genomie, nie na `tests/synthetic.py`:** wzorzec `ACGT…` jest swoim
+  odwrotnym komplementem, więc test augmentacji niczego by nie wykrył.
+- Chromosom krótszy niż 513 → `ValueError` (w prawdziwym genomie nie występuje).
+
+**Pomiar na prawdziwym genomie (M1, mmap, seed 0):**
+
+| | wynik |
+|---|---|
+| `batch(64)` / `batch(16)` | 10 ms / 2,7 ms (mediana) — **0,4% kroku** 2,5 s, sampler nie jest wąskim gardłem |
+| odrzucenia przez N | 4,1% prób |
+| odwrotny komplement | 50,3% okien |
+| `val_set_from_config` | 0,3 s, 2000 × 512, 16 MB |
+
+Rozkład chromosomów w 10 000 oknach jest zgodny z długościami. Wyjątek to chromosomy
+akrocentryczne (13, 14, 15, 21, 22), które dostają nieco mniej okien (np. chr22: 1,15% wobec
+1,68%), bo mają duże bloki N. To efekt zamierzony (design D2), taki sam dla każdego seeda.
+
+**Narzędzia AI:** Claude Code (Opus) — propozycja OpenSpec `e2-data-lm`, testy (TDD), `data_lm.py`,
+pomiar na genomie.
