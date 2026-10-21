@@ -473,3 +473,55 @@ Na dysku brakowało `.venv` i całego `data/` (poza `MANIFEST.json`) — prawdop
 - `pytest -q`: 181 passed.
 
 **Narzędzia AI:** Claude Code (Opus) — odtworzenie środowiska i danych, kontrola sum.
+
+---
+
+## 2026-10-21 · E2: model DNA-GPT (`model.py`) + testy
+
+**Zrobione:** `src/wyrocznia/model.py` wg §8 (wzorzec 1:1 + `GPTConfig.from_config`, `count_params`,
+`ValueError` dla złej konfiguracji / za długiego wejścia), `tests/test_model.py` (16 testów),
+marker `slow` + opcja `--slow` w `conftest.py`. Zmiana OpenSpec: `e2-model`.
+`pytest -q`: **196 passed, 1 skipped** (pominięty = pełny test przeuczenia, uruchamiany z `--slow`).
+
+- Liczba parametrów: **4 871 424** (wymóg 4,5–5,5 mln).
+- Przyczynowość: zmiana litery na pozycji 300 nie zmienia logitów ani `h_0…h_6` na pozycjach
+  < 300 — na CPU **dokładnie** (`torch.equal`), na MPS z tolerancją 1e-5; plus kontrola pozytywna.
+- Warstwy do sondowania: `h_0` = osadzenie, `h_1…h_6` = po blokach, przed `ln_f` (sprawdzone testem).
+
+**Przeuczenie jednej partii — decyzje i powody:**
+- Partia **64 × 512 nie mieści się w 8 GB RAM** MacBooka M1: test stał 12 min w swapie (17 GB).
+  Pełny test działa na **16 × 512** (ta sama architektura).
+- Pełny model stoi na plateau **ln 4 ≈ 1,386 przez ~250 kroków**, identycznie na CPU i MPS, potem
+  zapamiętuje partię. To dynamika zapamiętywania 8 192 losowych liter, **nie błąd** (mini-model
+  schodzi do 0,014; przeciek maski dałby odwrotny objaw — natychmiastowy spadek). Wymóg §17
+  „blisko 0 w ~200 krokach” jest dla tej partii nieosiągalny w rozsądnym czasie.
+- Kryteria: mini (2 bloki, d=64, 4 × 64, CPU, 200 kroków) < 0,05 · pełny (16 × 512, MPS,
+  600 kroków, cosinus) < **1,0**. Zmierzone: 0,014 · 0,264 i 0,468 (dwa przebiegi, ~6 min) —
+  moment zejścia z plateau „pływa”, stąd próg z zapasem.
+
+**Do decyzji zespołu przed `04_train_lm.py` (pomiar na M1 8 GB, MPS):**
+
+| partia × 512 | s/krok | pamięć MPS |
+|---|---|---|
+| 4 | 0,17 | 1,1 GB |
+| 8 | 0,34 | 1,2 GB |
+| 16 | 0,62 | 2,1 GB |
+| 64 | ≈ 2,5 (szac.) | ≈ 8 GB — nie mieści się |
+
+Partia 64 z configu wymaga **akumulacji gradientu** (np. 4 × 16 — matematycznie ta sama partia)
+albo Colab. Pełny trening ≈ 2,5 s × 16 000 ≈ **11 h / model** — na granicy progu 12 h z §9.5;
+3 seedy ≈ 33 h. Opcje: 8 000 kroków (§9.5), Colab, mniej seedów. Przed nocnym treningiem
+zamknąć Jupyter/VS Code — swap był zapełniony przez inne procesy.
+
+**Predykcja przed eksperymentem (zapisana przed probingiem):** `Δ_0 = h_0(ALT) − h_0(REF)` jest
+niezerowe tylko na pozycji 256 i zależy wyłącznie od pary (REF, ALT) — **12 możliwych wartości**
+(utrwalone testem `test_layer0_reacts_only_at_variant`). Wnioski: (1) warstwa 0 = baseline „sam
+typ zamiany”, słabszy od trinukleotydowego (§11.1); (2) pooling `down` i `site` na warstwie 0
+różnią się tylko skalą; (3) **na warstwie 0 oczekujemy AUC `pre ≈ rand`** — rozjazd oznacza
+błąd w potoku, nie odkrycie.
+
+Sprawdzone przy okazji: `float16` w `features/` (§10) jest bezpieczny także dla małych Δ modelu
+losowego (błąd względny ~2e-4).
+
+**Narzędzia AI:** Claude Code (Opus) — eksploracja i propozycja OpenSpec `e2-model`, testy (TDD),
+`model.py`, diagnoza plateau i pomiary pamięci/czasu na MPS.

@@ -8,7 +8,7 @@ Uczniowski projekt badawczy (konkurs NAUKOLATEK): mały model językowy DNA (GPT
 
 Migawka „gdzie jesteśmy" — ma być krótka. Pełna historia z datami i powodami decyzji: `docs/dziennik.md`.
 
-**Ostatnia aktualizacja:** 2026-10-20 · etap **E1 Dane zakończony**, następny: **E2 Model** (§8–9) · `pytest -q`: 181 passed
+**Ostatnia aktualizacja:** 2026-10-21 · etap **E2 w toku**: `model.py` gotowy, następny: `data_lm.py` → `04_train_lm.py` (§9) · `pytest -q`: 196 passed, 1 skipped (`--slow`)
 
 | Moduł / skrypt | Stan |
 |---|---|
@@ -16,17 +16,20 @@ Migawka „gdzie jesteśmy" — ma być krótka. Pełna historia z datami i powo
 | `genome.py` — kodowanie liter, parser FASTA, `base_at` / `bases_at`, `reverse_complement`, `load_chrom` | gotowe + testy |
 | `clinvar.py` — parser VCF, normalizacja `CLNSIG`, gwiazdki, filtry **F1–F10** + `Funnel`, `leakage_report` | gotowe + testy |
 | `windows.py` — `window_bounds`, `valid_window_mask` (treść F9), `extract_windows`, `make_alt_window` | gotowe + testy |
+| `model.py` — `DNAGPT` (§8, 4 871 424 param.), `GPTConfig.from_config`, `count_params`; `forward → (logits, loss, hidden h_0…h_6)` | gotowe + testy (`test_model`, pełne przeuczenie: `pytest --slow`) |
 | `scripts/00_download.sh`, `01_prepare_genome.py` | gotowe, uruchomione na pełnych danych |
 | `scripts/02_build_variants.py` (zbiory + plomba + raport QC), `03_build_windows.py` | gotowe, uruchomione |
 | `configs/default.yaml` | parametry z §18 + sekcje `paths`, `qc`, progi ostrzeżeń |
-| `tests/` | `test_genome`, `test_utils`, `test_clinvar`, `test_windows`, `test_leakage`, `test_sealed_access` + `synthetic.py` |
+| `tests/` | `test_genome`, `test_utils`, `test_clinvar`, `test_windows`, `test_leakage`, `test_sealed_access`, `test_model` + `synthetic.py`; marker `slow` w `conftest.py` |
 | środowisko | Python 3.11.15, torch 2.14.1, MPS dostępne (`.venv`) |
 
 **Dane gotowe na dysku:** genom 23 chromosomy / 3 031 042 417 nt · `S_all` 81 579 · **`S_main` 36 893** (31 292 B / 5 601 P, 6 478 genów, foldy 0–4) · **`T` 7 303** (etykiety zaplombowane) · `windows_S.npy` (36 893×512), `windows_T.npy` (7 303×512). Zgodność REF z genomem **100%**. Raport: `results/qc/data_report.md`.
 
+**Sprzęt (decyzja zespołu przed treningiem):** MacBook M1 **8 GB** — partia 64 × 512 się nie mieści (≈ 8 GB); potrzebna akumulacja gradientu (np. 4 × 16) albo Colab. Pełny trening ≈ 11 h/model (próg 12 h, §9.5). Pomiary: dziennik 2026-10-21.
+
 **Uwaga do modelowania:** `S_main` jest mocno niezrównoważone — **5,6:1** (B:P), bo wykluczenie genów `T` usunęło głównie warianty chorobotwórcze. Stąd AUC jako metryka główna i `class_weight="balanced"` w sondzie (§12).
 
-**Następny etap: E2 — model i pretraining (§8–9).** Nie ma jeszcze: `model.py`, `data_lm.py`, `04_train_lm.py` (E2, §8–9) · `metrics.py`, `probe.py`, `baselines.py` (E3, §11–12, §14) · `extract.py` i skrypty 05–10 · `results/prereg.json` · żadnego taga Git.
+**E2 — model i pretraining (§8–9), ~5 dni za planem.** Nie ma jeszcze: `data_lm.py`, `04_train_lm.py` (E2, §9) · `metrics.py`, `probe.py`, `baselines.py` (E3, §11–12, §14) · `extract.py` i skrypty 05–10 · `results/prereg.json` · żadnego taga Git.
 
 **K1 zaliczony · dane zamrożone tagiem `data-v1`.** Próbka 100 wariantów: `gen`, `missense`, `klasyfikacja`, `GRCh38` → **100/100, zero błędów**, potwierdzone trzema niezależnymi drogami (nasz parser ↔ surowy plik 2023 czytany inną implementacją ↔ ClinVar przez API) plus ręczny spot-check 10 wariantów (`results/qc/manual_spot_check_10.md`). Zgodność REF z genomem 100%. Zastrzeżenie do sprawozdania: setki nie sprawdził ręcznie człowiek — 100 automatycznie wobec ClinVar, 10 wzrokowo; kolumna `sprawdzil` to zapisuje. **Dane się nie zmieniają — każda zmiana to nowy tag + wpis w dzienniku.**
 
