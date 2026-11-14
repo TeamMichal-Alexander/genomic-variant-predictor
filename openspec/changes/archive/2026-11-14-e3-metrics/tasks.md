@@ -30,7 +30,7 @@
 - [x] 4.1 Pełny zestaw testów: `pytest -q` (bez regresji) i `pytest -q --slow tests/test_metrics.py`; wynik do odpowiedzi i dziennika
 - [x] 4.2 Próba na prawdziwych danych bez modelu: AUC „liczba wariantów genu” na `S_main` z CI (oczekiwane ≈ 0,56): pokazuje, że moduł działa na 37 tys. wariantów, i daje punkt odniesienia „sygnał bez sekwencji”; sprawdzenie: liczba + czas w dzienniku
 - [x] 4.3 `CLAUDE.md` „Stan projektu” i wpis w `docs/dziennik.md`
-- [ ] 4.4 `TECHNICAL.md` §14.2: jedno zdanie o pomijaniu powtórzeń jednoklasowych (D3) — **czeka na decyzję zespołu**
+- [x] 4.4 `TECHNICAL.md` §14.2: jedno zdanie o pomijaniu powtórzeń jednoklasowych (D3) — zaakceptowane przez zespół 2026-11-14
 
 ## Workflow follow-up
 

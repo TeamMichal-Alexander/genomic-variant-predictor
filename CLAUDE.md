@@ -8,7 +8,7 @@ Uczniowski projekt badawczy (konkurs NAUKOLATEK): mały model językowy DNA (GPT
 
 Migawka „gdzie jesteśmy" — ma być krótka. Pełna historia z datami i powodami decyzji: `docs/dziennik.md`.
 
-**Ostatnia aktualizacja:** 2026-11-14 · etap **E2 kończy się / E3 start**: `pre_s0` gotowy, **`pre_s1` w toku** (start 19:04, koniec ≈ 01:45); **`metrics.py` gotowy** (OpenSpec `e3-metrics`, nie zarchiwizowany); następny: `pre_s2`, `e3-probe` · `pytest -q`: 261 passed, 2 skipped (`--slow`)
+**Ostatnia aktualizacja:** 2026-11-14 · etap **E2 kończy się / E3 start**: `pre_s0` gotowy, **`pre_s1` w toku** (start 19:04, koniec ≈ 01:45); **`metrics.py` gotowy** (OpenSpec `e3-metrics` zarchiwizowany); następny: `pre_s2`, `e3-probe` · `pytest -q`: 261 passed, 2 skipped (`--slow`)
 
 | Moduł / skrypt | Stan |
 |---|---|
@@ -32,7 +32,7 @@ Migawka „gdzie jesteśmy" — ma być krótka. Pełna historia z datami i powo
 
 **Uwaga do modelowania:** `S_main` jest mocno niezrównoważone — **5,6:1** (B:P), bo wykluczenie genów `T` usunęło głównie warianty chorobotwórcze. Stąd AUC jako metryka główna i `class_weight="balanced"` w sondzie (§12).
 
-**E2 — model i pretraining (§8–9), ~5 dni za planem.** Nie ma jeszcze: `pre_s1`, `pre_s2` (po ~6,3 h; uruchamiać z `caffeinate -i`, zamknięte Jupyter/VS Code) · `probe.py`, `baselines.py` (E3, §11–12) · decyzja zespołu: D3 z `e3-metrics` (pomijanie powtórzeń jednoklasowych → TECHNICAL §14.2) i czy robić „AUC wewnątrz genów” · `extract.py` i skrypty 05–10 · `results/prereg.json` · żadnego taga Git. K2–K4 do przesunięcia (decyzja zespołu → dziennik).
+**E2 — model i pretraining (§8–9), ~5 dni za planem.** Nie ma jeszcze: `pre_s1`, `pre_s2` (po ~6,3 h; uruchamiać z `caffeinate -i`, zamknięte Jupyter/VS Code) · `probe.py`, `baselines.py` (E3, §11–12) · decyzja zespołu: czy robić „AUC wewnątrz genów” · `extract.py` i skrypty 05–10 · `results/prereg.json` · żadnego taga Git. K2–K4 do przesunięcia (decyzja zespołu → dziennik).
 
 **K1 zaliczony · dane zamrożone tagiem `data-v1`.** Próbka 100 wariantów: `gen`, `missense`, `klasyfikacja`, `GRCh38` → **100/100, zero błędów**, potwierdzone trzema niezależnymi drogami (nasz parser ↔ surowy plik 2023 czytany inną implementacją ↔ ClinVar przez API) plus ręczny spot-check 10 wariantów (`results/qc/manual_spot_check_10.md`). Zgodność REF z genomem 100%. Zastrzeżenie do sprawozdania: setki nie sprawdził ręcznie człowiek — 100 automatycznie wobec ClinVar, 10 wzrokowo; kolumna `sprawdzil` to zapisuje. **Dane się nie zmieniają — każda zmiana to nowy tag + wpis w dzienniku.**
 

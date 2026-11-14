@@ -541,7 +541,7 @@ Nie zastępują wyniku głównego — raportujemy je obok.
 `roc_auc_score`, `average_precision_score` (PR-AUC), `f1_score(average="macro")`, `balanced_accuracy_score`, `confusion_matrix` — wszystko ze `sklearn.metrics`.
 
 ### 14.2 Przedziały ufności — bootstrap po genach
-Losujemy **geny** ze zwracaniem (1 000 powtórzeń), bierzemy wszystkie warianty wylosowanych genów, liczymy AUC; CI 95% = percentyle 2,5 i 97,5. Po genach, bo warianty z jednego genu nie są niezależne.
+Losujemy **geny** ze zwracaniem (1 000 powtórzeń), bierzemy wszystkie warianty wylosowanych genów, liczymy AUC; CI 95% = percentyle 2,5 i 97,5. Po genach, bo warianty z jednego genu nie są niezależne. Powtórzenie, w którym wylosowano tylko jedną klasę (AUC nieokreślone), pomijamy; liczbę pominiętych raportujemy zawsze, a powyżej 5% kod ostrzega, że CI może być obciążony (decyzja zespołu 2026-11-14, `e3-metrics` D3).
 
 ### 14.3 Porównanie dwóch metod (H1 i komparatory)
 Sparowany bootstrap: w każdym powtórzeniu te same wylosowane geny dla obu metod → `ΔAUC`. Raport: średnia ΔAUC, CI 95%, p = 2 × min(udział ΔAUC ≤ 0, udział ΔAUC ≥ 0).

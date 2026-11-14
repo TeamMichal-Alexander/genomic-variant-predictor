@@ -678,3 +678,7 @@ klasę, 89% P siedzi w 1 295 genach mieszanych) — nowa analiza poza §14, osob
 
 **Narzędzia AI:** Claude Code (Opus) — eksploracja E3 (/opsx:explore), propozycja OpenSpec
 `e3-metrics`, testy i implementacja `metrics.py`, pomiar na `S_main`.
+
+**D3 zaakceptowane przez zespół** (2026-11-14): pomijanie powtórzeń bootstrapu z jedną klasą,
+z raportowaniem liczby pominiętych → dopisane w TECHNICAL §14.2. `e3-metrics` zarchiwizowany,
+specyfikacja `evaluation-metrics` przeniesiona do `openspec/specs/`.
