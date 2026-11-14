@@ -623,3 +623,58 @@ tylko kontrola, nie do analiz). Następny krok: nocny `pre_s0`
 
 **Narzędzia AI:** Claude Code (Opus) — propozycja OpenSpec `e2-train-lm`, testy (TDD),
 `train_lm.py`, `04_train_lm.py`, trening próbny i kontrola wznowienia na MPS.
+
+
+## 2026-11-14 — start `pre_s0`, odtworzenie środowiska
+
+**Problem:** `.venv` wskazywał na interpreter z innego konta (`/Users/AleksanderBielajew/...`),
+którego na tym Macu nie ma — trening nie startował. **Naprawa:** `brew install uv`,
+`uv python install 3.11.15`, nowy `.venv` z **dokładnie tymi samymi wersjami pakietów** co stary
+(lista z jego `site-packages`, m.in. torch 2.14.1) — żeby wyniki były porównywalne z treningiem
+próbnym. `pytest -q`: 234 passed, 1 skipped.
+
+**Uruchomiono `pre_s0`** (seed 0, 16 000 kroków, MPS) w tle z `caffeinate -i`; wyjście w
+`checkpoints/pre_s0/train.out`. Krok 1: train 1,6443, val 1,6242 — identycznie jak `smoke`
+(ta sama inicjalizacja i dane). Hiperparametry bez zmian.
+
+**Narzędzia AI:** Claude Code (Opus) — diagnoza i odtworzenie środowiska, uruchomienie treningu,
+skrypt podglądu postępu (czyta `log.csv`).
+
+**Koniec `pre_s0` (18:50):** 16 000 kroków, bez przerw. Kontrole §9.5: val po kroku 1 = 1,6242
+(≈ ln 5), na końcu **1,1531** (wyraźnie < ln 4 = 1,386; ≈ 1,66 bita/nt), train 1,1467 (brak
+przeuczenia). Mediana 1,41 s/krok → 6,3 h, a nie 10,7 h jak w próbie — próbę mierzono przy
+otwartych Jupyter/VS Code. Od kroku ~9 000 plateau (−0,002 na 500 kroków). Checkpointy co 1 000
+kroków w `checkpoints/pre_s0/`.
+
+**Start `pre_s1`** (19:04, seed 1): krok 1 val 1,5987 (≈ ln 5); krzywa val pokrywa się z `pre_s0`
+(różnice ≤ 0,005 w tych samych krokach) — trening stabilny względem seeda.
+
+## 2026-11-14 — E3: `metrics.py` (OpenSpec `e3-metrics`)
+
+**Zrobiono:** `src/wyrocznia/metrics.py` + `tests/test_metrics.py` (28 testów, TDD) +
+generator `make_variant_scores` w `tests/synthetic.py`. Funkcje: metryki §14.1 z licznościami
+(§14.6), bootstrap po genach (§14.2), sparowany bootstrap ΔAUC (§14.3), test permutacyjny (§14.5),
+średnia ± SD z seedów. `pytest -q`: 261 passed, 2 skipped.
+
+**Decyzje (design.md e3-metrics):**
+- D2: dla tego samego ziarna wszystkie CI i porównania sparowane używają **tych samych prób genów**
+  → ΔAUC w tabelach = różnica AUC z tych samych powtórzeń.
+- D3: powtórzenie bootstrapu z jedną klasą jest **pomijane**, liczba pominiętych zawsze w wyniku,
+  ostrzeżenie > 5%. **Do akceptacji zespołu** — dopiero wtedy zdanie w TECHNICAL §14.2 (zadanie 4.4).
+- D4: p z §14.3 bez zmian, obok `p_floor = 1/n` → w tekście „p < 0,001”, nie „p = 0”.
+- D6: AUC liczone z grup remisów (`bincount`) zamiast `roc_auc_score` w pętli; zgodność ze
+  sklearn do 1e-12 (test). 1 000 powtórzeń na 37 tys. wariantów: 0,9 s, 10 000 permutacji: 10 s.
+- D7: SD z seedów z `ddof = 1`.
+
+**Punkt odniesienia „sygnał bez sekwencji”** (zadanie 4.2): wynik = liczba wariantów genu w
+`S_main` → AUC **0,564 [0,527; 0,598]** (bootstrap po genach, 1 000), PR-AUC 0,174 (udział P
+0,152), permutacja p = 1/10 001. Wnioski: (1) każda metoda musi wyraźnie przebić ~0,56, żeby
+mówić o sygnale z sekwencji; (2) CI po genach jest szeroki (±0,035) — dlatego losujemy geny;
+(3) test permutacyjny po wariantach daje p minimalne mimo skromnego AUC — jest liberalny, bo
+ignoruje geny (D5); przy H3 raportujemy go zawsze razem z CI.
+
+**Otwarte dla zespołu:** D3 (wyżej); analiza „AUC wewnątrz genów” (80% genów `S_main` ma jedną
+klasę, 89% P siedzi w 1 295 genach mieszanych) — nowa analiza poza §14, osobna zmiana, jeśli tak.
+
+**Narzędzia AI:** Claude Code (Opus) — eksploracja E3 (/opsx:explore), propozycja OpenSpec
+`e3-metrics`, testy i implementacja `metrics.py`, pomiar na `S_main`.

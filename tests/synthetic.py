@@ -118,3 +118,37 @@ def write_vcf(path: Path, rows: list[str], gzipped: bool = False) -> Path:
     else:
         path.write_text(text)
     return path
+
+
+# --- zbiory wariantów do testów metryk (E3) ----------------------------------
+
+
+def make_variant_scores(
+    n: int = 2000,
+    n_genes: int = 300,
+    p_frac: float = 0.15,
+    signal: float = 0.0,
+    perfect: bool = False,
+    seed: int = 0,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Sztuczne (etykiety, wyniki, geny) o strukturze podobnej do `S_main`.
+
+    Wielkości genów mają długi ogon jak w prawdziwych danych (mediana kilka, pojedyncze geny
+    po kilkadziesiąt wariantów): każdy gen dostaje 1 wariant, resztę rozdzielamy z wagami ~ 1/√rangi.
+    `signal` przesuwa wyniki P w górę (0 = brak sygnału); `perfect=True` daje idealny rozdział
+    (wszystkie P powyżej wszystkich B).
+    """
+    if n < n_genes:
+        raise ValueError("n musi być ≥ n_genes (każdy gen ma co najmniej 1 wariant)")
+    rng = np.random.default_rng(seed)
+    weights = 1.0 / np.sqrt(np.arange(1, n_genes + 1))
+    extra = rng.multinomial(n - n_genes, weights / weights.sum())
+    sizes = 1 + extra
+    genes = np.repeat(np.array([f"G{i:05d}" for i in range(n_genes)]), sizes)
+    y = (rng.random(n) < p_frac).astype(int)
+    y[:2] = [0, 1]  # zawsze obie klasy
+    if perfect:
+        score = y + 0.5 * rng.random(n)
+    else:
+        score = signal * y + rng.normal(size=n)
+    return y, score, genes

@@ -32,7 +32,7 @@ Checkpoint z innym configem, seedem albo liczbą kroków jest odrzucany.
 
 | Tag | Opis | Status | Kto / kiedy | Uwagi |
 |---|---|---|---|---|
-| `pre_s0` | pełny pretraining, seed 0 (16 000 kroków) | — | | |
+| `pre_s0` | pełny pretraining, seed 0 (16 000 kroków) | gotowy | 2026-11-14 12:28–18:50, MPS | 16 000 kroków; train 1,1467 / val **1,1531**; mediana 1,41 s/krok (≈ 6,3 h) |
 | `pre_s1` | pełny pretraining, seed 1 | — | | |
 | `pre_s2` | pełny pretraining, seed 2 | — | | |
 | `rand_s0` | ta sama architektura, inicjalizacja seed 0, **0 kroków** treningu | gotowy | 2026-10-21, MPS | `step_0.pt` = wagi startowe `pre_s0` (sprawdzone) |

@@ -8,7 +8,7 @@ Uczniowski projekt badawczy (konkurs NAUKOLATEK): mały model językowy DNA (GPT
 
 Migawka „gdzie jesteśmy" — ma być krótka. Pełna historia z datami i powodami decyzji: `docs/dziennik.md`.
 
-**Ostatnia aktualizacja:** 2026-10-21 · etap **E2 w toku**: kod pretrainingu gotowy, trening próbny OK; następny: **nocny `pre_s0`** · `pytest -q`: 234 passed, 1 skipped (`--slow`)
+**Ostatnia aktualizacja:** 2026-11-14 · etap **E2 kończy się / E3 start**: `pre_s0` gotowy, **`pre_s1` w toku** (start 19:04, koniec ≈ 01:45); **`metrics.py` gotowy** (OpenSpec `e3-metrics`, nie zarchiwizowany); następny: `pre_s2`, `e3-probe` · `pytest -q`: 261 passed, 2 skipped (`--slow`)
 
 | Moduł / skrypt | Stan |
 |---|---|
@@ -19,19 +19,20 @@ Migawka „gdzie jesteśmy" — ma być krótka. Pełna historia z datami i powo
 | `model.py` — `DNAGPT` (§8, 4 871 424 param.), `GPTConfig.from_config`, `count_params`; `forward → (logits, loss, hidden h_0…h_6)` | gotowe + testy (`test_model`, pełne przeuczenie: `pytest --slow`) |
 | `data_lm.py` — `LMSampler` (§9.1: okno 513, bez N, RC przed podziałem, stan RNG), `make_val_set` / `val_set_from_config` | gotowe + testy (`test_data_lm`); `batch(64)` ≈ 10 ms na mmap |
 | `train_lm.py` + `scripts/04_train_lm.py` — AdamW (bez decay dla osadzeń/LN/biasów), rozgrzewka + cosinus, **akumulacja 4 × 16**, checkpointy z wznawianiem, `log.csv`, `--smoke` / `--random` | gotowe + testy (`test_train_lm`, w tym wznowienie §17) |
+| `metrics.py` — metryki §14.1 + liczności, bootstrap po genach (`GeneBootstrap`, wspólne próby dla CI i porównań), `paired_bootstrap` (ΔAUC, p, `p_floor`), `permutation_test`, `seed_summary` | gotowe + testy (`test_metrics`; 1 000 powtórzeń na rozmiarze `S_main` ≈ 0,9 s) |
 | `scripts/00_download.sh`, `01_prepare_genome.py` | gotowe, uruchomione na pełnych danych |
 | `scripts/02_build_variants.py` (zbiory + plomba + raport QC), `03_build_windows.py` | gotowe, uruchomione |
 | `configs/default.yaml` | parametry z §18 + sekcje `paths`, `qc`, progi ostrzeżeń |
-| `tests/` | `test_genome`, `test_utils`, `test_clinvar`, `test_windows`, `test_leakage`, `test_sealed_access`, `test_model`, `test_data_lm`, `test_train_lm` + `synthetic.py`; marker `slow` w `conftest.py` |
-| środowisko | Python 3.11.15, torch 2.14.1, MPS dostępne (`.venv`) |
+| `tests/` | `test_genome`, `test_utils`, `test_clinvar`, `test_windows`, `test_leakage`, `test_sealed_access`, `test_model`, `test_data_lm`, `test_train_lm`, `test_metrics` + `synthetic.py` (m.in. `make_variant_scores`); marker `slow` w `conftest.py` |
+| środowisko | Python 3.11.15, torch 2.14.1, MPS dostępne (`.venv` odtworzony przez `uv` 2026-11-14, te same wersje pakietów) |
 
 **Dane gotowe na dysku:** genom 23 chromosomy / 3 031 042 417 nt · `S_all` 81 579 · **`S_main` 36 893** (31 292 B / 5 601 P, 6 478 genów, foldy 0–4) · **`T` 7 303** (etykiety zaplombowane) · `windows_S.npy` (36 893×512), `windows_T.npy` (7 303×512). Zgodność REF z genomem **100%**. Raport: `results/qc/data_report.md`.
 
-**Trening:** akumulacja **4 × 16** (= partia 64; decyzja zespołu, 8 GB RAM). Próbny 800 kroków (MPS): val 1,624 → **1,307** (< ln 4), 2,37 s/krok → pełny 16 000 kroków ≈ **10,7 h** (< 12 h, §9.5 — liczba kroków bez zmian, chyba że zespół zdecyduje inaczej). Gotowe: `rand_s0…s2`, `smoke`. Szczegóły: `checkpoints/README.md`.
+**Trening:** akumulacja **4 × 16** (= partia 64; decyzja zespołu, 8 GB RAM). Próbny 800 kroków (MPS): val 1,624 → **1,307** (< ln 4), 2,37 s/krok → pełny 16 000 kroków ≈ **10,7 h** (< 12 h, §9.5 — liczba kroków bez zmian, chyba że zespół zdecyduje inaczej). W toku: **`pre_s1`**. Gotowe: `rand_s0…s2`, `smoke`, **`pre_s0`** (2026-11-14: val 1,1531, 1,41 s/krok → 6,3 h; szybciej niż w próbie, bo bez Jupyter/VS Code). Szczegóły: `checkpoints/README.md`.
 
 **Uwaga do modelowania:** `S_main` jest mocno niezrównoważone — **5,6:1** (B:P), bo wykluczenie genów `T` usunęło głównie warianty chorobotwórcze. Stąd AUC jako metryka główna i `class_weight="balanced"` w sondzie (§12).
 
-**E2 — model i pretraining (§8–9), ~5 dni za planem.** Nie ma jeszcze: wytrenowanych `pre_s0…s2` (3 noce po ~11 h; uruchamiać z `caffeinate -i`, zamknięte Jupyter/VS Code) · `metrics.py`, `probe.py`, `baselines.py` (E3, §11–12, §14) · `extract.py` i skrypty 05–10 · `results/prereg.json` · żadnego taga Git. K2–K4 do przesunięcia (decyzja zespołu → dziennik).
+**E2 — model i pretraining (§8–9), ~5 dni za planem.** Nie ma jeszcze: `pre_s1`, `pre_s2` (po ~6,3 h; uruchamiać z `caffeinate -i`, zamknięte Jupyter/VS Code) · `probe.py`, `baselines.py` (E3, §11–12) · decyzja zespołu: D3 z `e3-metrics` (pomijanie powtórzeń jednoklasowych → TECHNICAL §14.2) i czy robić „AUC wewnątrz genów” · `extract.py` i skrypty 05–10 · `results/prereg.json` · żadnego taga Git. K2–K4 do przesunięcia (decyzja zespołu → dziennik).
 
 **K1 zaliczony · dane zamrożone tagiem `data-v1`.** Próbka 100 wariantów: `gen`, `missense`, `klasyfikacja`, `GRCh38` → **100/100, zero błędów**, potwierdzone trzema niezależnymi drogami (nasz parser ↔ surowy plik 2023 czytany inną implementacją ↔ ClinVar przez API) plus ręczny spot-check 10 wariantów (`results/qc/manual_spot_check_10.md`). Zgodność REF z genomem 100%. Zastrzeżenie do sprawozdania: setki nie sprawdził ręcznie człowiek — 100 automatycznie wobec ClinVar, 10 wzrokowo; kolumna `sprawdzil` to zapisuje. **Dane się nie zmieniają — każda zmiana to nowy tag + wpis w dzienniku.**
 
