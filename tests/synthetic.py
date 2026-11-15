@@ -152,3 +152,31 @@ def make_variant_scores(
     else:
         score = signal * y + rng.normal(size=n)
     return y, score, genes
+
+
+def make_probe_data(
+    n: int = 1500,
+    n_genes: int = 250,
+    d: int = 8,
+    signal: float = 0.0,
+    n_folds: int = 5,
+    seed: int = 0,
+) -> dict[str, np.ndarray]:
+    """Sztuczne dane do sondy: cechy `X` (n × d), etykiety, geny, foldy rozłączne genowo, ID.
+
+    Geny dostają foldy po kolei (gen i → fold i mod n_folds), więc żaden gen nie jest w dwóch
+    foldach — jak w `S_main`. Sygnał siedzi tylko w cesze 0: `X[:, 0] += signal * y`.
+    """
+    y, _, genes = make_variant_scores(n=n, n_genes=n_genes, seed=seed)
+    rng = np.random.default_rng(seed + 1000)
+    gene_names, gene_idx = np.unique(genes, return_inverse=True)
+    gene_fold = rng.permutation(len(gene_names)) % n_folds
+    X = rng.normal(size=(n, d))
+    X[:, 0] += signal * y
+    return {
+        "X": X,
+        "y": y,
+        "genes": genes,
+        "folds": gene_fold[gene_idx.ravel()],
+        "ids": np.arange(100_000, 100_000 + n),
+    }

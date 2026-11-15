@@ -698,3 +698,30 @@ partii (64 okna) — szum; miarą jest val. Różnica val `pre_s0` vs `pre_s1` =
 **Trzy seedy:** val 1,1531 / 1,1536 / 1,1556 → **1,1541 ± 0,0013** (`seed_summary`, ddof = 1)
 ≈ 1,665 bita/nt. Rozrzut między seedami ~0,1% — pretraining stabilny. Komplet modeli do E4:
 `pre_s0…s2` (`step_16000.pt`) + `rand_s0…s2` (`step_0.pt`).
+
+## 2026-11-15 — E3: sonda `probe.py` (OpenSpec `e3-probe`)
+
+**Zrobiono:** `src/wyrocznia/probe.py` + `tests/test_probe.py` (18 testów, TDD) + `make_probe_data`
+w `tests/synthetic.py`. `run_probe(X, y, genes, folds)`: regresja logistyczna (§12), predykcje OOF
+po foldach genowych, zagnieżdżony wybór C (GroupKFold po genach tylko na foldach treningowych),
+macierze rzadkie (§11.2), podsumowanie z CI przez `metrics.py`. `pytest -q`: 279 passed, 2 skipped.
+
+**Decyzje (design.md e3-probe):** wynik = `predict_proba[:, 1]`, decyzja = `predict()`; AUC główny
+z połączonych OOF (§12/§16), średnia z foldów zapisywana do kontroli; remis w wyborze C → mniejsze
+C; błąd przed treningiem, gdy gen jest w dwóch foldach, NaN, fold z jedną klasą; ostrzeżenia o
+zbieżności liczone w podsumowaniu.
+
+**Kontrola testów przecieku (mutacje):** celowo wprowadzony przeciek — C wybierane na wszystkich
+danych → 3 testy czerwone; model trenowany z foldem testowym → 2 testy czerwone. Testy naprawdę
+pilnują podziału.
+
+**Próby na prawdziwym `S_main` (bez modelu):**
+- cecha „log liczby wariantów genu” przez pełny protokół: AUC **0,5638 [0,526; 0,598]** (średnia
+  z foldów 0,5643, C = 0,001 we wszystkich foldach, 0,7 s) — równe planku 0,564 z `e3-metrics`,
+  sonda nie podbija trywialnego sygnału;
+- losowe cechy (szum): 1. próba AUC 0,5086 [0,5001; 0,5165] wyglądała podejrzanie, więc sprawdzone
+  na 40 ziarnach: **0,5002 ± 0,0009** (SE) — brak obciążenia, pierwsza wartość była przypadkiem.
+- czas: 256 cech × 37 tys. wariantów z wyborem C ≈ 2 s → E4 (84 kombinacje) to minuty.
+
+**Narzędzia AI:** Claude Code (Opus) — propozycja OpenSpec `e3-probe`, testy i implementacja,
+testy mutacyjne przecieku, próby na `S_main`.
