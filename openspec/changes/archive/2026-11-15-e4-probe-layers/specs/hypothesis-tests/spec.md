@@ -83,7 +83,9 @@ seedach dla `pre` i `rand`.
 
 Każdy test H1/H2 MUST mieć etykietę wg planu (D5): „praktycznie istotne” (Δ ≥ 0,02 i dolna granica
 CI > 0), „istotne, ale małe” (CI > 0, Δ < 0,02), „≈” (CI w całości w (−0,02; 0,02)),
-„nierozstrzygnięte” (pozostałe przypadki albo seedy niezgodne co do znaku).
+„nierozstrzygnięte” (pozostałe przypadki albo seedy niezgodne co do znaku). Kierunek ujemny
+(CI < 0) MUST być opisany symetrycznie: „praktycznie istotne (ujemne)”, „istotne, ale małe (ujemne)”
+(doprecyzowanie przy implementacji 2026-11-15 — plan D5 opisywał tylko kierunek dodatni).
 
 #### Scenario: Etykiety
 

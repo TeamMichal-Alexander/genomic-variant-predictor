@@ -278,3 +278,83 @@ def seed_summary(values: Sequence[float]) -> dict[str, float | int]:
         "sd": float(v.std(ddof=1)) if len(v) > 1 else float("nan"),
         "n": int(len(v)),
     }
+
+
+# --- e4-probe-layers: wspólny bootstrap wielu par, jednoczesny CI, klasyfikacja (plan D2–D5) ---
+
+
+def paired_bootstrap_multi(
+    y: Any, scores_a: Sequence[Any], scores_b: Sequence[Any], genes: Any,
+    n_boot: int = N_BOOT, seed: int = BOOT_SEED,
+) -> dict[str, Any]:
+    """Δ = średnia_k [AUC(A_k) − AUC(B_k)] na tych samych genach w każdym powtórzeniu (plan D2).
+
+    Służy H1: A_k = `pre_s<k>`, B_k = `rand_s<k>`. Dla K = 1 wynik jest identyczny z
+    `paired_bootstrap`. `deltas_k` (powtórzenia × K) i `delta_k` (średnie) to Δ każdej pary z tych
+    samych prób — do tabeli „trzy seedy osobno” i porównania rozrzutu seedów z SE bootstrapu.
+    """
+    if len(scores_a) != len(scores_b) or len(scores_a) == 0:
+        raise ValueError("potrzebna ta sama, niezerowa liczba wyników A i B")
+    y, _, genes = _check(y, scores_a[0], genes)
+    checked_a = [_check(y, s, genes)[1] for s in scores_a]
+    checked_b = [_check(y, s, genes)[1] for s in scores_b]
+    gb = GeneBootstrap(genes, n_boot, seed)
+    deltas_k = np.column_stack([_boot_aucs(gb, y, a) - _boot_aucs(gb, y, b) for a, b in zip(checked_a, checked_b)])
+    deltas = deltas_k.mean(axis=1)
+    valid_mask = ~np.isnan(deltas)
+    valid = deltas[valid_mask]
+    n_skipped = int(len(deltas) - len(valid))
+    _warn_skipped(n_skipped, n_boot)
+    if len(valid) == 0:
+        raise ValueError("żadne powtórzenie nie zawierało obu klas")
+    lo, hi = np.percentile(valid, [2.5, 97.5])
+    p = min(1.0, 2 * min(float(np.mean(valid <= 0)), float(np.mean(valid >= 0))))
+    return {
+        "delta": float(valid.mean()), "ci_low": float(lo), "ci_high": float(hi),
+        "p": p, "p_floor": 1.0 / len(valid),
+        "delta_k": [float(v) for v in deltas_k[valid_mask].mean(axis=0)],
+        "auc_a": [auc(y, a) for a in checked_a], "auc_b": [auc(y, b) for b in checked_b],
+        "n_valid": int(len(valid)), "n_skipped": n_skipped, "n_boot": int(n_boot), "seed": int(seed),
+        "deltas": deltas, "deltas_k": deltas_k,
+    }
+
+
+def simultaneous_ci(deltas_boot: Any, point: Any, level: float = 0.95) -> dict[str, Any]:
+    """Jednoczesne CI dla L porównań naraz (statystyka maksimum; plan D3).
+
+    Pojedynczy CI 95% dla każdej z 6 warstw osobno daje łącznie ok. 26% szans, że któraś „wyjdzie”
+    przypadkiem. Tu szukamy jednej stałej c takiej, że w 95% powtórzeń bootstrapu WSZYSTKIE
+    standaryzowane odchylenia |Δ_b,l − Δ̂_l| / SE_l są ≤ c. CI_l = Δ̂_l ± c·SE_l, a p_l
+    (skorygowane) = udział powtórzeń z maksimum ≥ |Δ̂_l| / SE_l.
+    """
+    D = np.asarray(deltas_boot, dtype=float)
+    point = np.asarray(point, dtype=float)
+    D = D[~np.isnan(D).any(axis=1)]
+    se = D.std(axis=0, ddof=1)
+    safe = np.where(se > 0, se, 1.0)
+    T = (np.abs(D - point) / safe * (se > 0)).max(axis=1)
+    crit = float(np.quantile(T, level)) if (se > 0).any() else 0.0
+    z = np.where(se > 0, np.abs(point) / safe, np.where(point == 0, 0.0, np.inf))
+    p_adj = np.array([1.0 if zi == 0 else float(np.mean(T >= zi)) for zi in z])
+    return {
+        "ci_low": point - crit * se, "ci_high": point + crit * se, "crit": crit, "se": se,
+        "p_adj": p_adj, "p_floor": 1.0 / len(D), "n_valid": int(len(D)),
+    }
+
+
+def classify_effect(delta: float, ci_low: float, ci_high: float, seeds_agree: bool = True,
+                    margin: float = 0.02) -> str:
+    """Etykieta efektu wg progów planu analizy (D5); kierunek ujemny opisany symetrycznie.
+
+    Kolejność ma znaczenie: najpierw istotność (CI nie zawiera 0), potem równoważność.
+    Seedy niezgodne co do znaku → zawsze „nierozstrzygnięte”.
+    """
+    if not seeds_agree:
+        return "nierozstrzygnięte"
+    if ci_low > 0:
+        return "praktycznie istotne" if delta >= margin else "istotne, ale małe"
+    if ci_high < 0:
+        return "praktycznie istotne (ujemne)" if delta <= -margin else "istotne, ale małe (ujemne)"
+    if ci_low > -margin and ci_high < margin:
+        return "≈"
+    return "nierozstrzygnięte"

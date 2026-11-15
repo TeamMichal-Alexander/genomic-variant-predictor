@@ -228,3 +228,71 @@ def test_bootstrap_speed_s_main_size():
     t0 = time.perf_counter()
     M.bootstrap_auc(y, s, g, n_boot=1000, seed=0)
     assert time.perf_counter() - t0 < 30
+
+
+# --- e4-probe-layers: wspólny bootstrap wielu par, jednoczesny CI, klasyfikacja ------------
+
+
+def test_paired_multi_single_pair_equals_paired():
+    y, a, g = make_variant_scores(signal=1.0, seed=2)
+    _, b, _ = make_variant_scores(signal=0.5, seed=3)
+    one = M.paired_bootstrap(y, a, b, g, n_boot=200, seed=4)
+    multi = M.paired_bootstrap_multi(y, [a], [b], g, n_boot=200, seed=4)
+    for key in ["delta", "ci_low", "ci_high", "p", "p_floor", "n_valid"]:
+        assert multi[key] == one[key], key
+    np.testing.assert_array_equal(multi["deltas"], one["deltas"])
+
+
+def test_paired_multi_mean_of_pairs():
+    y, a1, g = make_variant_scores(signal=1.0, seed=2)
+    a2, a3 = (make_variant_scores(signal=s, seed=k)[1] for s, k in [(0.8, 5), (1.2, 6)])
+    b1, b2, b3 = (make_variant_scores(signal=0.3, seed=k)[1] for k in (7, 8, 9))
+    r = M.paired_bootstrap_multi(y, [a1, a2, a3], [b1, b2, b3], g, n_boot=150, seed=1)
+    np.testing.assert_allclose(r["deltas"], r["deltas_k"].mean(axis=1))
+    for k, (a, b) in enumerate([(a1, b1), (a2, b2), (a3, b3)]):
+        single = M.paired_bootstrap(y, a, b, g, n_boot=150, seed=1)
+        np.testing.assert_array_equal(r["deltas_k"][:, k], single["deltas"])
+    assert len(r["delta_k"]) == 3
+
+
+def test_simultaneous_ci_coverage():
+    # Prawdziwe Δ = 0 dla 6 porównań; „bootstrap” = punkt + szum. Odsetek symulacji, w których
+    # którykolwiek jednoczesny CI nie zawiera 0, ma być ≈ 5%.
+    rng = np.random.default_rng(0)
+    misses = 0
+    n_sim = 1500
+    for _ in range(n_sim):
+        point = rng.normal(size=6)
+        boot = point + rng.normal(size=(1000, 6))
+        r = M.simultaneous_ci(boot, point)
+        misses += bool(((r["ci_low"] > 0) | (r["ci_high"] < 0)).any())
+    assert abs(misses / n_sim - 0.05) < 0.03
+
+
+def test_simultaneous_ci_not_narrower_than_single():
+    rng = np.random.default_rng(1)
+    point = np.array([0.01, 0.02, 0.0, 0.03, 0.015, 0.005])
+    boot = point + 0.005 * rng.normal(size=(2000, 6))
+    r = M.simultaneous_ci(boot, point)
+    lo, hi = np.percentile(boot, [2.5, 97.5], axis=0)
+    assert (r["ci_high"] - r["ci_low"] >= 0.98 * (hi - lo)).all()
+    assert r["crit"] > 1.96
+    assert (np.diff(r["p_adj"][np.argsort(np.abs(point / r["se"]))]) <= 1e-12).all()  # większy |z| → mniejsze p
+
+
+def test_simultaneous_ci_zero_variance():
+    r = M.simultaneous_ci(np.zeros((100, 3)), np.zeros(3))
+    assert (r["ci_low"] == 0).all() and (r["ci_high"] == 0).all() and (r["p_adj"] == 1).all()
+
+
+@pytest.mark.parametrize("delta, lo, hi, agree, label", [
+    (0.03, 0.01, 0.05, True, "praktycznie istotne"),
+    (0.01, 0.002, 0.018, True, "istotne, ale małe"),
+    (0.001, -0.01, 0.012, True, "≈"),
+    (0.0, -0.03, 0.03, True, "nierozstrzygnięte"),
+    (0.03, 0.01, 0.05, False, "nierozstrzygnięte"),
+    (-0.03, -0.05, -0.01, True, "praktycznie istotne (ujemne)"),
+    (-0.01, -0.018, -0.002, True, "istotne, ale małe (ujemne)"),
+])
+def test_classify_effect(delta, lo, hi, agree, label):
+    assert M.classify_effect(delta, lo, hi, seeds_agree=agree) == label

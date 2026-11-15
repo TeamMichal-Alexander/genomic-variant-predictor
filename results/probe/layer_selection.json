@@ -1,0 +1,16 @@
+{
+ "rule": "argmax średniego AUC 3 sond (down, warstwy 0–6); remis ≤ 0.005 → najwcześniejsza; C = moda z foldów i seedów, remis → mniejsze (plan D3)",
+ "pre": {
+  "layer": 2,
+  "pool": "down",
+  "C": 1.0,
+  "mean_auc": 0.5582310374915628
+ },
+ "rand_own_best": {
+  "layer": 1,
+  "pool": "down",
+  "C": 0.01,
+  "mean_auc": 0.5405098958295652
+ },
+ "note": "kandydat do prereg — prereg.json zapisuje osobna zmiana e4-prereg"
+}

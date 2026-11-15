@@ -31,7 +31,13 @@ na rozkładzie maksimum standaryzowanych odchyleń oraz p skorygowane tą samą 
 ### Requirement: Klasyfikacja efektu wg progów
 
 System MUST przypisywać etykietę efektu na podstawie Δ, granic CI, zgodności seedów i marginesu
-(domyślnie 0,02): „praktycznie istotne”, „istotne, ale małe”, „≈”, „nierozstrzygnięte”.
+(domyślnie 0,02): „praktycznie istotne”, „istotne, ale małe”, „≈”, „nierozstrzygnięte”, a dla CI < 0
+symetrycznie „praktycznie istotne (ujemne)”, „istotne, ale małe (ujemne)”.
+
+#### Scenario: Kierunek ujemny
+
+- **WHEN** Δ = −0,03, CI = [−0,05; −0,01]
+- **THEN** etykieta „praktycznie istotne (ujemne)”
 
 #### Scenario: Seedy niezgodne
 

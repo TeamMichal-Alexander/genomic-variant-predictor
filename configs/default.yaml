@@ -76,7 +76,9 @@ extract:
   batch_pairs: 32
 
 probe:
-  C_grid: [0.001, 0.01, 0.1, 1.0]
+  # Decyzja zespołu 2026-11-15 (plan analizy S_main, D1): siatka rozszerzona w dół dla WSZYSTKICH
+  # metod — k-mery i próbna sonda wybierały C na dolnej krawędzi 0,001. Stara siatka: [0.001, 0.01, 0.1, 1.0].
+  C_grid: [1.0e-6, 1.0e-5, 1.0e-4, 0.001, 0.01, 0.1, 1.0]
   inner_folds: 3
   max_iter: 2000
 

@@ -106,5 +106,21 @@ def test_summary_row_columns(result):
     row = P.summary_row(result, "pre_s0", "down", 4)
     for key in ["features", "pool", "layer", "auc", "ci_low", "ci_high", "auc_fold_mean", "pr_auc",
                 "macro_f1", "balanced_accuracy", "n", "n_genes", "n_B", "n_P", "C_per_fold",
-                "n_conv_warnings", "n_boot", "git_commit", "date"]:
+                "n_conv_warnings", "n_boot", "git_commit", "date", "C_edge_folds"]:
         assert key in row, key
+
+
+# --- pomijanie gotowych kombinacji (e4-probe-layers) ---------------------------------------------
+
+
+def test_pending_skips_done(tmp_path):
+    grid = [1e-6, 1.0]
+    keys = [("pre_s0", "down", 0), ("pre_s0", "down", 1), ("baseline_kmer", None, None)]
+    state = {}
+    assert P.pending_runs(tmp_path, keys, grid, state) == keys
+    for f, pool, layer in keys[:2]:
+        (tmp_path / P.oof_filename(f, pool, layer)).write_text("x")
+        P.mark_done(state, f, pool, layer, grid)
+    assert P.pending_runs(tmp_path, keys, grid, state) == keys[2:]
+    assert P.pending_runs(tmp_path, keys, [1e-3, 1.0], state) == keys  # inna siatka → liczyć od nowa
+    assert P.pending_runs(tmp_path, keys, grid, state, force=True) == keys

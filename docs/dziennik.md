@@ -863,3 +863,77 @@ We wszystkich przypadkach test na T idzie dokładnie wg prereg (D3), bez zmian.
 - Pooling `site`, AUC wewnątrz genów, `stars ≥ 2`, stara siatka C — **eksploracyjne** (oznaczane
   w tabelach i tekście), nie wpływają na wybór do prereg.
 - **Po obejrzeniu wyników nie zmieniamy:** siatki C, seedów, foldów, metryki, reguły warstwy, progów.
+
+## 2026-11-15 — WYNIKI S_main: sondy warstw, H1, H2, LLR (OpenSpec `e4-probe-layers`)
+
+Analiza dokładnie wg „PLAN ANALIZY S_main” (commit `4339faf`, przed wynikami). Bez zmian planu.
+Uruchomienie: `scripts/07b_layers_s.py` — 2 baseline'y + 84 sondy (siatka C [1e-6 … 1]) w 34 min (CPU),
+macierz AUC z bootstrapu 98 metod × 1 000 powtórzeń (25 s). Pliki: `results/probe/h1_h2.json`,
+`layer_selection.json`, `summary.csv`, `results/tables/T2_probe.csv` (86 wierszy),
+`results/figures/F1_layers.{png,pdf}`. 0 ostrzeżeń o zbieżności.
+
+**Średnie AUC 3 seedów (pooling `down`):**
+
+| warstwa | L0 | L1 | L2 | L3 | L4 | L5 | L6 |
+|---|---|---|---|---|---|---|---|
+| pre | 0,507 | 0,545 | 0,558 | **0,559** | 0,558 | 0,554 | 0,552 |
+| rand | 0,507 | 0,541 | 0,541 | 0,542 | 0,540 | 0,541 | 0,540 |
+
+Baseline'y (nowa siatka): trinuc **0,582** [0,573; 0,593], k-mery **0,584** [0,572; 0,596]
+(stara siatka: 0,586 / 0,571 → `results/probe/sensitivity/c_grid_v1/`); planka „gen” 0,564.
+
+**H1 (pre vs rand, `down`, agregacja 3 par, jednoczesny CI 95%):**
+
+| warstwa | Δ | jednoczesny CI | Δ_k (s0, s1, s2) | etykieta D5 |
+|---|---|---|---|---|
+| L1 | +0,004 | [−0,004; +0,013] | 0,003 / 0,003 / 0,007 | ≈ |
+| L2 | +0,017 | [+0,008; +0,027] | 0,019 / 0,016 / 0,017 | istotne, ale małe |
+| L3 | +0,018 | [+0,009; +0,026] | 0,016 / 0,020 / 0,017 | istotne, ale małe |
+| L4 | +0,018 | [+0,010; +0,027] | 0,022 / 0,015 / 0,018 | istotne, ale małe (SD seedów > SE; CI rozszerzony [+0,010; +0,026]) |
+| L5 | +0,013 | [+0,005; +0,022] | 0,016 / 0,013 / 0,011 | istotne, ale małe |
+| L6 | +0,012 | [+0,003; +0,021] | 0,016 / 0,008 / 0,012 | istotne, ale małe (SD > SE; rozszerzony [+0,004; +0,020]) |
+
+- **L0 kontrola ujemna: Δ = −0,0001 [−0,004; +0,003] — OK** (potok poprawny).
+- (i) warstwa 2: +0,017 [+0,010; +0,025] (lekko optymistyczne); **(ii) najlepsze vs najlepsze:
+  +0,018 [+0,011; +0,024]** — (i) i (ii) zgodne → wniosek pewny.
+- Wszystkie 3 seedy zgodne co do znaku na L2–L6.
+- **Werdykt H1: potwierdzone statystycznie, efekt „istotny, ale mały”** (Δ ≈ 0,018 < margines 0,02).
+
+**H2 (`down`, warstwa 2 = reguła D3 na warstwach 1–6, vs L0):** +0,050 / +0,052 / +0,052 —
+„praktycznie istotne” dla każdego seeda, wszystkie CI > 0, kontrola L0 pre − rand = 0,0000 OK.
+**Wtórnie vs trinuc: −0,025 [−0,038; −0,012] — „praktycznie istotne (ujemne)”**; p Holma < 0,001 oba.
+
+**Zero-shot LLR (AUC wyniku −LLR, znak ustalony z góry w §11.3):** pre site 0,465 ± 0,000,
+seq 0,467 ± 0,001; rand site 0,487 ± 0,004, seq 0,485 ± 0,004 — **poniżej 0,5** (CI pre np.
+[0,456; 0,474]). Znaku NIE odwracamy (byłaby to decyzja po obejrzeniu wyników). Do opisu:
+model po pretrainingu ocenia warianty chorobotwórcze średnio jako *bardziej* prawdopodobne niż
+łagodne. Wyjaśnienie — hipoteza eksploracyjna na później (np. różny skład typów zamian w B i P).
+
+**Pooling `site` (eksploracyjne):** ten sam kształt, niżej (pre max 0,546, rand 0,537), (ii) +0,010.
+
+**Klasyfikacja wg scenariuszy planu (D5):**
+- pre vs rand: **istotne, ale małe** (nie „≫”);
+- pre vs trinuc: **pre gorsze, praktycznie istotnie**; najlepsze średnie AUC pre (0,559) **nie
+  przekracza planki „gen” 0,564** → brak „sygnału z sekwencji ponad trywialny”.
+- Najbliższy scenariusz: „pre > rand, ale pre ≤ trinuc → model uczy się czegoś, ale głównie (i
+  słabiej niż) tego, co niosą typ zamiany i sąsiedzi”. Uczciwe podsumowanie: **pretraining daje mały,
+  powtarzalny zysk względem wag losowych (~+0,018 AUC na 3 seedach), ale reprezentacje DNA-GPT
+  przewidują patogenność missense gorzej niż proste cechy sekwencji** — zgodne z oczekiwaniami z
+  literatury dla małych modeli DNA-only.
+
+**Kandydat do prereg (reguła D3):** warstwa **2**, `down`, C = **1** (moda z 15 foldów × seedów);
+komparator `rand` na swojej najlepszej warstwie: warstwa 1, C = 0,01. Zapis `prereg.json` →
+zmiana `e4-prereg` (decyzja zespołu, K3).
+
+**Uwagi techniczne:** C na krawędzi siatki: pre średnio 0,8/5 foldów (`down`), rand 1,5/5, trinuc 4/5
+(dla trinuc AUC praktycznie nie zależy od C — patrz analiza za/przeciw). Krawędź to częściej C = 1
+(górna) niż 1e-6. Nie zmieniamy siatki (plan D6).
+
+**Narzędzia AI:** Claude Code (Opus) — implementacja `analysis.py`, `plots.py`, `07b_layers_s.py`,
+funkcji `metrics.py`; uruchomienie i opis wyników wg planu.
+
+**Archiwizacja (2026-11-15):** OpenSpec `e4-probe-layers` zarchiwizowany → nowe specyfikacje
+`hypothesis-tests`, `result-figures`; dopisane wymagania w `evaluation-metrics` (3) i `probe-runs` (2).
+Wszystkie pliki OOF (86, ≈ 55 MB), `run_state.json` i `07b_run.log` zacommitowane zgodnie z TECHNICAL §3
+(jak OOF baseline'ów w `7ed43ff`) — każdą liczbę z raportu da się odtworzyć z repozytorium bez
+ponownego liczenia sond.

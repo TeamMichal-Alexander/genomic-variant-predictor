@@ -1,6 +1,6 @@
 {
   "date": "2026-11-15",
-  "git_commit": "4cea90cc1e093d5898a1db76e3254a88e1315105",
+  "git_commit": "4339faf4746211609bfc617ff0f2e79fd6ff4781",
   "device": "mps",
   "platform": "macOS-27.2-arm64-arm-64bit",
   "libraries": {
@@ -107,8 +107,14 @@
         4
       ]
     },
+    "extract": {
+      "batch_pairs": 32
+    },
     "probe": {
       "C_grid": [
+        1e-06,
+        1e-05,
+        0.0001,
         0.001,
         0.01,
         0.1,
@@ -123,12 +129,6 @@
       "boot_seed": 0
     }
   },
-  "script": "07_probe.py",
-  "last_run": {
-    "features": "baseline_kmer",
-    "pool": null,
-    "layers": [
-      null
-    ]
-  }
+  "script": "07b_layers_s.py",
+  "n_methods": 98
 }

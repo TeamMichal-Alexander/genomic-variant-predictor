@@ -169,3 +169,17 @@ def test_reproducible_regardless_of_global_rng():
 def test_defaults_match_config(cfg):
     p = cfg["probe"]
     assert (P.C_GRID, P.INNER_FOLDS, P.MAX_ITER) == (list(p["C_grid"]), p["inner_folds"], p["max_iter"])
+
+
+# --- flaga C na krawędzi siatki (e4-probe-layers, plan D1) -------------------------------
+
+
+def test_count_edge_folds():
+    grid = [1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1.0]
+    assert P.count_edge_folds([1e-6, 1e-6, 1e-3, 1e-3, 1.0], grid) == 3
+    assert P.count_edge_folds([1e-4] * 5, grid) == 0
+
+
+def test_summary_has_edge_flag(cfg):
+    r = run(make_probe_data(signal=1.0), C=1e-6, cfg=cfg)
+    assert r.summary["C_edge_folds"] == 5

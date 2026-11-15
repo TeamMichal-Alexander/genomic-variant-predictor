@@ -479,7 +479,7 @@ Dla każdej kombinacji (model, warstwa l, pooling) oraz każdego baseline'u:
 1. `X = features[:, l, :]` (float32), `y = label`, foldy = kolumna `fold` z `S_main`.
 2. Dla k = 0…4: trening na foldach ≠ k, predykcja foldu k → **predykcje out-of-fold (OOF)** dla wszystkich wariantów.
 3. Model: `Pipeline([StandardScaler(), LogisticRegression(C=C, class_weight="balanced", max_iter=2000)])`.
-4. Dobór `C ∈ {0.001, 0.01, 0.1, 1}`: wewnętrzna walidacja `GroupKFold(3)` po genach **tylko na foldach treningowych**, kryterium ROC-AUC. Jeśli za wolno: dobrać C dla `pre_s0`, potem użyć tych samych C (per warstwa) dla pozostałych modeli — zapisać w dzienniku.
+4. Dobór `C ∈ {1e-6, 1e-5, 1e-4, 0.001, 0.01, 0.1, 1}` (do 2026-11-15: `{0.001, 0.01, 0.1, 1}`; rozszerzenie = decyzja zespołu, plan analizy S_main D1 w dzienniku — optimum k-merów leżało poniżej starej krawędzi; liczba foldów z C na krawędzi siatki jest raportowana w `summary.csv`): wewnętrzna walidacja `GroupKFold(3)` po genach **tylko na foldach treningowych**, kryterium ROC-AUC. Jeśli za wolno: dobrać C dla `pre_s0`, potem użyć tych samych C (per warstwa) dla pozostałych modeli — zapisać w dzienniku.
 5. Zapis: `results/probe/oof_<model>_<pool>_L<l>.parquet` (`variation_id, gene, label, fold, score`), `results/probe/summary.csv` (model, warstwa, pooling, AUC ± CI, macro-F1, PR-AUC, wybrane C).
 
 Próg do F1 i macierzy pomyłek: `predict()` (0,5 przy zrównoważonych wagach klas).
@@ -544,9 +544,11 @@ Nie zastępują wyniku głównego — raportujemy je obok.
 Losujemy **geny** ze zwracaniem (1 000 powtórzeń), bierzemy wszystkie warianty wylosowanych genów, liczymy AUC; CI 95% = percentyle 2,5 i 97,5. Po genach, bo warianty z jednego genu nie są niezależne. Powtórzenie, w którym wylosowano tylko jedną klasę (AUC nieokreślone), pomijamy; liczbę pominiętych raportujemy zawsze, a powyżej 5% kod ostrzega, że CI może być obciążony (decyzja zespołu 2026-11-14, `e3-metrics` D3).
 
 ### 14.3 Porównanie dwóch metod (H1 i komparatory)
+Szczegóły dla H1 (agregacja 3 seedów wspólnym bootstrapem, krzywa po warstwach z jednoczesnym CI, L0 jako kontrola ujemna, podsumowania (i)/(ii), progi D5) — **plan analizy S_main** w `docs/dziennik.md` (2026-11-15, commit `4339faf`), implementacja `analysis.py`, `scripts/07b_layers_s.py`.
 Sparowany bootstrap: w każdym powtórzeniu te same wylosowane geny dla obu metod → `ΔAUC`. Raport: średnia ΔAUC, CI 95%, p = 2 × min(udział ΔAUC ≤ 0, udział ΔAUC ≥ 0).
 
 ### 14.4 H2 (warstwy)
+Wg planu analizy (D4): warstwa wybrana regułą D3 spośród 1–6 vs L0 osobno dla każdego seeda `pre`; wtórnie vs trinuc; korekta Holma. L0 = s(ALT) − s(REF) (12 wektorów, rząd 3).
 Krzywa AUC vs warstwa (średnia z 3 seedów, pasmo CI). Formalnie: sparowany bootstrap warstwa najlepsza vs warstwa 0. Uwaga: wybór „najlepszej” warstwy na tych samych danych lekko zawyża różnicę — piszemy o tym w sprawozdaniu; uczciwą wartością jest wynik na T (warstwa wybrana przed odpieczętowaniem).
 
 ### 14.5 H3 — test permutacyjny
@@ -567,6 +569,8 @@ Zawsze: wartość, CI 95%, liczność (warianty, geny, B/P). Liczby z 3 seedów:
 ---
 
 ## 16. Wyniki: tabele i wykresy
+
+T2 i F1 generuje `scripts/07b_layers_s.py` (pełne liczby: `results/probe/h1_h2.json`).
 
 | ID | Zawartość | Plik |
 |---|---|---|
@@ -646,7 +650,7 @@ baselines:             # §11.2 (dodane 2026-11-15, e3-baselines; wartości bez 
 extract:
   batch_pairs: 32      # §10 (dodane 2026-11-15, e4-extract)
 probe:
-  C_grid: [0.001, 0.01, 0.1, 1.0]
+  C_grid: [1.0e-6, 1.0e-5, 1.0e-4, 0.001, 0.01, 0.1, 1.0]   # plan analizy D1 (2026-11-15)
   inner_folds: 3
   max_iter: 2000
 stats:

@@ -30,7 +30,7 @@ from sklearn.preprocessing import StandardScaler
 from wyrocznia import metrics as M
 
 # Wartości domyślne = sekcja `probe` w configs/default.yaml (test pilnuje zgodności).
-C_GRID = [0.001, 0.01, 0.1, 1.0]
+C_GRID = [1e-6, 1e-5, 1e-4, 0.001, 0.01, 0.1, 1.0]  # plan analizy D1 (2026-11-15)
 INNER_FOLDS = 3
 MAX_ITER = 2000
 
@@ -126,6 +126,12 @@ def _select_C(X: Any, y: np.ndarray, genes: np.ndarray, p: dict[str, Any], spars
     return float(best_C if best_C is not None else min(p["C_grid"]))
 
 
+def count_edge_folds(C_per_fold: list[float], grid: list[float]) -> int:
+    """W ilu foldach wybrane C leży na krawędzi siatki (min albo max) — sygnał, że optimum może być poza nią."""
+    lo, hi = min(grid), max(grid)
+    return int(sum(np.isclose(c, lo) or np.isclose(c, hi) for c in C_per_fold))
+
+
 # --- protokół (§12) ------------------------------------------------------------------------------
 
 
@@ -182,6 +188,7 @@ def run_probe(
         "C_per_fold": C_per_fold, "auc_per_fold": auc_per_fold,
         "auc_fold_mean": float(np.mean(auc_per_fold)),
         "n_conv_warnings": counter[0],
+        "C_edge_folds": count_edge_folds(C_per_fold, p["C_grid"]),
         "n_boot": boot["n_boot"], "boot_seed": boot["seed"],
     }
     return ProbeResult(oof=oof, summary=summary)
@@ -246,7 +253,7 @@ def save_oof(result: ProbeResult, out_dir: str | Path, features: str, pool: str 
 SUMMARY_COLUMNS = [
     "features", "pool", "layer", "auc", "ci_low", "ci_high", "auc_fold_mean", "pr_auc", "macro_f1",
     "balanced_accuracy", "n", "n_genes", "n_B", "n_P", "C_per_fold", "n_conv_warnings", "n_boot",
-    "git_commit", "date",
+    "git_commit", "date", "C_edge_folds",
 ]
 
 
@@ -260,6 +267,7 @@ def summary_row(result: ProbeResult, features: str, pool: str | None = None, lay
         "pool": pool or "",
         "layer": "" if layer is None else int(layer),
         "C_per_fold": " ".join(f"{c:g}" for c in s["C_per_fold"]),
+        "C_edge_folds": int(s.get("C_edge_folds", 0)),
         "git_commit": git_commit,
         "date": run_date or date.today().isoformat(),
     })
@@ -285,3 +293,29 @@ def update_summary(path: str | Path, row: dict[str, Any]) -> pd.DataFrame:
     path.parent.mkdir(parents=True, exist_ok=True)
     new.to_csv(path, index=False)
     return new
+
+
+# --- pomijanie gotowych kombinacji (07b_layers_s.py) -------------------------------------------------------
+
+
+RunKey = tuple  # (źródło cech, pool | None, warstwa | None)
+
+
+def _state_key(features: str, pool: str | None, layer: int | None) -> str:
+    return oof_filename(features, pool, layer)
+
+
+def mark_done(state: dict[str, Any], features: str, pool: str | None, layer: int | None, grid: list[float]) -> None:
+    """Zapamiętuje, że kombinację policzono z daną siatką C (stan zapisuje skrypt w `run_state.json`)."""
+    state[_state_key(features, pool, layer)] = [float(c) for c in grid]
+
+
+def pending_runs(out_dir: str | Path, keys: list[RunKey], grid: list[float], state: dict[str, Any],
+                 force: bool = False) -> list[RunKey]:
+    """Kombinacje do policzenia: brak pliku OOF albo policzone z inną siatką C (albo `force`)."""
+    if force:
+        return list(keys)
+    grid = [float(c) for c in grid]
+    out = Path(out_dir)
+    return [k for k in keys
+            if not (out / oof_filename(*k)).exists() or state.get(_state_key(*k)) != grid]
