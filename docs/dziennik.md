@@ -725,3 +725,44 @@ pilnują podziału.
 
 **Narzędzia AI:** Claude Code (Opus) — propozycja OpenSpec `e3-probe`, testy i implementacja,
 testy mutacyjne przecieku, próby na `S_main`.
+
+## 2026-11-15 — E3: baseline'y + skrypty 06/07 (OpenSpec `e3-baselines`) → E3 zakończony
+
+**Zrobiono:** `src/wyrocznia/baselines.py` (§11.1–11.2), funkcje I/O w `probe.py`,
+`scripts/06_baselines.py`, `scripts/07_probe.py`, testy `test_baselines.py` (porównanie z
+niezależną naiwną implementacją na napisach) i `test_probe_runs.py`. Config: nowa sekcja
+`baselines` (wartości z §11.2 bez zmian, przeniesione do configu wg zasady 4; dopisek w §18).
+`pytest -q`: 299 passed, 2 skipped.
+
+**Zabezpieczenie kolejności:** każdy katalog cech ma `<zbiór>_ids.npy`; `07_probe.py` sprawdza go z
+`S_main.parquet` przed sondą (cechy jednego wariantu z etykietą innego = cichy błąd). E4: ekstrakcja
+ma zapisywać `S_main_ids.npy` tak samo.
+
+**Pierwsze liczby „do pobicia” (S_main, 36 893 warianty, 6 478 genów, bootstrap po genach 1 000):**
+
+| Cechy | AUC [CI 95%] | PR-AUC | macro-F1 | C w foldach |
+|---|---|---|---|---|
+| liczba wariantów genu (planka, `e3-metrics`) | 0,564 [0,526; 0,598] | 0,174 | — | — |
+| **trinukleotyd** (192) | **0,586 [0,577; 0,595]** | 0,190 | 0,465 | 1 / 0,01 / 1 / 0,001 / 1 |
+| **k-mery** (5 780) | **0,571 [0,560; 0,581]** | 0,190 | 0,510 | 0,001 we wszystkich |
+
+Sparowany bootstrap: trinuc − k-mery = **+0,015 [0,001; 0,029], p = 0,034**.
+
+**Obserwacje (do omówienia w zespole, nic nie zmieniane):**
+1. Oba baseline'y są słabe (AUC < 0,6) — sam typ zamiany i krótkie słowa mało mówią o
+   patogenności missense. DNA-GPT ma niską poprzeczkę, ale też planka „gen” jest blisko.
+2. k-mery wypadają gorzej niż trinukleotyd, choć zawierają więcej informacji. Sonda wybrała
+   **C = 0,001 we wszystkich foldach — dolną granicę siatki**. Możliwe, że jeszcze silniejsza
+   regularyzacja dałaby więcej; siatka `C_grid` to decyzja metodologiczna zespołu (zasada 2) —
+   **nie zmieniono**. Jeśli zespół rozszerzy siatkę (np. o 1e-4), trzeba to zrobić przed
+   prerejestracją i dla wszystkich metod jednakowo.
+3. CI baseline'ów są ~4× węższe niż dla cechy „gen” (±0,009 vs ±0,035): cechy mutacji różnią
+   się wewnątrz genu, więc wynik mniej zależy od tego, które geny wylosujemy.
+4. Czas: trinuc 2 s, k-mery 78 s (5 780 cech rzadkich × 65 dopasowań).
+
+**Uwaga:** `git_commit` w `summary.csv` z tego uruchomienia = `4e5842f` (kod 06/07 jeszcze
+niezacommitowany). Po commicie warto puścić 07 ponownie (≈ 1,5 min), żeby wiersze wskazywały
+właściwy commit.
+
+**Narzędzia AI:** Claude Code (Opus) — propozycja OpenSpec `e3-baselines`, testy i implementacja,
+uruchomienie 06/07 na `S_main`, porównanie sparowane.

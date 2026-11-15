@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import warnings
 from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -183,3 +185,103 @@ def run_probe(
         "n_boot": boot["n_boot"], "boot_seed": boot["seed"],
     }
     return ProbeResult(oof=oof, summary=summary)
+
+
+# --- wczytanie cech i zapis wyników (07_probe.py; OpenSpec e3-baselines) -------------------------
+
+
+def load_features(
+    features_dir: str | Path,
+    set_name: str,
+    expected_ids: Any,
+    pool: str | None = None,
+    layer: int | None = None,
+) -> Any:
+    """Macierz cech zbioru `set_name` z katalogu `features/<źródło>/`.
+
+    Baseline: `<set>.npz` (rzadka) albo `<set>.npy` (gęsta). Model (§10): `<set>_<pool>.npy` o
+    kształcie (N, 7, 256) → warstwa `layer`. Jeśli jest `<set>_ids.npy`, musi być identyczny z
+    `expected_ids` (kolejność wierszy `S_main`) — cechy jednego wariantu z etykietą innego to
+    najgroźniejszy cichy błąd, więc wolimy się zatrzymać.
+    """
+    d = Path(features_dir)
+    expected_ids = np.asarray(expected_ids)
+    if pool is not None:
+        f = d / f"{set_name}_{pool}.npy"
+        if not f.exists():
+            raise FileNotFoundError(f"brak cech modelu: {f}")
+        if layer is None:
+            raise ValueError("dla cech modelu podaj warstwę (layer)")
+        X = np.asarray(np.load(f, mmap_mode="r")[:, layer, :])
+    elif (d / f"{set_name}.npz").exists():
+        X = sp.load_npz(d / f"{set_name}.npz").tocsr()
+    elif (d / f"{set_name}.npy").exists():
+        X = np.load(d / f"{set_name}.npy")
+    else:
+        raise FileNotFoundError(f"brak cech {set_name} w {d}")
+
+    if X.shape[0] != len(expected_ids):
+        raise ValueError(f"cechy mają {X.shape[0]} wierszy, a zbiór {len(expected_ids)}")
+    ids_file = d / f"{set_name}_ids.npy"
+    if ids_file.exists() and not np.array_equal(np.load(ids_file), expected_ids):
+        raise ValueError(f"{ids_file}: inna kolejność wariantów niż w tabeli zbioru — cechy nie pasują do etykiet")
+    return X
+
+
+def oof_filename(features: str, pool: str | None = None, layer: int | None = None) -> str:
+    """`oof_<źródło>.parquet` (baseline) albo `oof_<źródło>_<pool>_L<l>.parquet` (model), §12 p. 5."""
+    return f"oof_{features}.parquet" if pool is None else f"oof_{features}_{pool}_L{layer}.parquet"
+
+
+def save_oof(result: ProbeResult, out_dir: str | Path, features: str, pool: str | None = None,
+             layer: int | None = None) -> Path:
+    """Zapis tabeli predykcji OOF do `results/probe/`."""
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / oof_filename(features, pool, layer)
+    result.oof.to_parquet(path, index=False)
+    return path
+
+
+SUMMARY_COLUMNS = [
+    "features", "pool", "layer", "auc", "ci_low", "ci_high", "auc_fold_mean", "pr_auc", "macro_f1",
+    "balanced_accuracy", "n", "n_genes", "n_B", "n_P", "C_per_fold", "n_conv_warnings", "n_boot",
+    "git_commit", "date",
+]
+
+
+def summary_row(result: ProbeResult, features: str, pool: str | None = None, layer: int | None = None,
+                git_commit: str = "", run_date: str | None = None) -> dict[str, Any]:
+    """Jeden wiersz tabeli T2 (`results/probe/summary.csv`)."""
+    s = result.summary
+    row = {k: s[k] for k in SUMMARY_COLUMNS if k in s}
+    row.update({
+        "features": features,
+        "pool": pool or "",
+        "layer": "" if layer is None else int(layer),
+        "C_per_fold": " ".join(f"{c:g}" for c in s["C_per_fold"]),
+        "git_commit": git_commit,
+        "date": run_date or date.today().isoformat(),
+    })
+    return {k: row[k] for k in SUMMARY_COLUMNS}
+
+
+def _summary_key(df: pd.DataFrame) -> pd.Series:
+    """Klucz kombinacji (źródło, pool, warstwa) odporny na puste pola i `4.0` vs `4` po wczytaniu CSV."""
+    pool = df["pool"].fillna("").astype(str)
+    layer = df["layer"].apply(lambda v: "" if pd.isna(v) or v == "" else str(int(float(v))))
+    return df["features"].astype(str) + "|" + pool + "|" + layer
+
+
+def update_summary(path: str | Path, row: dict[str, Any]) -> pd.DataFrame:
+    """Dopisuje wiersz do `summary.csv`; ta sama kombinacja zastępuje stary wiersz (tabela = ostatnie wyniki)."""
+    path = Path(path)
+    new = pd.DataFrame([row], columns=SUMMARY_COLUMNS)
+    if path.exists():
+        old = pd.read_csv(path)
+        old = old[~_summary_key(old).isin(_summary_key(new))]
+        new = pd.concat([old, new], ignore_index=True)
+    new = new.assign(_k=_summary_key(new)).sort_values("_k").drop(columns="_k")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    new.to_csv(path, index=False)
+    return new

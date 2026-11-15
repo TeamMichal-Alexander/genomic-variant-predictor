@@ -639,6 +639,10 @@ train:
   val_seed: 12345
   rc_prob: 0.5
   seeds: [0, 1, 2]
+baselines:             # §11.2 (dodane 2026-11-15, e3-baselines; wartości bez zmian)
+  local_flank: 10      # okno 21 nt (pozycje 246–266)
+  delta_k: [3, 6]
+  comp_k: [1, 4]
 probe:
   C_grid: [0.001, 0.01, 0.1, 1.0]
   inner_folds: 3
