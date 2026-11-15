@@ -434,7 +434,7 @@ Czas pełnego treningu mierzymy w treningu próbnym (`sec_per_step × 16 000`). 
 
 Dla każdego modelu (`pre_s*`, `rand_s*`) i zbioru (`S_main`, `T`):
 
-1. `model.eval()`, `torch.no_grad()`, partie po 64 pary.
+1. `model.eval()`, `torch.no_grad()`, partie po `extract.batch_pairs` par (32; pierwotnie 64 — na M1 8 GB 64 pary zajmują 3,3 GB pamięci MPS, 32 pary 1,1 GB; wynik nie zależy od partii, test `test_extract`; zmiana 2026-11-15, `e4-extract`). REF i ALT w jednym przebiegu modelu, dzięki czemu Δ przed wariantem wychodzi dokładnie 0.
 2. Dla REF i ALT: `_, _, H = model(x, return_hidden=True)` → 7 tensorów `(B, 512, 256)`.
 3. `Δ_l = H_l(ALT) − H_l(REF)` dla l = 0…6.
 4. Pooling (oba liczymy zawsze):
@@ -442,7 +442,7 @@ Dla każdego modelu (`pre_s*`, `rand_s*`) i zbioru (`S_main`, `T`):
    - **`site`**: `Δ_l[:, 256, :]` — reakcja tylko w miejscu mutacji.
 5. Zapis `features/<model_tag>/<set>_<pool>.npy`, kształt `(N, 7, 256)`, `float16`, kolejność = wiersze parquet; plus `meta.json` (checkpoint, git commit, data).
 
-Kontrola: dla każdej warstwy `Δ_l[:, :256, :]` musi być = 0 (z dokładnością numeryczną) — test przyczynowości na prawdziwych danych.
+Kontrola: dla każdej warstwy `Δ_l[:, :256, :]` musi być = 0 (z dokładnością numeryczną) — test przyczynowości na prawdziwych danych. Próg 1e-4; przekroczenie przerywa ekstrakcję, a maksimum zapisujemy w `meta.json`. W tym samym przebiegu liczymy zero-shot LLR (§11.3) → `<zbiór>_llr.npy` `(N, 2)`: [LLR_site, LLR_seq], surowe (wynik do AUC = −LLR). Kolejność wierszy potwierdza `<zbiór>_ids.npy`.
 
 Szacunek miejsca: 100 tys. wariantów × 7 × 256 × 2 B ≈ 360 MB na (model, zbiór, pooling).
 
@@ -643,6 +643,8 @@ baselines:             # §11.2 (dodane 2026-11-15, e3-baselines; wartości bez 
   local_flank: 10      # okno 21 nt (pozycje 246–266)
   delta_k: [3, 6]
   comp_k: [1, 4]
+extract:
+  batch_pairs: 32      # §10 (dodane 2026-11-15, e4-extract)
 probe:
   C_grid: [0.001, 0.01, 0.1, 1.0]
   inner_folds: 3

@@ -69,6 +69,12 @@ baselines:
   delta_k: [3, 6]      # Δ ALT − REF dla k = 3…6 → 64 + 256 + 1 024 + 4 096 = 5 440 cech
   comp_k: [1, 4]       # skład całego okna REF, k = 1…4 → 4 + 16 + 64 + 256 = 340 cech
 
+extract:
+  # §10: REF i ALT w jednym przebiegu modelu. 32 pary (= 64 okna) zamiast 64: na M1 8 GB 64 pary
+  # zajmują 3,3 GB pamięci MPS, 32 pary 1,1 GB i są szybsze na parę (pomiar 2026-11-15). Wynik nie
+  # zależy od wielkości partii (test_extract).
+  batch_pairs: 32
+
 probe:
   C_grid: [0.001, 0.01, 0.1, 1.0]
   inner_folds: 3

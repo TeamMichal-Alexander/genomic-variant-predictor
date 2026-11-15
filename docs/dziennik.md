@@ -766,3 +766,28 @@ właściwy commit.
 
 **Narzędzia AI:** Claude Code (Opus) — propozycja OpenSpec `e3-baselines`, testy i implementacja,
 uruchomienie 06/07 na `S_main`, porównanie sparowane.
+
+## 2026-11-15 — E4: ekstrakcja reprezentacji i zero-shot LLR (OpenSpec `e4-extract`)
+
+**Zrobiono:** `src/wyrocznia/extract.py`, `scripts/05_extract.py`, `tests/test_extract.py` (12 testów:
+definicja `down`/`site` z pełnych stanów, LLR = ręczne wyliczenie, niezależność od partii, model bez
+maski uwagi → błąd przyczynowości, kontrola checkpointów, zapis float16). `pytest -q`: 311 passed.
+
+**Decyzja wykonawcza:** partia **32 pary** zamiast 64 z §10 (`extract.batch_pairs`): pomiar MPS —
+64 pary = 3,3 GB, 32 pary = 1,1 GB i szybciej na parę; wynik nie zależy od partii (test). Dopisane
+w §10 i §18. REF i ALT idą przez model w jednym przebiegu → Δ przed wariantem dokładnie 0.
+
+**Uruchomienie (MPS, ≈ 25 min):** 6 modeli (`pre_s0…s2` krok 16 000, `rand_s0…s2` krok 0) ×
+`S_main` (36 893) i `T` (7 303). **max |Δ| przed wariantem = 0,0 we wszystkich 12 przebiegach** —
+przyczynowość potwierdzona na prawdziwych danych (zapisane w `features/<model>/meta.json` razem z
+SHA-256 checkpointu). Razem 1,8 GB w `features/` (gitignore).
+
+Średnie surowe LLR (S_main): `pre` LLR_site ≈ +0,05, LLR_seq ≈ +0,16; `rand` ujemne (−0,01 … −0,22).
+Tylko obserwacja — AUC LLR policzymy w `e4-probe-layers`.
+
+**Kontrola działania (nie wynik):** `07_probe.py --features pre_s0 --pool down --layers 4` czyta nowe
+cechy bez błędu (8 s). Wiersz z `summary.csv` cofnięty — pełna sonda warstw w następnej zmianie,
+żeby tabela T2 powstała w jednym, opisanym uruchomieniu.
+
+**Narzędzia AI:** Claude Code (Opus) — propozycja OpenSpec `e4-extract`, pomiar pamięci/czasu,
+testy i implementacja, uruchomienie ekstrakcji.

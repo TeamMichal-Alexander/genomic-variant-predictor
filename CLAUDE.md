@@ -8,7 +8,7 @@ Uczniowski projekt badawczy (konkurs NAUKOLATEK): mały model językowy DNA (GPT
 
 Migawka „gdzie jesteśmy" — ma być krótka. Pełna historia z datami i powodami decyzji: `docs/dziennik.md`.
 
-**Ostatnia aktualizacja:** 2026-11-15 · **E3 zakończony** (kod): `metrics.py`, `probe.py`, `baselines.py`, skrypty 06/07; baseline'y na `S_main`: trinuc AUC **0,586**, k-mery **0,571**; OpenSpec `e3-baselines` zarchiwizowany; następny: **E4 — `05_extract.py`** · `pytest -q`: 299 passed, 2 skipped (`--slow`)
+**Ostatnia aktualizacja:** 2026-11-15 · E3 zakończony · **E4 w toku**: ekstrakcja 6 modeli × {S_main, T} gotowa (`features/`, max |Δ| przed wariantem = 0 wszędzie), OpenSpec `e4-extract` zarchiwizowany; następny: **`e4-probe-layers`** (sonda 6 × 7 × 2, LLR, H1/H2, wykres F1) · `pytest -q`: 311 passed, 2 skipped (`--slow`)
 
 | Moduł / skrypt | Stan |
 |---|---|
@@ -23,10 +23,11 @@ Migawka „gdzie jesteśmy" — ma być krótka. Pełna historia z datami i powo
 | `probe.py` — `run_probe`: regresja logistyczna (StandardScaler, `class_weight="balanced"`), OOF po foldach genowych, zagnieżdżony wybór C (GroupKFold po genach, tylko foldy treningowe, remis → mniejsze C), macierze rzadkie, bezpieczniki przecieku, podsumowanie z CI | gotowe + testy (`test_probe`; testy przecieku sprawdzone mutacjami) |
 | `baselines.py` — trinukleotyd (192, one-hot), k-mery (Δ ALT−REF k=3…6 w 21 nt + skład okna k=1…4 = 5 780, CSR), nazwy cech; I/O sondy w `probe.py` (`load_features` z kontrolą kolejności ids, `save_oof`, `update_summary`) | gotowe + testy (`test_baselines` vs naiwna implementacja, `test_probe_runs`) |
 | `scripts/06_baselines.py`, `07_probe.py` | gotowe, uruchomione dla baseline'ów → `features/baseline_*`, `results/probe/` |
+| `extract.py` + `scripts/05_extract.py` — Δ ALT−REF z warstw 0–6 (REF i ALT w jednym przebiegu), pooling `down`/`site`, kontrola przyczynowości (próg 1e-4), zero-shot LLR site/seq, kontrola checkpointu (config, kompletny trening) | gotowe + testy (`test_extract`); uruchomione: 6 modeli × 2 zbiory, ≈ 25 min, 1,8 GB |
 | `scripts/00_download.sh`, `01_prepare_genome.py` | gotowe, uruchomione na pełnych danych |
 | `scripts/02_build_variants.py` (zbiory + plomba + raport QC), `03_build_windows.py` | gotowe, uruchomione |
 | `configs/default.yaml` | parametry z §18 + sekcje `paths`, `qc`, progi ostrzeżeń |
-| `tests/` | `test_genome`, `test_utils`, `test_clinvar`, `test_windows`, `test_leakage`, `test_sealed_access`, `test_model`, `test_data_lm`, `test_train_lm`, `test_metrics`, `test_probe`, `test_baselines`, `test_probe_runs` + `synthetic.py` (m.in. `make_variant_scores`, `make_probe_data`); marker `slow` w `conftest.py` |
+| `tests/` | `test_genome`, `test_utils`, `test_clinvar`, `test_windows`, `test_leakage`, `test_sealed_access`, `test_model`, `test_data_lm`, `test_train_lm`, `test_metrics`, `test_probe`, `test_baselines`, `test_probe_runs`, `test_extract` + `synthetic.py` (m.in. `make_variant_scores`, `make_probe_data`); marker `slow` w `conftest.py` |
 | środowisko | Python 3.11.15, torch 2.14.1, MPS dostępne (`.venv` odtworzony przez `uv` 2026-11-14, te same wersje pakietów) |
 
 **Dane gotowe na dysku:** genom 23 chromosomy / 3 031 042 417 nt · `S_all` 81 579 · **`S_main` 36 893** (31 292 B / 5 601 P, 6 478 genów, foldy 0–4) · **`T` 7 303** (etykiety zaplombowane) · `windows_S.npy` (36 893×512), `windows_T.npy` (7 303×512). Zgodność REF z genomem **100%**. Raport: `results/qc/data_report.md`.
@@ -35,7 +36,7 @@ Migawka „gdzie jesteśmy" — ma być krótka. Pełna historia z datami i powo
 
 **Uwaga do modelowania:** `S_main` jest mocno niezrównoważone — **5,6:1** (B:P), bo wykluczenie genów `T` usunęło głównie warianty chorobotwórcze. Stąd AUC jako metryka główna i `class_weight="balanced"` w sondzie (§12).
 
-**E2 — model i pretraining (§8–9) zakończony 2026-11-15.** Nie ma jeszcze: zero-shot LLR (§11.3) · decyzja zespołu: czy robić „AUC wewnątrz genów” · `extract.py` i skrypty 05–10 · `results/prereg.json` · żadnego taga Git. K2–K4 do przesunięcia (decyzja zespołu → dziennik).
+**E2 — model i pretraining (§8–9) zakończony 2026-11-15.** Nie ma jeszcze: sondy warstw 6 modeli i AUC LLR (E4) · decyzja zespołu: czy robić „AUC wewnątrz genów”, siatka C (k-mery i L4 na granicy 0,001) · skrypty 08–10 · `results/prereg.json` · żadnego taga Git. K2–K4 do przesunięcia (decyzja zespołu → dziennik).
 
 **K1 zaliczony · dane zamrożone tagiem `data-v1`.** Próbka 100 wariantów: `gen`, `missense`, `klasyfikacja`, `GRCh38` → **100/100, zero błędów**, potwierdzone trzema niezależnymi drogami (nasz parser ↔ surowy plik 2023 czytany inną implementacją ↔ ClinVar przez API) plus ręczny spot-check 10 wariantów (`results/qc/manual_spot_check_10.md`). Zgodność REF z genomem 100%. Zastrzeżenie do sprawozdania: setki nie sprawdził ręcznie człowiek — 100 automatycznie wobec ClinVar, 10 wzrokowo; kolumna `sprawdzil` to zapisuje. **Dane się nie zmieniają — każda zmiana to nowy tag + wpis w dzienniku.**
 
@@ -60,6 +61,7 @@ python scripts/01_prepare_genome.py --config configs/default.yaml
 python scripts/02_build_variants.py --config configs/default.yaml
 python scripts/04_train_lm.py --config configs/default.yaml --tag pre_s0 --seed 0 [--smoke] [--resume PATH]
 python scripts/04_train_lm.py --config configs/default.yaml --tag rand_s0 --seed 0 --random   # model losowy, 0 kroków
+python scripts/05_extract.py --config configs/default.yaml                       # Δ z warstw + LLR, 6 modeli × S_main, T
 python scripts/06_baselines.py --config configs/default.yaml                      # cechy baseline'ów S_main + T
 python scripts/07_probe.py --config configs/default.yaml --features baseline_kmer  # sonda → results/probe/
 python scripts/07_probe.py --config configs/default.yaml --features pre_s0 --pool down   # warstwy 0–6 (po E4: 05_extract)
