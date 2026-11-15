@@ -791,3 +791,75 @@ cechy bez błędu (8 s). Wiersz z `summary.csv` cofnięty — pełna sonda warst
 
 **Narzędzia AI:** Claude Code (Opus) — propozycja OpenSpec `e4-extract`, pomiar pamięci/czasu,
 testy i implementacja, uruchomienie ekstrakcji.
+
+## 2026-11-15 — PLAN ANALIZY S_main (zapisany PRZED sondą warstw modeli)
+
+**Status:** decyzje zespołu (CLAUDE.md, zasada 2), przyjęte 2026-11-15 po analizie za/przeciw
+(5 niezależnych analiz, subagenty Claude Code; symulacje tylko na danych syntetycznych i baseline'ach).
+Ten wpis jest commitowany **zanim** uruchomimy jakąkolwiek sondę na `features/pre_*` / `rand_*`.
+Wszystko poniżej obowiązuje w `e4-probe-layers`. Odstępstwa = osobny wpis „PO obejrzeniu wyników”.
+
+**Co już widzieliśmy na S_main (uczciwie):** baseline'y — trinuc AUC 0,586, k-mery 0,571
+(stara siatka C), „liczba wariantów genu” 0,564; **jedną** próbną sondę `pre_s0`, L4, `down`:
+AUC 0,561, C = 0,001 (krawędź siatki) we wszystkich foldach. Nic więcej (83 kombinacje, LLR) — nie.
+
+### D1. Siatka C
+`probe.C_grid` → **[1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1]** dla **wszystkich** metod (modele i
+baseline'y). Powód: k-mery i próbna sonda wybierały C na dolnej krawędzi; dla k-merów krzywa ma
+maksimum wewnętrzne ≈ 1e-5 (wewn. CV: 1e-6 → 0,562, 1e-5 → 0,574, 1e-3 → 0,556), AUC 0,571 → 0,584.
+Reguła ogólna, niezależna od tego, kto wygrywa: „optimum na krawędzi → rozszerzamy dla wszystkich”.
+Baseline'y liczymy ponownie; wyniki ze starą siatką → analiza wrażliwości. W `summary.csv` flaga:
+w ilu foldach C wyszło na krawędzi siatki.
+
+### D2. H1 — agregacja seedów
+Test główny: **wspólny bootstrap po genach** (te same geny dla 6 modeli w każdym powtórzeniu),
+Δ = średnia_k [AUC(pre_k) − AUC(rand_k)], CI 95%, p wg §14.3. Obok zawsze: trzy Δ_k z własnymi CI,
+średnia ± SD (ddof=1), kryterium odporności „Δ_k > 0 dla wszystkich trzech”, porównanie SD(Δ_k) z SE
+bootstrapu — jeśli SD > SE, mówimy to wprost i podajemy CI z SE² = Var_boot + SD²/3 (wrażliwość).
+Wniosek warunkowy na te 3 wytrenowane modele — piszemy to w sprawozdaniu.
+„Średnia wyników 3 sond” w §13.3 = **średnia AUC**, nie uśrednione wyniki; dlatego predykcje dla T
+(08) mają zapisywać osobne kolumny `score_pre_s0..s2`, `score_rand_s0..s2`.
+
+### D3. H1 — warstwa; warstwa do prerejestracji
+- **H1 na S_main:** krzywa Δ_l (agregacja D2) dla warstw **1–6**, pooling `down`, z **jednoczesnym**
+  CI 95% (statystyka maksimum po warstwach z bootstrapu). „Pretraining pomaga”, jeśli jednoczesny CI
+  > 0 dla co najmniej jednej warstwy.
+- **L0 = kontrola ujemna:** L0 zawiera tylko typ zamiany (12 wektorów, rząd 3) identycznie w `pre` i
+  `rand` → oczekujemy |Δ_0| < 0,01; więcej = podejrzenie błędu w potoku.
+- Dwie liczby podsumowujące obok: **(i)** Δ na warstwie wybranej regułą prereg (oznaczona „lekko
+  optymistyczna”, §14.4) i **(ii)** max_l AUC(pre) − max_l AUC(rand), maksimum brane w każdym
+  powtórzeniu bootstrapu (wersja ścisła). Zgodne → wniosek pewny; (i) istotne, (ii) nie →
+  „pretraining przesuwa, gdzie leży informacja, ale nie podnosi sufitu”.
+- **Reguła warstwy do prereg:** argmax średniego AUC 3 sond `pre` (`down`, warstwy 0–6); jeśli kilka
+  warstw w odległości ≤ **0,005** od maksimum → **najwcześniejsza** z nich. C dla prereg: moda C po
+  foldach i seedach na tej warstwie, remis → mniejsze. Komparatory prereg dodatkowo: `rand_s0..s2`
+  na **swojej** najlepszej warstwie (wg tej samej reguły).
+
+### D4. H2
+- **Test główny:** najlepsza warstwa 1–6 (reguła z D3) vs L0, sparowany bootstrap **osobno dla każdego
+  seeda `pre`**; „tak”, jeśli CI > 0 dla wszystkich trzech. Sformułowanie: „kontekst dodaje informację
+  ponad (okrojony) typ zamiany” — L0 = s(ALT) − s(REF), 3 parametry.
+- **Wtórnie:** ta warstwa vs **trinuc** (wspólny bootstrap, średnia 3 seedów) — „czy model widzi więcej
+  niż sąsiednie litery?”. Główne + wtórne w H2: korekta Holma.
+- **Kontrola poprawności:** AUC(pre L0) ≈ AUC(rand L0) (|różnica| < 0,01).
+- H1, H2, H3 to osobne, z góry zadane pytania — bez korekty między nimi.
+
+### D5. Progi i scenariusze (CI na S_main ≈ ±0,01)
+- **praktycznie istotne:** ΔAUC ≥ 0,02 i dolna granica CI 95% > 0;
+- **„≈” (równoważne):** cały CI 95% Δ w (−0,02; +0,02);
+- **istotne, ale małe:** CI > 0, ale Δ < 0,02;
+- **nierozstrzygnięte:** CI zawiera 0 i wychodzi poza ±0,02, albo seedy niezgodne co do znaku;
+- **„sygnał z sekwencji ponad trywialny”:** dolna granica CI AUC > 0,564 (planka „gen”).
+
+Scenariusze (interpretacja zapisana z góry):
+- pre ≫ rand i pre > trinuc → silny wynik: pretraining daje informację ponad kontekst zamiany;
+- pre ≫ rand, ale pre ≤ trinuc → model uczy się, ale głównie tego, co niesie typ zamiany i sąsiedzi;
+- pre ≈ rand → H1 ujemne — zgodne z literaturą (modele DNA-only słabe dla missense), wynik ważny;
+- nierozstrzygnięte → tak piszemy, bez dobierania analiz „na ratunek”.
+We wszystkich przypadkach test na T idzie dokładnie wg prereg (D3), bez zmian.
+
+### D6. Pozostałe ustalenia
+- Zero-shot LLR: AUC dla wyniku −LLR_site i −LLR_seq dla 6 modeli, obie raportowane, bez wyboru.
+- Pooling `site`, AUC wewnątrz genów, `stars ≥ 2`, stara siatka C — **eksploracyjne** (oznaczane
+  w tabelach i tekście), nie wpływają na wybór do prereg.
+- **Po obejrzeniu wyników nie zmieniamy:** siatki C, seedów, foldów, metryki, reguły warstwy, progów.
