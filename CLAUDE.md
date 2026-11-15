@@ -8,7 +8,7 @@ Uczniowski projekt badawczy (konkurs NAUKOLATEK): mały model językowy DNA (GPT
 
 Migawka „gdzie jesteśmy" — ma być krótka. Pełna historia z datami i powodami decyzji: `docs/dziennik.md`.
 
-**Ostatnia aktualizacja:** 2026-11-14 · etap **E2 kończy się / E3 start**: `pre_s0` gotowy, **`pre_s1` w toku** (start 19:04, koniec ≈ 01:45); **`metrics.py` gotowy** (OpenSpec `e3-metrics` zarchiwizowany); następny: `pre_s2`, `e3-probe` · `pytest -q`: 261 passed, 2 skipped (`--slow`)
+**Ostatnia aktualizacja:** 2026-11-15 · **E2 zakończony**: `pre_s0…s2` gotowe (val 1,154 ± 0,001); E3: `metrics.py` gotowy; następny: **`e3-probe`** · `pytest -q`: 261 passed, 2 skipped (`--slow`)
 
 | Moduł / skrypt | Stan |
 |---|---|
@@ -28,11 +28,11 @@ Migawka „gdzie jesteśmy" — ma być krótka. Pełna historia z datami i powo
 
 **Dane gotowe na dysku:** genom 23 chromosomy / 3 031 042 417 nt · `S_all` 81 579 · **`S_main` 36 893** (31 292 B / 5 601 P, 6 478 genów, foldy 0–4) · **`T` 7 303** (etykiety zaplombowane) · `windows_S.npy` (36 893×512), `windows_T.npy` (7 303×512). Zgodność REF z genomem **100%**. Raport: `results/qc/data_report.md`.
 
-**Trening:** akumulacja **4 × 16** (= partia 64; decyzja zespołu, 8 GB RAM). Próbny 800 kroków (MPS): val 1,624 → **1,307** (< ln 4), 2,37 s/krok → pełny 16 000 kroków ≈ **10,7 h** (< 12 h, §9.5 — liczba kroków bez zmian, chyba że zespół zdecyduje inaczej). W toku: **`pre_s1`**. Gotowe: `rand_s0…s2`, `smoke`, **`pre_s0`** (2026-11-14: val 1,1531, 1,41 s/krok → 6,3 h; szybciej niż w próbie, bo bez Jupyter/VS Code). Szczegóły: `checkpoints/README.md`.
+**Trening:** akumulacja **4 × 16** (= partia 64; decyzja zespołu, 8 GB RAM). Próbny 800 kroków (MPS): val 1,624 → **1,307** (< ln 4), 2,37 s/krok → pełny 16 000 kroków ≈ **10,7 h** (< 12 h, §9.5 — liczba kroków bez zmian, chyba że zespół zdecyduje inaczej). Gotowe: `rand_s0…s2`, `smoke`, **`pre_s0…s2`** (val 1,1531 / 1,1536 / 1,1556 → 1,154 ± 0,001; 6,3–6,7 h każdy) (2026-11-14: val 1,1531, 1,41 s/krok → 6,3 h; szybciej niż w próbie, bo bez Jupyter/VS Code). Szczegóły: `checkpoints/README.md`.
 
 **Uwaga do modelowania:** `S_main` jest mocno niezrównoważone — **5,6:1** (B:P), bo wykluczenie genów `T` usunęło głównie warianty chorobotwórcze. Stąd AUC jako metryka główna i `class_weight="balanced"` w sondzie (§12).
 
-**E2 — model i pretraining (§8–9), ~5 dni za planem.** Nie ma jeszcze: `pre_s1`, `pre_s2` (po ~6,3 h; uruchamiać z `caffeinate -i`, zamknięte Jupyter/VS Code) · `probe.py`, `baselines.py` (E3, §11–12) · decyzja zespołu: czy robić „AUC wewnątrz genów” · `extract.py` i skrypty 05–10 · `results/prereg.json` · żadnego taga Git. K2–K4 do przesunięcia (decyzja zespołu → dziennik).
+**E2 — model i pretraining (§8–9) zakończony 2026-11-15.** Nie ma jeszcze: `probe.py`, `baselines.py` (E3, §11–12) · decyzja zespołu: czy robić „AUC wewnątrz genów” · `extract.py` i skrypty 05–10 · `results/prereg.json` · żadnego taga Git. K2–K4 do przesunięcia (decyzja zespołu → dziennik).
 
 **K1 zaliczony · dane zamrożone tagiem `data-v1`.** Próbka 100 wariantów: `gen`, `missense`, `klasyfikacja`, `GRCh38` → **100/100, zero błędów**, potwierdzone trzema niezależnymi drogami (nasz parser ↔ surowy plik 2023 czytany inną implementacją ↔ ClinVar przez API) plus ręczny spot-check 10 wariantów (`results/qc/manual_spot_check_10.md`). Zgodność REF z genomem 100%. Zastrzeżenie do sprawozdania: setki nie sprawdził ręcznie człowiek — 100 automatycznie wobec ClinVar, 10 wzrokowo; kolumna `sprawdzil` to zapisuje. **Dane się nie zmieniają — każda zmiana to nowy tag + wpis w dzienniku.**
 

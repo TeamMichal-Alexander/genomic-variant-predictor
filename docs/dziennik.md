@@ -682,3 +682,19 @@ klasę, 89% P siedzi w 1 295 genach mieszanych) — nowa analiza poza §14, osob
 **D3 zaakceptowane przez zespół** (2026-11-14): pomijanie powtórzeń bootstrapu z jedną klasą,
 z raportowaniem liczby pominiętych → dopisane w TECHNICAL §14.2. `e3-metrics` zarchiwizowany,
 specyfikacja `evaluation-metrics` przeniesiona do `openspec/specs/`.
+
+## 2026-11-15 — koniec `pre_s1`
+
+16 000 kroków bez przerw (19:04 → 01:47). Kontrole §9.5: val po kroku 1 = 1,5987 (≈ ln 5),
+na końcu **1,1536** (< ln 4), mediana 1,50 s/krok → 6,7 h. Końcowa „train” 1,19 to strata jednej
+partii (64 okna) — szum; miarą jest val. Różnica val `pre_s0` vs `pre_s1` = 0,0005, w trakcie
+≤ 0,005 w tych samych krokach — pretraining stabilny względem seeda. Następny: `pre_s2`.
+
+## 2026-11-15 — koniec `pre_s2`, E2 zakończony
+
+`pre_s2` (seed 2): 16 000 kroków bez przerw (01:52 → 08:28), val po kroku 1 = 1,5824, na końcu
+**1,1556**, mediana 1,47 s/krok → 6,5 h. Kontrole §9.5 OK.
+
+**Trzy seedy:** val 1,1531 / 1,1536 / 1,1556 → **1,1541 ± 0,0013** (`seed_summary`, ddof = 1)
+≈ 1,665 bita/nt. Rozrzut między seedami ~0,1% — pretraining stabilny. Komplet modeli do E4:
+`pre_s0…s2` (`step_16000.pt`) + `rand_s0…s2` (`step_0.pt`).
