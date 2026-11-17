@@ -2,13 +2,13 @@
 
 Uczniowski projekt badawczy (konkurs NAUKOLATEK): mały model językowy DNA (GPT, PyTorch) uczony na genomie GRCh38; sprawdzamy, czy jego reprezentacje odróżniają warianty missense łagodne od chorobotwórczych (ClinVar) i czy przewidują reklasyfikację historycznych VUS.
 
-**Specyfikacja: `TECHNICAL.md` — przeczytaj odpowiednią sekcję przed każdym zadaniem i trzymaj się jej.** Plan: `PLAN_REALIZACJI.md`.
+**Specyfikacja: `TECHNICAL.md` — przeczytaj odpowiednią sekcję przed każdym zadaniem i trzymaj się jej.** Plan: `PLAN_REALIZACJI.md`. Teoria dla zespołu i jury: `docs/teoria.html` (liczby z `results/` oznaczone `data-src`, sprawdza je `tests/test_docs_teoria.py` — po zmianie wyników zaktualizuj stronę).
 
 ## Stan projektu (aktualizuj na końcu sesji)
 
 Migawka „gdzie jesteśmy" — ma być krótka. Pełna historia z datami i powodami decyzji: `docs/dziennik.md`.
 
-**Ostatnia aktualizacja:** 2026-11-15 · **E4: wyniki S_main gotowe** (OpenSpec `e4-probe-layers` zarchiwizowany, wyniki w Git): H1 istotne, ale małe (pre − rand ≈ +0,018 AUC), H2 tak, ale pre (0,559) < trinuc (0,582) i < planka „gen” (0,564); LLR < 0,5; kandydat prereg: L2 `down` C=1; następny: **`e4-prereg`** (K3) · `pytest -q`: 340 passed, 2 skipped (`--slow`)
+**Ostatnia aktualizacja:** 2026-11-16 · **`docs/teoria.html`** — teoria od zera dla zespołu i jury (OpenSpec `docs-teoria`, aktywna, do przeglądu) · **E4: wyniki S_main gotowe** (OpenSpec `e4-probe-layers` zarchiwizowany, wyniki w Git): H1 istotne, ale małe (pre − rand ≈ +0,018 AUC), H2 tak, ale pre (0,559) < trinuc (0,582) i < planka „gen” (0,564); LLR < 0,5; kandydat prereg: L2 `down` C=1; następny: **`e4-prereg`** (K3) · `pytest -q`: 365 passed, 2 skipped (`--slow`)
 
 | Moduł / skrypt | Stan |
 |---|---|
@@ -28,7 +28,7 @@ Migawka „gdzie jesteśmy" — ma być krótka. Pełna historia z datami i powo
 | `scripts/00_download.sh`, `01_prepare_genome.py` | gotowe, uruchomione na pełnych danych |
 | `scripts/02_build_variants.py` (zbiory + plomba + raport QC), `03_build_windows.py` | gotowe, uruchomione |
 | `configs/default.yaml` | parametry z §18 + sekcje `paths`, `qc`, progi ostrzeżeń |
-| `tests/` | `test_genome`, `test_utils`, `test_clinvar`, `test_windows`, `test_leakage`, `test_sealed_access`, `test_model`, `test_data_lm`, `test_train_lm`, `test_metrics`, `test_probe`, `test_baselines`, `test_probe_runs`, `test_extract`, `test_analysis`, `test_plots` + `synthetic.py` (m.in. `make_variant_scores`, `make_probe_data`); marker `slow` w `conftest.py` |
+| `tests/` | `test_genome`, `test_utils`, `test_clinvar`, `test_windows`, `test_leakage`, `test_sealed_access`, `test_model`, `test_data_lm`, `test_train_lm`, `test_metrics`, `test_probe`, `test_baselines`, `test_probe_runs`, `test_extract`, `test_analysis`, `test_plots`, `test_docs_teoria` + `synthetic.py` (m.in. `make_variant_scores`, `make_probe_data`); marker `slow` w `conftest.py` |
 | środowisko | Python 3.11.15, torch 2.14.1, MPS dostępne (`.venv` odtworzony przez `uv` 2026-11-14, te same wersje pakietów) |
 
 **Dane gotowe na dysku:** genom 23 chromosomy / 3 031 042 417 nt · `S_all` 81 579 · **`S_main` 36 893** (31 292 B / 5 601 P, 6 478 genów, foldy 0–4) · **`T` 7 303** (etykiety zaplombowane) · `windows_S.npy` (36 893×512), `windows_T.npy` (7 303×512). Zgodność REF z genomem **100%**. Raport: `results/qc/data_report.md`.

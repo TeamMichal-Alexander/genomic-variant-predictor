@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teoria Wyroczni DNA</title>
+<!--
+  Wyrocznia DNA — teoria od zera (OpenSpec `docs-teoria`, spec `theory-guide`).
+  Jeden samodzielny plik: bez internetu, bez bibliotek. Liczby z wyników mają atrybut data-src
+  (plik#klucz) i są sprawdzane przez tests/test_docs_teoria.py — nie zmieniaj ich ręcznie bez źródła.
+-->
+<style>
+/* Układ: jedna kolumna tekstu ~70 znaków + spis treści (z boku na szerokim ekranie, na górze na wąskim).
+   Kolory liter DNA (A/C/G/T) to jedyny „ozdobnik” — wracają w rysunkach i demonstracjach. */
+:root {
+  --bg: #f5f7f8;
+  --surface: #ffffff;
+  --fg: #18222c;
+  --muted: #5a6775;
+  --line: #d9e0e6;
+  --accent: #0d7480;
+  --accent-soft: #e2f1f2;
+  --nA: #2b8a3e;
+  --nC: #1971c2;
+  --nG: #c27c0e;
+  --nT: #c92a2a;
+  --P: #c2410c;
+  --P-soft: #fbe5d9;
+  --B: #2563a8;
+  --B-soft: #dde9f6;
+  --intu: #e9f4ee;
+  --intu-line: #2b8a3e;
+  --unas: #efeafb;
+  --unas-line: #6741d9;
+  --uwaga: #fff4dc;
+  --uwaga-line: #c27c0e;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: "Avenir Next", "Segoe UI Variable Display", "Segoe UI", -apple-system, Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11171c; --surface: #182129; --fg: #e4eaef; --muted: #98a6b3; --line: #2c3842;
+    --accent: #3fb8c4; --accent-soft: #15333a;
+    --nA: #69db7c; --nC: #74c0fc; --nG: #ffc94d; --nT: #ff8787;
+    --P: #f4935f; --P-soft: #3d2519; --B: #7ab3f0; --B-soft: #182c44;
+    --intu: #15291e; --intu-line: #69db7c; --unas: #221c38; --unas-line: #b197fc;
+    --uwaga: #33290f; --uwaga-line: #ffc94d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11171c; --surface: #182129; --fg: #e4eaef; --muted: #98a6b3; --line: #2c3842;
+  --accent: #3fb8c4; --accent-soft: #15333a;
+  --nA: #69db7c; --nC: #74c0fc; --nG: #ffc94d; --nT: #ff8787;
+  --P: #f4935f; --P-soft: #3d2519; --B: #7ab3f0; --B-soft: #182c44;
+  --intu: #15291e; --intu-line: #69db7c; --unas: #221c38; --unas-line: #b197fc;
+  --uwaga: #33290f; --uwaga-line: #ffc94d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.65 var(--sans);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 80px;
+}
+.uklad { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 1fr; gap: 0 48px; }
+@media (min-width: 1080px) { .uklad { grid-template-columns: 250px minmax(0, 1fr); } }
+main { min-width: 0; max-width: 760px; }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.2; text-wrap: balance; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.1rem); margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 1.75rem; margin: 0; }
+h3 { font-size: 1.22rem; margin: 2.2em 0 0.5em; }
+h4 { font-size: 1.02rem; margin: 1.6em 0 0.3em; }
+p, ul, ol { margin: 0 0 1em; }
+li { margin-bottom: 0.3em; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+code, .mono { font-family: var(--mono); font-size: 0.86em; }
+code { background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.n { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.muted { color: var(--muted); }
+small { font-size: 0.85em; }
+
+/* nagłówek strony */
+.tytul { padding-block: 48px 28px; display: flex; flex-direction: column; gap: 14px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.tytul .eyebrow { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.tytul .lead { font-size: 1.15rem; max-width: 64ch; margin: 0; }
+.dna-pasek { font-family: var(--mono); font-weight: 700; letter-spacing: 0.25em; font-size: 1.05rem; overflow: hidden; white-space: nowrap; }
+.A { color: var(--nA); } .C { color: var(--nC); } .G { color: var(--nG); } .T { color: var(--nT); }
+.legenda-blokow { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 6px; font-size: 0.9rem; }
+.legenda-blokow div { padding: 8px 12px; border-left: 4px solid; border-radius: 0 6px 6px 0; }
+
+/* spis treści */
+nav#spis { font-size: 0.93rem; }
+nav#spis details { border-bottom: 1px solid var(--line); padding-block: 12px; }
+nav#spis summary { font-family: var(--display); font-weight: 600; cursor: pointer; }
+nav#spis ol { padding-left: 1.6em; margin: 10px 0 0; }
+nav#spis li { margin-bottom: 4px; }
+nav#spis a { color: var(--fg); text-decoration: none; }
+nav#spis a:hover { color: var(--accent); text-decoration: underline; }
+nav#spis .czas { color: var(--muted); font-size: 0.82em; }
+@media (min-width: 1080px) {
+  nav#spis { position: sticky; top: env(safe-area-inset-top, 0px); align-self: start; max-height: 100vh; overflow-y: auto; padding-top: 48px; }
+  nav#spis details { border: 0; }
+}
+
+/* rozdziały */
+section.rozdzial { padding-top: 56px; display: flex; flex-direction: column; }
+section.rozdzial > header { display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px; }
+section.rozdzial > header .nr { font-family: var(--mono); font-size: 0.8rem; color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; }
+section.rozdzial > header .czas { font-size: 0.85rem; color: var(--muted); }
+.tresc { display: block; }
+.intuicja, .u-nas, .uwaga, .najwazniejsze, .wzor { border-radius: 0 8px 8px 0; padding: 14px 18px; margin: 0 0 1.4em; }
+.intuicja { background: var(--intu); border-left: 4px solid var(--intu-line); }
+.u-nas { background: var(--unas); border-left: 4px solid var(--unas-line); margin: 1.6em 0 0; }
+.uwaga { background: var(--uwaga); border-left: 4px solid var(--uwaga-line); }
+.najwazniejsze { background: var(--accent-soft); border-left: 4px solid var(--accent); font-weight: 500; }
+.intuicja > :last-child, .u-nas > :last-child, .uwaga > :last-child, .najwazniejsze > :last-child { margin-bottom: 0; }
+.etykieta { display: block; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+.wzor { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); font-family: var(--mono); font-size: 0.95rem; overflow-x: auto; }
+.wzor .opis { font-family: var(--sans); font-size: 0.88rem; color: var(--muted); display: block; margin-top: 6px; }
+
+/* tabele i rysunki */
+.tabela { overflow-x: auto; margin: 0 0 1.4em; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { font-family: var(--mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+td.l, th.l { text-align: right; font-variant-numeric: tabular-nums; }
+figure { margin: 0 0 1.6em; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+figure .rys { overflow-x: auto; }
+figure svg { display: block; width: 100%; height: auto; }
+figcaption { font-size: 0.86rem; color: var(--muted); margin-top: 8px; }
+svg text { font-family: var(--sans); font-size: 13px; fill: var(--fg); }
+svg .m { font-family: var(--mono); }
+svg .dim { fill: var(--muted); }
+
+/* demonstracje */
+.demo { background: var(--surface); border: 2px solid var(--accent); border-radius: 10px; padding: 16px; margin: 0 0 1.6em; display: flex; flex-direction: column; gap: 12px; }
+.demo h4 { margin: 0; }
+.demo-opis { font-size: 0.9rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 10px; margin: 0; }
+.demo .js-only { display: none; }
+.js .demo .js-only { display: block; }
+.demo button { font: inherit; font-size: 0.9rem; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--fg); cursor: pointer; }
+.demo button:hover { background: var(--accent); color: var(--surface); }
+.demo input[type="range"] { width: 100%; accent-color: var(--accent); }
+.wiersz { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.kafle { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.kafle div { border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+.kafle b { display: block; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.kafle span { font-size: 0.8rem; color: var(--muted); }
+.macierz td { text-align: center; font-variant-numeric: tabular-nums; }
+.geny { display: flex; flex-wrap: wrap; gap: 6px; }
+.geny span { font-family: var(--mono); font-size: 0.78rem; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); }
+.geny span.x2 { border-color: var(--accent); background: var(--accent-soft); }
+.geny span.brak { opacity: 0.4; text-decoration: line-through; }
+.maska { border-collapse: separate; border-spacing: 3px; width: auto; margin: 0 auto; }
+.maska td, .maska th { width: 34px; height: 30px; padding: 0; text-align: center; border: 0; font-family: var(--mono); font-size: 0.85rem; }
+.maska td { background: var(--line); border-radius: 4px; cursor: pointer; }
+.maska td.w { background: var(--accent-soft); }
+.maska td.on { background: var(--accent); }
+.maska td.zm { outline: 2px solid var(--P); }
+.maska th.zm { color: var(--P); }
+
+/* słowniczek i pytania */
+dl.slowa { display: grid; grid-template-columns: 1fr; gap: 0; margin: 0; }
+dl.slowa dt { font-weight: 700; margin-top: 14px; }
+dl.slowa dd { margin: 2px 0 0; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+@media (min-width: 720px) {
+  dl.slowa { grid-template-columns: 220px 1fr; column-gap: 20px; }
+  dl.slowa dt { margin-top: 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  dl.slowa dd { padding: 10px 0; }
+}
+details.pytanie { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); margin-bottom: 10px; }
+details.pytanie summary { cursor: pointer; padding: 12px 16px; font-weight: 600; }
+details.pytanie > div { padding: 0 16px 14px; }
+details.pytanie > div > :last-child { margin-bottom: 0; }
+.etyk { display: inline-block; font-size: 0.78rem; padding: 1px 8px; border-radius: 99px; background: var(--accent-soft); white-space: nowrap; }
+.etyk.neg { background: var(--P-soft); }
+footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="uklad">
+<nav id="spis" aria-label="Spis treści">
+  <details open>
+    <summary>Spis treści</summary>
+    <ol>
+      <li><a href="#dna">DNA, geny i mutacje</a> <span class="czas">· 15 min</span></li>
+      <li><a href="#klinika">Genetyka kliniczna i ClinVar</a> <span class="czas">· 10 min</span></li>
+      <li><a href="#prawdopodobienstwo">Prawdopodobieństwo i logarytmy</a> <span class="czas">· 15 min</span></li>
+      <li><a href="#ml">Uczenie maszynowe</a> <span class="czas">· 20 min</span></li>
+      <li><a href="#metryki">Jak mierzyć jakość: AUC</a> <span class="czas">· 15 min</span></li>
+      <li><a href="#model-jezykowy">Model językowy DNA</a> <span class="czas">· 20 min</span></li>
+      <li><a href="#metoda">Nasza metoda krok po kroku</a> <span class="czas">· 15 min</span></li>
+      <li><a href="#statystyka">Statystyka: na ile ufać wynikowi</a> <span class="czas">· 20 min</span></li>
+      <li><a href="#uczciwosc">Uczciwość badania</a> <span class="czas">· 10 min</span></li>
+      <li><a href="#wyniki">Nasze wyniki na S_main</a> <span class="czas">· 15 min</span></li>
+      <li><a href="#slowniczek">Słowniczek</a></li>
+      <li><a href="#pytania">Pytania jury</a></li>
+    </ol>
+  </details>
+</nav>
+
+<main>
+<header class="tytul">
+  <span class="eyebrow">Wyrocznia DNA · NAUKOLATEK · materiał dla zespołu</span>
+  <h1>Teoria od zera</h1>
+  <div class="dna-pasek" aria-hidden="true"><span class="A">A</span><span class="C">C</span><span class="G">G</span><span class="T">T</span><span class="G">G</span><span class="A">A</span><span class="G">G</span><span class="C">C</span><span class="T">T</span><span class="A">A</span><span class="C">C</span><span class="C">C</span><span class="T">T</span><span class="G">G</span><span class="A">A</span><span class="T">T</span><span class="G">G</span><span class="G">G</span><span class="C">C</span><span class="A">A</span><span class="T">T</span><span class="T">T</span><span class="C">C</span><span class="G">G</span><span class="A">A</span><span class="G">G</span><span class="T">T</span><span class="A">A</span><span class="C">C</span><span class="G">G</span></div>
+  <p class="lead">Wszystko, co trzeba wiedzieć, żeby zrozumieć nasz projekt i obronić każdy jego krok przed jury. Zaczynamy od poziomu „biologia i matematyka to nie moja bajka”. Kończymy na tym, co znaczą nasze wyniki.</p>
+  <p class="muted" style="margin:0">Jak czytać: rozdziały po kolei, każdy opiera się na poprzednich. Całość to ok. 2,5 godziny. Jeśli się spieszysz, przeczytaj tylko ramki „Intuicja” i „Najważniejsze”, a na końcu przejrzyj pytania jury.</p>
+  <div class="legenda-blokow">
+    <div style="background:var(--intu);border-color:var(--intu-line)"><b>Intuicja</b>: sens bez wzorów</div>
+    <div style="background:var(--accent-soft);border-color:var(--accent)"><b>Najważniejsze</b>: jedno zdanie do zapamiętania</div>
+    <div style="background:var(--uwaga);border-color:var(--uwaga-line)"><b>W rzeczywistości…</b>: gdzie uprościliśmy</div>
+    <div style="background:var(--unas);border-color:var(--unas-line)"><b>Jak to jest u nas</b>: gdzie to siedzi w projekcie</div>
+  </div>
+</header>
+
+<!-- =============================== 1. DNA =============================== -->
+<section id="dna" class="rozdzial">
+  <header><span class="nr">Rozdział 1</span><h2>DNA, geny i mutacje</h2><span class="czas">ok. 15 min</span></header>
+
+  <div class="intuicja"><span class="etykieta">Intuicja</span>
+    <p>Wyobraź sobie ogromną książkę kucharską zapisaną alfabetem, który ma tylko <b>cztery litery</b>: A, C, G i T. Cała książka to <b>genom</b>: u człowieka ok. 3 miliardy liter. Pojedynczy przepis to <b>gen</b>. Komórka „czyta” przepis i gotuje według niego <b>białko</b>, czyli maszynę, która wykonuje jakąś pracę w organizmie.</p>
+    <p>Czasem w przepisie trafia się <b>literówka</b>, czyli <b>mutacja</b>. Bywa niegroźna (np. „szczypta soli” zamiast „szczypty soli”), a bywa katastrofalna („łyżka soli” zamiast „łyżeczki”). Nasz projekt próbuje odgadnąć, która literówka jest którą.</p>
+  </div>
+
+  <h3>Cztery litery i dwie nici</h3>
+  <p>DNA to długa cząsteczka złożona z <b>nukleotydów</b>. Każdy nukleotyd ma jedną z czterech zasad: <span class="A"><b>A</b></span> (adenina), <span class="C"><b>C</b></span> (cytozyna), <span class="G"><b>G</b></span> (guanina) lub <span class="T"><b>T</b></span> (tymina). Dla nas DNA to po prostu bardzo długi napis z tych czterech liter.</p>
+  <p>DNA ma <b>dwie nici</b> skręcone w podwójną helisę. Litery naprzeciwko siebie zawsze tworzą pary: <b>A z T</b> oraz <b>C z G</b>. Dlatego druga nić nie niesie nowej informacji: można ją odtworzyć z pierwszej. Druga nić biegnie w przeciwnym kierunku, więc żeby ją przeczytać „po swojemu”, trzeba zamienić litery na pary i odwrócić kolejność. Taki napis nazywamy <b>odwrotnym komplementem</b>.</p>
+  <div class="wzor">ACGTTG → komplement: TGCAAC → odwrócony: <b>CAACGT</b><span class="opis">Odwrotny komplement napisu ACGTTG. Gen może leżeć na dowolnej z dwóch nici, więc model powinien znać oba sposoby czytania.</span></div>
+
+  <h3>Od genu do białka: kod genetyczny</h3>
+  <p>Gen jest czytany po <b>trzy litery naraz</b>. Taka trójka to <b>kodon</b>. Każdy kodon oznacza jeden <b>aminokwas</b>, czyli „klocek” białka, albo sygnał STOP („koniec przepisu”). Białko to łańcuch aminokwasów, który zwija się w kształt, a od kształtu zależy, czy białko działa.</p>
+  <p>Trzyliterowych kodonów jest 4 × 4 × 4 = <b>64</b>, a aminokwasów tylko <b>20</b>. Kilka kodonów oznacza więc ten sam aminokwas: kod jest „nadmiarowy”. Na przykład GAG i GAA oznaczają ten sam aminokwas: kwas glutaminowy (Glu).</p>
+
+  <figure>
+    <div class="rys">
+      <svg viewBox="0 0 640 210" role="img" aria-label="Fragment genu HBB: kodony ... GAG ... ; zamiana A na T zmienia GAG w GTG, czyli kwas glutaminowy w walinę">
+        <text x="10" y="24" class="dim">DNA (fragment genu hemoglobiny HBB)</text>
+        <g class="m" font-size="20" font-weight="700">
+          <text x="20" y="62" class="m"><tspan fill="var(--nC)">C</tspan><tspan fill="var(--nC)">C</tspan><tspan fill="var(--nT)">T</tspan></text>
+          <text x="130" y="62" class="m"><tspan fill="var(--nG)">G</tspan><tspan fill="var(--nA)">A</tspan><tspan fill="var(--nG)">G</tspan></text>
+          <text x="240" y="62" class="m"><tspan fill="var(--nG)">G</tspan><tspan fill="var(--nA)">A</tspan><tspan fill="var(--nG)">G</tspan></text>
+          <text x="350" y="62" class="m"><tspan fill="var(--nA)">A</tspan><tspan fill="var(--nA)">A</tspan><tspan fill="var(--nG)">G</tspan></text>
+        </g>
+        <g fill="none" stroke="var(--line)" stroke-width="2">
+          <rect x="12" y="38" width="64" height="34" rx="5"/><rect x="122" y="38" width="64" height="34" rx="5"/>
+          <rect x="232" y="38" width="64" height="34" rx="5" stroke="var(--P)"/><rect x="342" y="38" width="64" height="34" rx="5"/>
+        </g>
+        <g text-anchor="middle">
+          <text x="44" y="100">Pro</text><text x="154" y="100">Glu</text><text x="264" y="100">Glu</text><text x="374" y="100">Lys</text>
+          <text x="44" y="118" class="dim" font-size="11">kodon 5</text><text x="154" y="118" class="dim" font-size="11">kodon 6</text>
+          <text x="264" y="118" class="dim" font-size="11">kodon 7</text><text x="374" y="118" class="dim" font-size="11">kodon 8</text>
+        </g>
+        <text x="430" y="50">każda trójka liter</text><text x="430" y="68">= jeden aminokwas</text>
+        <text x="10" y="150" class="dim">Po mutacji A → T w kodonie 6:</text>
+        <g class="m" font-size="20" font-weight="700">
+          <text x="130" y="186" class="m"><tspan fill="var(--nG)">G</tspan><tspan fill="var(--nT)" text-decoration="underline">T</tspan><tspan fill="var(--nG)">G</tspan></text>
+        </g>
+        <rect x="122" y="162" width="64" height="34" rx="5" fill="none" stroke="var(--P)" stroke-width="2"/>
+        <text x="200" y="185">→ Val zamiast Glu: anemia sierpowatokrwinkowa</text>
+      </svg>
+    </div>
+    <figcaption>Klasyczny przykład mutacji missense: jedna litera w genie hemoglobiny zmienia jeden aminokwas, a to wystarcza, by czerwone krwinki przybierały kształt sierpa. (Numeracja kodonów jak w białku dojrzałym.)</figcaption>
+  </figure>
+
+  <h3>Rodzaje literówek (mutacji punktowych)</h3>
+  <p>Najprostsza mutacja to zamiana <b>jednej litery</b> na inną. Nazywa się ją <b>SNV</b> (ang. <i>single nucleotide variant</i>, wariant pojedynczego nukleotydu). Słowa „mutacja” i „wariant” znaczą tu praktycznie to samo; genetycy wolą „wariant”, bo brzmi mniej groźnie. Skutek zamiany w genie zależy od tego, co stanie się z kodonem:</p>
+  <div class="tabela"><table>
+    <thead><tr><th>Rodzaj</th><th>Przykład</th><th>Co się dzieje z białkiem</th></tr></thead>
+    <tbody>
+      <tr><td><b>synonimiczna</b> (cicha)</td><td><code>GAG → GAA</code>: Glu → Glu</td><td>nic: ten sam aminokwas</td></tr>
+      <tr><td><b>missense</b> (zmiany sensu)</td><td><code>GAG → GTG</code>: Glu → Val</td><td>jeden aminokwas wymieniony na inny; skutek od „nic” do „choroba”</td></tr>
+      <tr><td><b>nonsense</b></td><td><code>GAG → TAG</code>: Glu → STOP</td><td>białko urwane w połowie; zwykle groźne</td></tr>
+    </tbody>
+  </table></div>
+  <p>Nasz projekt zajmuje się <b>tylko wariantami missense</b>. To najtrudniejszy przypadek: synonimiczne są zwykle niegroźne, nonsense zwykle groźne, a przy missense naprawdę trzeba „wiedzieć”, czy wymiana jednego klocka psuje białko.</p>
+
+  <div class="uwaga"><span class="etykieta">W rzeczywistości…</span>
+    <p>Gen to nie ciągły przepis. Części kodujące białko (<b>eksony</b>) są poprzerywane długimi wstawkami (<b>intronami</b>), które komórka wycina. Białka koduje tylko ok. 1–2% genomu; reszta to m.in. regulacja („kiedy i ile gotować”), powtórzenia i fragmenty o nieznanej funkcji. Zmiany na granicy eksonu i intronu (<b>splicing</b>) mogą szkodzić innym mechanizmem, dlatego odrzucamy warianty oznaczone jako „splice” (filtr F4).</p>
+  </div>
+
+  <h3>Genom referencyjny GRCh38</h3>
+  <p>Każdy człowiek ma trochę inny genom. Żeby móc mówić „litera nr 43 044 295 na chromosomie 17”, naukowcy uzgodnili <b>genom referencyjny</b>, czyli wzorcowy zapis DNA człowieka. Aktualna wersja nazywa się <b>GRCh38</b>. Wariant opisujemy jako: chromosom, pozycja, litera we wzorcu (<b>REF</b>) i litera po mutacji (<b>ALT</b>).</p>
+  <p>Mutacje mogą być <b>dziedziczne</b> (<i>germline</i>: obecne w każdej komórce, przekazywane dzieciom) albo <b>somatyczne</b> (powstałe w jednej tkance, np. w guzie). Badamy tylko dziedziczne (filtr F3).</p>
+
+  <div class="uwaga"><span class="etykieta">Pułapka programisty: od 1 czy od 0?</span>
+    <p>Biolodzy liczą pozycje od 1 (pierwsza litera chromosomu ma numer 1; tak jest w plikach VCF z ClinVar). Python liczy od 0. Pozycja 100 z VCF to więc element <code>chrom[99]</code> w tablicy. Pomyłka o jeden przesuwa wszystkie warianty o literę. Dlatego mamy test, który sprawdza, że litera REF z ClinVar zgadza się z genomem (wyszło 100%).</p>
+  </div>
+
+  <div class="najwazniejsze">Mutacja missense to zamiana jednej litery DNA, która wymienia jeden aminokwas w białku. Pytamy, czy da się ocenić jej groźność, patrząc tylko na DNA wokół niej.</div>
+
+  <div class="u-nas"><span class="etykieta">Jak to jest u nas</span>
+    <p>Genom GRCh38 pobieramy z Ensembl (TECHNICAL §4). Kodujemy go jako liczby: A=0, C=1, G=2, T=3, N=4, gdzie N oznacza „litera nieznana” (TECHNICAL §5, <code>src/wyrocznia/genome.py</code>). Bierzemy chromosomy 1–22 i X, razem <span class="n" data-src="docs/dziennik.md">3 031 042 417</span> liter. Odwrotny komplement robi funkcja <code>reverse_complement</code>. Filtry wariantów (SNV, germline, missense bez splice) są w TECHNICAL §6.2 i <code>src/wyrocznia/clinvar.py</code>.</p>
+  </div>
+</section>
+
+<!-- =============================== 2. KLINIKA =============================== -->
+<section id="klinika" class="rozdzial">
+  <header><span class="nr">Rozdział 2</span><h2>Genetyka kliniczna i ClinVar</h2><span class="czas">ok. 10 min</span></header>
+
+  <div class="intuicja"><span class="etykieta">Intuicja</span>
+    <p>Pacjentka robi badanie genetyczne. Laboratorium znajduje u niej literówkę w genie <i>BRCA2</i>, związanym z rakiem piersi. Pytanie lekarza brzmi: <b>czy ta konkretna literówka jest groźna?</b> Czasem odpowiedź jest znana: ktoś już ją widział u wielu chorych i zdrowych. Często jednak nikt jej wcześniej nie oceniał i laboratorium musi napisać: „<b>znaczenie niepewne</b>”. To jak plamka na zdjęciu rentgenowskim, o której radiolog mówi „trzeba poczekać i zobaczyć”.</p>
+  </div>
+
+  <h3>ClinVar: publiczny katalog ocen</h3>
+  <p><b>ClinVar</b> to bezpłatna baza amerykańskiego NCBI. Laboratoria z całego świata zgłaszają do niej warianty, które znalazły, i swoją ocenę. Każdy wariant ma stały numer <b>VariationID</b>, który się nie zmienia między wydaniami bazy. Dzięki temu możemy porównać, co o tym samym wariancie wiedziano w 2023, a co w 2026 roku.</p>
+
+  <h3>Pięć klas</h3>
+  <p>Oceny są ujednolicone wg wytycznych ACMG (amerykańskiego towarzystwa genetyki medycznej):</p>
+  <div class="tabela"><table>
+    <thead><tr><th>Klasa</th><th>Znaczenie</th><th>U nas</th></tr></thead>
+    <tbody>
+      <tr><td>Pathogenic</td><td>chorobotwórczy</td><td rowspan="2"><b style="color:var(--P)">P</b> (etykieta 1)</td></tr>
+      <tr><td>Likely pathogenic</td><td>prawdopodobnie chorobotwórczy</td></tr>
+      <tr><td>Uncertain significance</td><td>niepewne znaczenie</td><td><b>VUS</b></td></tr>
+      <tr><td>Likely benign</td><td>prawdopodobnie łagodny</td><td rowspan="2"><b style="color:var(--B)">B</b> (etykieta 0)</td></tr>
+      <tr><td>Benign</td><td>łagodny</td></tr>
+    </tbody>
+  </table></div>
+  <p>Oceny „sprzeczne” (jedno laboratorium mówi P, drugie B) i inne kategorie (np. „czynnik ryzyka”) odrzucamy.</p>
+
+  <h3>Gwiazdki, czyli na ile ufać ocenie</h3>
+  <p>Przy każdej ocenie ClinVar podaje <b>review status</b>, zamieniany na 0–4 gwiazdki. 0 gwiazdek: nikt nie podał kryteriów. 1: jedno laboratorium podało kryteria. 2: kilka laboratoriów, zgodnie. 3: panel ekspertów. 4: oficjalne wytyczne. Bierzemy warianty z co najmniej 1 gwiazdką (filtr F7), żeby nie uczyć się na ocenach „na słowo honoru”.</p>
+
+  <h3>VUS i reklasyfikacja</h3>
+  <p><b>VUS</b> (<i>variant of uncertain significance</i>) to wariant, o którym nie wiadomo, czy szkodzi. Takich wariantów jest bardzo dużo, bo każdy człowiek ma rzadkie literówki, których nikt wcześniej nie oceniał. Z czasem przybywa dowodów (więcej chorych, badania funkcji białka, rodziny) i VUS jest <b>reklasyfikowany</b>: przesuwany do B albo do P. Dla pacjenta to ogromna różnica: od „nic nie robimy” do „profilaktyczna operacja”.</p>
+  <p>Gdyby komputer umiał z góry podpowiedzieć, który VUS skończy jako P, laboratoria mogłyby szybciej zajmować się tymi najbardziej podejrzanymi. To pytanie z życia, które stoi za naszym projektem.</p>
+
+  <div class="uwaga"><span class="etykieta">W rzeczywistości…</span>
+    <p>Model nie diagnozuje i nie zastępuje lekarza. W najlepszym razie jest jedną z wielu wskazówek (tzw. dowód obliczeniowy w wytycznych ACMG, o niskiej wadze). Istnieją już dużo silniejsze narzędzia (np. CADD, AlphaMissense), które korzystają z informacji o białkach i ewolucji. My pytamy o coś węższego: ile da się wyczytać z <b>samego DNA</b>.</p>
+  </div>
+
+  <div class="najwazniejsze">ClinVar mówi, które warianty uznano za łagodne (B), chorobotwórcze (P) albo niepewne (VUS). Porównujemy wydania z 2023 i 2026 roku, żeby sprawdzić, czy model przewiduje przyszłe decyzje lekarzy.</div>
+
+  <div class="u-nas"><span class="etykieta">Jak to jest u nas</span>
+    <p>Używamy dwóch wydań ClinVar: ze stycznia 2023 i z października 2026 (TECHNICAL §4). Z wydania 2023 bierzemy warianty B i P, z których budujemy zbiór <b>S_all</b>: <span class="n" data-src="results/tables/T1_data.csv#pozostalo?wydanie=zbiory&amp;krok=S_all">81579</span> wariantów. Warianty, które w 2023 były VUS, a do 2026 dostały ocenę B lub P, tworzą zbiór testowy <b>T</b>: <span class="n" data-src="results/tables/T1_data.csv#pozostalo?wydanie=zbiory&amp;krok=T">7303</span> wariantów. Ich etykiety z 2026 są zaplombowane (rozdział 9).</p>
+    <p>Geny ze zbioru T usuwamy z danych treningowych. Zostaje <b>S_main</b>: <span class="n" data-src="results/probe/h1_h2.json#n">36893</span> wariantów w <span class="n" data-src="results/probe/h1_h2.json#n_genes">6478</span> genach, w tym <span class="n" data-src="results/probe/summary.csv#n_B?features=baseline_trinuc">31292</span> B i <span class="n" data-src="results/probe/summary.csv#n_P?features=baseline_trinuc">5601</span> P, czyli ok. 5,6 łagodnego na 1 chorobotwórczy. Usunięcie genów T zabrało głównie warianty P, bo geny ze zbioru T to w dużej części dobrze znane „geny chorób”. Normalizacja klas i gwiazdek: TECHNICAL §6.3, <code>src/wyrocznia/clinvar.py</code>.</p>
+  </div>
+</section>
+
+<!-- =============================== 3. PRAWDOPODOBIEŃSTWO =============================== -->
+<section id="prawdopodobienstwo" class="rozdzial">
+  <header><span class="nr">Rozdział 3</span><h2>Prawdopodobieństwo i logarytmy</h2><span class="czas">ok. 15 min</span></header>
+
+  <div class="intuicja"><span class="etykieta">Intuicja</span>
+    <p>Grasz w zgadywankę: ktoś czyta DNA litera po literze, a ty po każdej literze zgadujesz następną. Gdybyś zgadywał na ślepo, trafiałbyś w 1 na 4 przypadki. Ale DNA nie jest losowe: po „ATATATATA” prawie na pewno będzie „T”. Im lepiej rozumiesz język DNA, tym pewniej zgadujesz. Model językowy to właśnie taki zgadywacz, a w tym rozdziale uczymy się mierzyć, <b>jak dobrze</b> zgaduje.</p>
+  </div>
+
+  <h3>Prawdopodobieństwo i rozkład</h3>
+  <p><b>Prawdopodobieństwo</b> to liczba od 0 (na pewno nie) do 1 (na pewno tak). Model nie mówi „następna będzie G”. Mówi coś w rodzaju „A: 0,4; C: 0,1; G: 0,2; T: 0,3”. Taki zestaw liczb dla wszystkich możliwości, sumujący się do 1, to <b>rozkład prawdopodobieństwa</b>.</p>
+
+  <h3>Dlaczego logarytmy?</h3>
+  <p>Prawdopodobieństwo całego napisu to <b>iloczyn</b> prawdopodobieństw kolejnych liter. Dla 512 liter po ok. 0,3 wychodzi 0,3<sup>512</sup>, czyli liczba z ponad 260 zerami po przecinku. Komputer zaokrągla takie liczby do zera. <b>Logarytm</b> zamienia mnożenie w dodawanie: ln(a·b) = ln a + ln b. Zamiast mnożyć malutkie liczby, dodajemy ich logarytmy.</p>
+  <p>Logarytm naturalny ln odpowiada na pytanie: „do jakiej potęgi trzeba podnieść liczbę e ≈ 2,718, żeby dostać x?”. Dla prawdopodobieństw (liczb od 0 do 1) logarytm jest ujemny:</p>
+  <div class="tabela"><table>
+    <thead><tr><th>prawdopodobieństwo p</th><th class="l">ln p</th><th>co to znaczy</th></tr></thead>
+    <tbody>
+      <tr><td>1 (pewność)</td><td class="l">0</td><td>zero zaskoczenia</td></tr>
+      <tr><td>0,5</td><td class="l">−0,693</td><td>rzut monetą</td></tr>
+      <tr><td>0,25</td><td class="l">−1,386</td><td>zgadywanie jednej z 4 liter</td></tr>
+      <tr><td>0,1</td><td class="l">−2,303</td><td>spore zaskoczenie</td></tr>
+      <tr><td>0,01</td><td class="l">−4,605</td><td>wielkie zaskoczenie</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Strata: miara zaskoczenia</h3>
+  <p>Jak ocenić zgadywacza? Patrzymy, jakie prawdopodobieństwo dał literze, która <b>naprawdę</b> wystąpiła, i bierzemy minus logarytm. To jest <b>strata</b> (ang. <i>loss</i>, dokładnie: entropia krzyżowa). Im mniejsza, tym lepiej.</p>
+  <div class="wzor">strata = −ln p(prawdziwa litera)<span class="opis">Przykład: model dał prawdziwej literze A prawdopodobieństwo 0,4 → strata = −ln 0,4 = 0,916. Gdyby dał 0,9 → strata 0,105. Gdyby dał 0,01 → 4,605 (kara za pewność w złą stronę jest duża).</span></div>
+  <p>Strata całego tekstu to <b>średnia</b> strat wszystkich liter. Ważne punkty odniesienia:</p>
+  <ul>
+    <li><b>ln 5 ≈ 1,61</b>: model na samym starcie zgaduje na ślepo spośród 5 symboli (A, C, G, T, N).</li>
+    <li><b>ln 4 ≈ 1,386</b>: model nauczył się tylko, że N nie występuje, i zgaduje spośród 4 liter. To poziom „nic nie rozumiem z kontekstu”.</li>
+    <li><b>poniżej 1,386</b>: model korzysta z kontekstu, np. wie o powtórzeniach i o tym, że para liter CG jest w genomie rzadka.</li>
+  </ul>
+
+  <h3>Bity i „perpleksja”</h3>
+  <p>Stratę można liczyć w <b>bitach</b> (logarytm o podstawie 2 zamiast e): wynik w naturalnych jednostkach dzielimy przez ln 2 ≈ 0,693. Zgadywanie jednej z 4 liter to 1,386 / 0,693 = <b>2 bity</b> na literę: tyle pytań „tak/nie” trzeba zadać, żeby odgadnąć literę. Inna intuicja: e<sup>strata</sup> to <b>perpleksja</b>, czyli „między iloma literami model się średnio waha”. Dla straty 1,386 to 4 litery, dla 1,154 to ok. 3,2 litery.</p>
+
+  <h3>Szanse i log-iloraz</h3>
+  <p>Dwie rzeczy przydadzą się później. <b>Szansa</b> (ang. <i>odds</i>) to p / (1 − p): dla p = 0,8 szansa wynosi 4 („4 do 1”). <b>Logarytm szansy</b> ln(p / (1 − p)) zamienia liczbę z przedziału 0–1 na liczbę od −∞ do +∞; wróci w regresji logistycznej (rozdział 4).</p>
+  <p><b>Log-iloraz</b> (LLR, ang. <i>log-likelihood ratio</i>) porównuje dwie możliwości: o ile model „bardziej spodziewa się” jednej litery niż drugiej.</p>
+  <div class="wzor">LLR = ln p(ALT) − ln p(REF) = ln [ p(ALT) / p(REF) ]<span class="opis">Przykład: w danym miejscu model daje literze z genomu (REF) prawdopodobieństwo 0,6, a zmutowanej (ALT) 0,05. LLR = ln(0,05 / 0,6) = −2,48. Ujemny LLR: model uważa mutację za „dziwną”.</span></div>
+
+  <div class="najwazniejsze">Strata to średnie zaskoczenie modelu prawdziwą literą. ln 4 ≈ 1,386 to poziom zgadywania na ślepo, więc każda strata poniżej tego progu oznacza, że model czegoś się nauczył.</div>
+
+  <div class="u-nas"><span class="etykieta">Jak to jest u nas</span>
+    <p>Nasze trzy modele po treningu mają stratę walidacyjną <span class="n" data-src="checkpoints/README.md">1,1531</span>, <span class="n" data-src="checkpoints/README.md">1,1536</span> i <span class="n" data-src="checkpoints/README.md">1,1556</span>, czyli średnio ok. 1,154 = 1,67 bita na literę (zamiast 2 bitów przy zgadywaniu). Model wyraźnie korzysta z kontekstu. Kontrole straty (start ≈ ln 5, potem poniżej ln 4) opisuje TECHNICAL §9.5. Stratę liczy <code>src/wyrocznia/model.py</code>, a LLR <code>src/wyrocznia/extract.py</code> (TECHNICAL §11.3).</p>
+  </div>
+</section>
+
+<!-- =============================== 4. ML =============================== -->
+<section id="ml" class="rozdzial">
+  <header><span class="nr">Rozdział 4</span><h2>Uczenie maszynowe</h2><span class="czas">ok. 20 min</span></header>
+
+  <div class="intuicja"><span class="etykieta">Intuicja</span>
+    <p>Przygotowujesz się do matury z matematyki. Rozwiązujesz zadania z poprzednich lat i sprawdzasz odpowiedzi: to jest <b>trening</b>. Prawdziwa matura to zadania, których nie widziałeś: to jest <b>test</b>. Jeśli wykułeś na pamięć odpowiedzi z arkuszy, w domu masz 100%, a na maturze klapę: to <b>przeuczenie</b>. A jeśli ktoś przed maturą dał ci te same zadania, które na niej będą, wynik jest świetny, ale nic nie mówi o twojej wiedzy: to <b>przeciek danych</b>. Prawie cała metodologia uczenia maszynowego to pilnowanie, żeby nie oszukiwać samego siebie w ten sposób.</p>
+  </div>
+
+  <h3>Cechy, etykiety, model</h3>
+  <p>Każdy wariant opisujemy listą liczb, czyli <b>cechami</b> (oznaczane X). Może to być np. „jaka litera stoi przed mutacją” albo 256 liczb wyjętych z modelu językowego. Do tego mamy <b>etykietę</b> y: 1 dla chorobotwórczego (P), 0 dla łagodnego (B). <b>Model</b> to przepis, który z cech wylicza <b>wynik</b>: liczbę od 0 do 1 oznaczającą „jak bardzo podejrzany jest ten wariant”. <b>Uczenie</b> to dobieranie ustawień modelu tak, żeby jego wyniki jak najlepiej zgadzały się z etykietami na danych treningowych.</p>
+
+  <h3>Regresja logistyczna: najprostszy klasyfikator</h3>
+  <p>Regresja logistyczna działa w dwóch krokach. Najpierw liczy <b>sumę ważoną</b> cech: każda cecha ma swoją <b>wagę</b>, która mówi, czy cecha podnosi podejrzenie (waga dodatnia), obniża je (ujemna), czy jest bez znaczenia (bliska 0).</p>
+  <div class="wzor">z = w₁·x₁ + w₂·x₂ + … + w₂₅₆·x₂₅₆ + b<span class="opis">Suma ważona cech. Wagi w i stała b to właśnie to, czego model się uczy.</span></div>
+  <p>Potem zamienia z na liczbę od 0 do 1 funkcją <b>sigmoidalną</b> (sigmoida), która „spłaszcza” każdą liczbę do tego przedziału:</p>
+  <div class="wzor">σ(z) = 1 / (1 + e<sup>−z</sup>)<span class="opis">σ(0) = 0,5 (pół na pół); σ(2) = 0,88; σ(−2) = 0,12. Duże z → wynik bliski 1, małe z → bliski 0. To odwrotność logarytmu szansy z rozdziału 3.</span></div>
+  <p>Wagi dobiera się tak, żeby zminimalizować <b>tę samą stratę co w rozdziale 3</b>: −ln (prawdopodobieństwo, które model dał prawdziwej etykiecie), uśrednione po wszystkich wariantach treningowych.</p>
+  <p>Dlaczego tak prosty model? Bo nie chcemy, żeby klasyfikator był mądry. Chcemy sprawdzić, czy informacja <b>już jest</b> w cechach i da się ją odczytać „linijką”. Gdyby klasyfikator był bardzo silny, mógłby sam „wymyślić” rozwiązanie i nie wiedzielibyśmy, czyja to zasługa.</p>
+
+  <h3>Przeuczenie i regularyzacja</h3>
+  <p>Model z dużą liczbą cech (u nas 256) może nauczyć się na pamięć przypadkowych szczegółów danych treningowych. Lekarstwem jest <b>regularyzacja</b>: dodajemy do straty karę za duże wagi. Model musi wtedy „uzasadnić” każdą dużą wagę dużym zyskiem w dopasowaniu. W bibliotece scikit-learn siłę kary ustawia parametr <b>C</b>, który działa odwrotnie: <b>małe C = silna kara</b> (model ostrożny, prosty), <b>duże C = słaba kara</b> (model swobodny).</p>
+  <p>Przed regresją cechy są <b>standaryzowane</b>: od każdej cechy odejmujemy jej średnią i dzielimy przez odchylenie standardowe (rozdział 8). Dzięki temu wszystkie cechy mają podobną skalę i kara działa na nie uczciwie.</p>
+
+  <h3>Walidacja krzyżowa</h3>
+  <p>Danych mamy ograniczoną ilość, a chcemy jednocześnie trenować i sprawdzać. Rozwiązanie: dzielimy dane na 5 części, czyli <b>foldów</b>. Trenujemy na 4 foldach, przewidujemy piąty. Powtarzamy 5 razy, za każdym razem odkładając inny fold. Na końcu <b>każdy wariant ma wynik od modelu, który go nie widział</b>. Takie wyniki nazywamy <b>OOF</b> (<i>out-of-fold</i>) i z nich liczymy jakość.</p>
+  <p>Jak wybrać C? Nie wolno patrzeć na fold testowy. Wewnątrz 4 foldów treningowych robimy <b>drugą, wewnętrzną</b> walidację krzyżową, sprawdzamy kilka wartości C i wybieramy najlepszą. Dopiero potem trenujemy z nią model i przewidujemy odłożony fold. To <b>zagnieżdżona walidacja krzyżowa</b>.</p>
+
+  <h3>Przeciek danych i podział po genach</h3>
+  <p>Warianty z jednego genu są do siebie podobne. Co więcej, w wielu genach wszystkie znane warianty mają tę samą klasę: w <span class="n" data-src="docs/dziennik.md">80%</span> genów S_main występuje tylko B albo tylko P. Gdybyśmy rozrzucili warianty do foldów losowo, model mógłby nauczyć się prostej sztuczki: „ten fragment DNA wygląda jak gen X, a w genie X wszystko jest P”. Na teście wyglądałoby to świetnie, ale to rozpoznawanie genów, nie ocena mutacji.</p>
+  <figure>
+    <div class="rys">
+      <svg viewBox="0 0 640 200" role="img" aria-label="Podział losowy: warianty jednego genu trafiają do treningu i testu. Podział po genach: cały gen w jednym foldzie.">
+        <text x="10" y="22" font-weight="700">Źle: losowe warianty</text>
+        <text x="340" y="22" font-weight="700">Dobrze: całe geny</text>
+        <text x="10" y="52" class="dim">trening</text><text x="10" y="132" class="dim">test</text>
+        <text x="340" y="52" class="dim">trening</text><text x="340" y="132" class="dim">test</text>
+        <g>
+          <rect x="80" y="38" width="22" height="22" rx="4" fill="var(--nA)"/><rect x="106" y="38" width="22" height="22" rx="4" fill="var(--nC)"/>
+          <rect x="132" y="38" width="22" height="22" rx="4" fill="var(--nA)"/><rect x="158" y="38" width="22" height="22" rx="4" fill="var(--nG)"/>
+          <rect x="184" y="38" width="22" height="22" rx="4" fill="var(--nC)"/><rect x="210" y="38" width="22" height="22" rx="4" fill="var(--nT)"/>
+          <rect x="236" y="38" width="22" height="22" rx="4" fill="var(--nG)"/>
+          <rect x="80" y="118" width="22" height="22" rx="4" fill="var(--nA)" stroke="var(--fg)" stroke-width="2"/>
+          <rect x="106" y="118" width="22" height="22" rx="4" fill="var(--nT)" stroke="var(--fg)" stroke-width="2"/>
+          <rect x="132" y="118" width="22" height="22" rx="4" fill="var(--nC)" stroke="var(--fg)" stroke-width="2"/>
+        </g>
+        <text x="80" y="170" font-size="12">geny z testu były też w treningu</text>
+        <text x="80" y="186" font-size="12" fill="var(--P)">→ model może „rozpoznać gen”</text>
+        <g>
+          <rect x="410" y="38" width="22" height="22" rx="4" fill="var(--nA)"/><rect x="436" y="38" width="22" height="22" rx="4" fill="var(--nA)"/>
+          <rect x="462" y="38" width="22" height="22" rx="4" fill="var(--nA)"/><rect x="488" y="38" width="22" height="22" rx="4" fill="var(--nC)"/>
+          <rect x="514" y="38" width="22" height="22" rx="4" fill="var(--nC)"/><rect x="540" y="38" width="22" height="22" rx="4" fill="var(--nC)"/>
+          <rect x="566" y="38" width="22" height="22" rx="4" fill="var(--nG)"/>
+          <rect x="410" y="118" width="22" height="22" rx="4" fill="var(--nT)"/><rect x="436" y="118" width="22" height="22" rx="4" fill="var(--nT)"/>
+          <rect x="462" y="118" width="22" height="22" rx="4" fill="var(--nT)"/>
+        </g>
+        <text x="410" y="170" font-size="12">gen T jest tylko w teście</text>
+        <text x="410" y="186" font-size="12" fill="var(--nA)">→ model musi oceniać samą mutację</text>
+        <line x1="320" y1="10" x2="320" y2="195" stroke="var(--line)"/>
+      </svg>
+    </div>
+    <figcaption>Kolor kwadratu to gen, kwadrat to wariant. Po lewej warianty genów A, T i C trafiły i do treningu, i do testu. Po prawej każdy gen leży w całości po jednej stronie.</figcaption>
+  </figure>
+  <p>Dlatego dzielimy dane <b>po genach</b>: wszystkie warianty jednego genu trafiają do tego samego foldu. Tak samo przy wyborze C: wewnętrzna walidacja też dzieli po genach.</p>
+
+  <h3>Niezrównoważone klasy</h3>
+  <p>W S_main na jeden wariant P przypada ok. 5,6 wariantu B. Model, który chce zminimalizować stratę, może „olać” rzadką klasę. Dlatego ustawiamy <code>class_weight="balanced"</code>: błąd na wariancie P liczy się ok. 5,6 razy mocniej niż na B, więc obie klasy mają łącznie tę samą wagę.</p>
+
+  <div class="najwazniejsze">Każdy wynik oceniamy na wariantach, których model nie widział, a podział robimy po genach, żeby model nie mógł wygrać rozpoznawaniem genów.</div>
+
+  <div class="u-nas"><span class="etykieta">Jak to jest u nas</span>
+    <p>Sonda to regresja logistyczna ze standaryzacją i <code>class_weight="balanced"</code>, 5 foldów genowych zapisanych w kolumnie <code>fold</code> zbioru S_main, wybór C z siatki od 0,000001 do 1 w wewnętrznej walidacji <code>GroupKFold(3)</code> po genach (TECHNICAL §12, <code>src/wyrocznia/probe.py</code>). Wyniki OOF każdej sondy: <code>results/probe/oof_*.parquet</code>. Testy w <code>tests/test_probe.py</code> sprawdzają mutacjami kodu, że fold testowy nigdy nie przecieka do treningu ani do wyboru C.</p>
+  </div>
+</section>
+
+<!-- =============================== 5. METRYKI =============================== -->
+<section id="metryki" class="rozdzial">
+  <header><span class="nr">Rozdział 5</span><h2>Jak mierzyć jakość: AUC</h2><span class="czas">ok. 15 min</span></header>
+
+  <div class="intuicja"><span class="etykieta">Intuicja</span>
+    <p>Czujnik dymu można ustawić bardzo czule: wtedy wyje przy każdym przypalonym toście (fałszywe alarmy), ale nie przegapi pożaru. Można go ustawić leniwie: nie przeszkadza przy gotowaniu, ale może przespać prawdziwy pożar. <b>Dobry czujnik to taki, który przy każdym ustawieniu odróżnia dym z pożaru od dymu z tostera.</b> AUC mierzy właśnie to: jakość czujnika niezależnie od tego, jak czule go ustawimy.</p>
+  </div>
+
+  <h3>Próg i macierz pomyłek</h3>
+  <p>Model daje każdemu wariantowi wynik od 0 do 1. Żeby podjąć decyzję „P czy B”, wybieramy <b>próg</b>: wynik ≥ próg to „P”. Każdy wariant trafia wtedy do jednej z czterech kratek <b>macierzy pomyłek</b>:</p>
+  <div class="tabela"><table class="macierz">
+    <thead><tr><th></th><th>model mówi P</th><th>model mówi B</th></tr></thead>
+    <tbody>
+      <tr><th>naprawdę P</th><td>prawdziwie dodatni (TP)</td><td>fałszywie ujemny (FN): przegapiony</td></tr>
+      <tr><th>naprawdę B</th><td>fałszywie dodatni (FP): fałszywy alarm</td><td>prawdziwie ujemny (TN)</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>Czułość</b> = TP / (TP + FN): jaki odsetek prawdziwych P model znalazł.</li>
+    <li><b>Swoistość</b> = TN / (TN + FP): jaki odsetek prawdziwych B model poprawnie przepuścił.</li>
+    <li><b>Precyzja</b> = TP / (TP + FP): ile z alarmów „P” było prawdziwych.</li>
+  </ul>
+
+  <h3>Dlaczego nie „trafność”?</h3>
+  <p><b>Trafność</b> (ang. <i>accuracy</i>) to odsetek wszystkich poprawnych decyzji. Brzmi naturalnie, ale przy naszych danych jest pułapką. W S_main ok. 85% wariantów to B. „Model”, który <b>zawsze</b> mówi „B”, ma więc trafność ok. 85%, a nie znalazł ani jednego wariantu chorobotwórczego. Dlatego trafności nie używamy.</p>
+
+  <h3>Krzywa ROC i AUC</h3>
+  <p>Zamiast wybierać jeden próg, sprawdzamy <b>wszystkie</b>. Dla każdego progu liczymy czułość i odsetek fałszywych alarmów (1 − swoistość) i zaznaczamy punkt na wykresie. Te punkty tworzą <b>krzywą ROC</b>. Pole pod nią to <b>AUC</b> (<i>area under curve</i>).</p>
+  <div class="najwazniejsze">AUC = prawdopodobieństwo, że losowo wybrany wariant chorobotwórczy dostanie od modelu wyższy wynik niż losowo wybrany łagodny. 0,5 = rzut monetą, 1 = ideał, poniżej 0,5 = model myli kierunek.</div>
+  <p>To zdanie jest najważniejszą definicją w projekcie. AUC 0,56 znaczy: jeśli weźmiesz jeden wariant P i jeden B, model w 56 przypadkach na 100 poprawnie wskaże, który jest groźniejszy. Mało, ale więcej niż moneta. AUC nie zależy od progu ani od proporcji klas, dlatego jest naszą główną metryką.</p>
+
+  <div class="demo" id="demo-roc">
+    <h4>Demonstracja: przesuń próg</h4>
+    <div class="js-only">
+      <div class="rys"><svg id="roc-os" viewBox="0 0 610 100" role="img" aria-label="Wyniki 20 wariantów na osi od 0 do 1 z progiem"></svg></div>
+      <label for="roc-prog">Próg: <b id="roc-t">0,50</b> (wynik ≥ próg → „P”)</label>
+      <input type="range" id="roc-prog" min="0" max="100" value="50">
+      <div class="wiersz" style="align-items:flex-start">
+        <div style="flex:1 1 260px;min-width:0"><svg id="roc-krzywa" viewBox="0 0 280 280" role="img" aria-label="Krzywa ROC z punktem dla wybranego progu"></svg></div>
+        <div style="flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:10px">
+          <table class="macierz"><thead><tr><th></th><th>mówi P</th><th>mówi B</th></tr></thead>
+            <tbody><tr><th>P</th><td id="roc-tp">4</td><td id="roc-fn">2</td></tr><tr><th>B</th><td id="roc-fp">3</td><td id="roc-tn">11</td></tr></tbody></table>
+          <div class="kafle">
+            <div><b id="roc-czul">0,67</b><span>czułość</span></div>
+            <div><b id="roc-swoi">0,79</b><span>swoistość</span></div>
+            <div><b id="roc-traf">0,75</b><span>trafność</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="demo-opis">Co pokazuje: 20 wymyślonych wariantów (6 P, 14 B) z wynikami modelu. Przy progu 0,50 model łapie 4 z 6 P (czułość 0,67) i podnosi 3 fałszywe alarmy na 14 B (swoistość 0,79). Obniżając próg, łapiemy więcej P, ale też więcej B; punkt wędruje po krzywej ROC. Krzywa się nie zmienia, bo zależy tylko od kolejności wyników. AUC tych danych to 0,85: w 71 z 84 par (P, B) wariant P ma wyższy wynik.</p>
+  </div>
+
+  <h3>Inne metryki, które raportujemy</h3>
+  <ul>
+    <li><b>PR-AUC</b>: pole pod krzywą precyzja–czułość. Przy rzadkiej klasie P bardziej „karze” fałszywe alarmy. Losowy model ma PR-AUC równe udziałowi P, u nas ok. 0,15, a nie 0,5.</li>
+    <li><b>macro-F1</b>: F1 to średnia (harmoniczna) precyzji i czułości jednej klasy; macro-F1 to średnia F1 dla P i dla B, więc liczniejsza klasa nie dominuje. Wymaga wybrania progu.</li>
+    <li><b>Zrównoważona trafność</b> (<i>balanced accuracy</i>): średnia czułości i swoistości. „Zawsze B” dostaje tu 0,5, a nie 0,85.</li>
+  </ul>
+
+  <div class="najwazniejsze">Przy 5,6 razy większej liczbie wariantów B niż P trafność kłamie. AUC mówi, jak dobrze model porządkuje warianty od najmniej do najbardziej podejrzanych.</div>
+
+  <div class="u-nas"><span class="etykieta">Jak to jest u nas</span>
+    <p>Główna metryka wszędzie: ROC-AUC; dodatkowo PR-AUC, macro-F1 i zrównoważona trafność (TECHNICAL §1, §14.1). Liczy je <code>src/wyrocznia/metrics.py</code> funkcjami z biblioteki scikit-learn; testy (<code>tests/test_metrics.py</code>) porównują nasze AUC z biblioteką z dokładnością do 10⁻¹². Do macro-F1 próg to <code>predict()</code>, czyli 0,5 przy zrównoważonych wagach klas (TECHNICAL §12).</p>
+  </div>
+</section>
+<!-- =============================== 6. MODEL JĘZYKOWY =============================== -->
+<section id="model-jezykowy" class="rozdzial">
+  <header><span class="nr">Rozdział 6</span><h2>Model językowy DNA</h2><span class="czas">ok. 20 min</span></header>
+
+  <div class="intuicja"><span class="etykieta">Intuicja</span>
+    <p>Klawiatura w telefonie podpowiada następne słowo: po „Wesołych” proponuje „Świąt”. Nikt jej nie uczył gramatyki; przeczytała mnóstwo tekstów i zapamiętała, co zwykle po czym następuje. Nasz model robi to samo z DNA: przeczytał setki milionów liter genomu, za każdym razem zgadując następną literę. Żeby zgadywać dobrze, musiał „zauważyć” wzorce: powtórzenia, rytm kodonów w genach, sygnały regulacyjne. Liczymy na to, że ta wiedza przyda się do oceny mutacji, choć model <b>nigdy nie widział żadnej etykiety B ani P</b>.</p>
+  </div>
+
+  <h3>Litery jako liczby: osadzenia</h3>
+  <p>Sieć neuronowa liczy tylko na liczbach. Każda litera (A, C, G, T, N) dostaje więc <b>wektor</b>: listę 256 liczb, które model sam sobie dobiera w czasie uczenia. To <b>osadzenie</b> (ang. <i>embedding</i>). Do wektora litery dodajemy drugi wektor mówiący, <b>na której pozycji</b> w oknie stoi litera (osadzenie pozycyjne), bo „A na początku” i „A na końcu” to dla modelu różne sytuacje.</p>
+  <p>Wektor przypisany pozycji w danym miejscu sieci to <b>stan ukryty</b> albo <b>reprezentacja</b>: 256 liczb, którymi model „opisuje sobie” tę pozycję w kontekście. Na początku opis mówi tylko „tu jest A, pozycja 17”. Po przejściu przez kolejne warstwy zawiera coraz więcej informacji o otoczeniu.</p>
+
+  <h3>Uwaga (attention): kto na kogo patrzy</h3>
+  <p>Najważniejszy mechanizm Transformera to <b>uwaga</b>. Każda pozycja zadaje pytanie: „które wcześniejsze litery są dla mnie ważne?” Liczy, jak bardzo każda wcześniejsza pozycja pasuje do pytania, i bierze <b>ważoną średnią</b> ich informacji: pozycje pasujące mocno liczą się dużo, niepasujące prawie wcale. To jak wyszukiwarka: pytanie (<i>query</i>) porównujemy z etykietami dokumentów (<i>keys</i>) i czytamy treść (<i>values</i>) tych najlepiej dopasowanych. Model ma 8 takich „głów” uwagi naraz, więc może jednocześnie śledzić różne rodzaje zależności.</p>
+
+  <h3>Maska przyczynowa</h3>
+  <p>Model ma zgadywać następną literę, więc nie może jej podglądać. Dlatego pozycja t widzi tylko pozycje <b>od 1 do t</b>, a dalsze są zakryte. To <b>maska przyczynowa</b>, a model, który jej używa, nazywamy <b>przyczynowym</b> (ang. <i>causal</i>). Ma to ważną konsekwencję dla naszej metody: zmiana litery na pozycji 257 nie może wpłynąć na stany pozycji 1–256.</p>
+
+  <div class="demo" id="demo-maska">
+    <h4>Demonstracja: kto co widzi</h4>
+    <table class="maska" aria-label="Maska przyczynowa 8 na 8: wiersz to pozycja patrząca, kolumna to pozycja widziana">
+      <thead><tr><th></th><th class="A">A</th><th class="C">C</th><th class="G">G</th><th class="T">T</th><th class="T">T</th><th class="G">G</th><th class="C">C</th><th class="A">A</th></tr></thead>
+      <tbody>
+        <tr><th>1</th><td class="w"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><th>2</th><td class="w"></td><td class="w"></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><th>3</th><td class="w"></td><td class="w"></td><td class="w"></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><th>4</th><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td></td><td></td><td></td><td></td></tr>
+        <tr><th>5</th><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td></td><td></td><td></td></tr>
+        <tr><th>6</th><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td></td><td></td></tr>
+        <tr><th>7</th><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td></td></tr>
+        <tr><th>8</th><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td></tr>
+      </tbody>
+    </table>
+    <div class="js-only">
+      <p id="maska-info" class="muted" style="margin:0;min-height:1.6em">Najedź na wiersz albo go kliknij.</p>
+      <div class="wiersz"><button type="button" id="maska-mut">Zmutuj literę 4 (T → A)</button></div>
+      <p id="maska-mut-info" style="margin:0;min-height:1.6em"></p>
+    </div>
+    <p class="demo-opis">Co pokazuje: wiersz to pozycja, która „patrzy”; kolumna to pozycja, którą widzi. Zamalowane są tylko kratki na przekątnej i pod nią: pozycja 4 widzi litery 1–4, pozycja 8 widzi wszystkie. Jeśli zmienimy literę 4, zmienić się mogą tylko stany pozycji 4–8, a stany 1–3 zostają identyczne. U nas wariant stoi na pozycji 257 z 512, więc 256 pozycji przed nim musi dać różnicę dokładnie 0; sprawdzamy to na prawdziwych danych.</p>
+  </div>
+
+  <h3>Bloki, warstwy i strumień rezydualny</h3>
+  <p>Model to <b>6 bloków</b> ułożonych jeden na drugim. Każdy blok ma dwie części: <b>uwagę</b> (zbiera informacje z innych pozycji) i małą sieć <b>MLP</b> (przetwarza informację w każdej pozycji osobno). Ważny szczegół: blok nie zastępuje stanu ukrytego nowym, tylko <b>dodaje do niego poprawkę</b>. Stan płynie przez model jak taśma, na którą każdy blok dopisuje swoje uwagi. Tę taśmę nazywamy <b>strumieniem rezydualnym</b>. Dzięki temu stan po każdym bloku to sensowna „warstwa” do zbadania.</p>
+  <p>Numerujemy warstwy od 0 do 6: <b>warstwa 0</b> to samo osadzenie (litera + pozycja, przed jakimkolwiek blokiem), <b>warstwa l</b> to stan po l-tym bloku. Na końcu ostatnia warstwa jest zamieniana na 5 liczb, po jednej na każdy symbol, a funkcja <b>softmax</b> robi z nich rozkład prawdopodobieństwa (dodatnie, sumują się do 1):</p>
+  <div class="wzor">p(litera i) = e<sup>sᵢ</sup> / (e<sup>s₁</sup> + e<sup>s₂</sup> + … + e<sup>s₅</sup>)<span class="opis">Przykład dla 4 liter: wyniki surowe (2, 1, 0, 1) → e<sup>2</sup>=7,39; e<sup>1</sup>=2,72; e<sup>0</sup>=1; e<sup>1</sup>=2,72; suma 13,83 → prawdopodobieństwa 0,53; 0,20; 0,07; 0,20.</span></div>
+  <p>Taka architektura to <b>Transformer</b>, a jego odmiana przewidująca następny element to <b>GPT</b>. Nasz model ma <span class="n" data-src="CLAUDE.md">4 871 424</span> parametrów (liczb dobieranych w uczeniu). Dla porównania: duże modele językowe mają ich setki miliardów.</p>
+
+  <h3>Jak model się uczy</h3>
+  <p><b>Pretraining</b> (uczenie wstępne): losujemy fragment genomu o długości 513 liter, model widzi pierwsze 512 i dla każdej pozycji zgaduje następną literę. Liczymy stratę z rozdziału 3, a potem korygujemy wszystkie parametry o odrobinę w kierunku, który ją zmniejsza. Ten kierunek wskazuje <b>gradient</b>. To jak schodzenie z góry we mgle: nie widzisz doliny, ale czujesz, w którą stronę teren opada, i robisz krok.</p>
+  <ul>
+    <li><b>Krok</b> uczenia liczymy na <b>partii</b> 64 okien (32 768 liter). Na naszym komputerze 64 okna nie mieszczą się w pamięci naraz, więc liczymy 4 razy po 16 i sumujemy gradienty (<b>akumulacja gradientu</b>); wynik jest ten sam.</li>
+    <li>Wielkość kroku (<b>współczynnik uczenia</b>) na początku rośnie (<b>rozgrzewka</b>, 500 kroków), potem powoli maleje po krzywej cosinusa: duże kroki na początku, drobne poprawki na końcu.</li>
+    <li><b>AdamW</b> to sposób robienia kroków, który dla każdego parametru dopasowuje jego wielkość i lekko ściąga wagi w stronę zera (regularyzacja z rozdziału 4).</li>
+    <li>Z prawdopodobieństwem 1/2 podajemy okno jako <b>odwrotny komplement</b>, żeby model znał obie nici DNA.</li>
+  </ul>
+  <p>Cały trening to 16 000 kroków (ok. pół miliarda liter) i trwa ok. 6,5 godziny na MacBooku z akceleratorem <b>MPS</b> (karta graficzna komputerów Apple). Stan modelu zapisujemy co 1000 kroków w pliku <b>checkpoint</b>, żeby po awarii wznowić trening.</p>
+
+  <h3>Ziarno losowości (seed) i model losowy</h3>
+  <p>Na starcie parametry są losowe, a fragmenty genomu losujemy. <b>Ziarno</b> (ang. <i>seed</i>) to liczba, która ustala całą tę losowość: to samo ziarno daje dokładnie ten sam model. Trenujemy <b>3 modele z ziarnami 0, 1, 2</b> (<code>pre_s0…s2</code>). Jeśli wszystkie trzy dają podobny wynik, nie jest on przypadkiem jednego losowania.</p>
+  <p>Mamy też trzy <b>modele losowe</b> (<code>rand_s0…s2</code>): ta sama architektura, te same ziarna, ale <b>0 kroków</b> uczenia. To najważniejsza kontrola w projekcie: pokazuje, ile daje sama budowa sieci, bez żadnej wiedzy o genomie.</p>
+
+  <div class="uwaga"><span class="etykieta">W rzeczywistości…</span>
+    <p>Model losowy nie jest „pusty”. Nawet z losowymi wagami przekształca litery i ich sąsiedztwo w sposób, z którego sonda może coś odczytać (np. jaka była zamiana liter). Dlatego porównanie pre z rand, a nie pre z zerem, mówi uczciwie, co dał pretraining.</p>
+  </div>
+
+  <div class="najwazniejsze">Model GPT uczy się przewidywać następną literę DNA; po drodze tworzy w każdej z 7 warstw (0–6) wektory, które opisują kontekst. Pytamy, czy w tych wektorach jest informacja o groźności mutacji.</div>
+
+  <div class="u-nas"><span class="etykieta">Jak to jest u nas</span>
+    <p>Architektura: TECHNICAL §8 i <code>src/wyrocznia/model.py</code> (słownik 5, kontekst 512, 6 bloków, wymiar 256, 8 głów uwagi, MLP 1024). Trening: TECHNICAL §9, <code>src/wyrocznia/train_lm.py</code>, <code>scripts/04_train_lm.py</code>; losowanie okien: <code>src/wyrocznia/data_lm.py</code>. Testy w <code>tests/test_model.py</code> sprawdzają m.in., że maska przyczynowa działa (zmiana przyszłej litery nie zmienia przeszłych stanów).</p>
+  </div>
+</section>
+
+<!-- =============================== 7. METODA =============================== -->
+<section id="metoda" class="rozdzial">
+  <header><span class="nr">Rozdział 7</span><h2>Nasza metoda krok po kroku</h2><span class="czas">ok. 15 min</span></header>
+
+  <div class="intuicja"><span class="etykieta">Intuicja</span>
+    <p>Lekarz osłuchuje pacjenta przed wysiłkiem i po wysiłku, i patrzy na <b>różnicę</b>. My robimy to samo z modelem: pokazujemy mu fragment DNA bez mutacji i ten sam fragment z mutacją, a potem patrzymy, jak bardzo i w jaki sposób zmieniły się jego „myśli” (stany ukryte). Potem sprawdzamy prostą „linijką” (regresją logistyczną), czy z tej różnicy da się odczytać, czy mutacja jest groźna.</p>
+  </div>
+
+  <h3>Krok 1. Okno wokół wariantu</h3>
+  <p>Dla każdego wariantu wycinamy z genomu <b>okno 512 liter</b>: 256 liter przed wariantem, sam wariant (pozycja 257, w Pythonie indeks 256) i 255 po nim. To jest okno <b>REF</b>. Kopia z jedną zmienioną literą to okno <b>ALT</b>.</p>
+  <p>Dlaczego wariant w środku, skoro model jest przyczynowy? Bo 256 liter przed wariantem to <b>kontekst</b>, który model widzi, zanim „dojdzie” do mutacji, a 255 liter po niej to miejsce, gdzie widać jego <b>reakcję</b>.</p>
+
+  <h3>Krok 2. Różnica Δ = ALT − REF</h3>
+  <p>Przepuszczamy przez model oba okna i z każdej warstwy 0–6 bierzemy stany ukryte. Dla każdej warstwy liczymy różnicę <b>Δ = stan(ALT) − stan(REF)</b>. Na pozycjach 1–256 różnica musi wyjść dokładnie 0 (maska przyczynowa, rozdział 6) i sprawdzamy to dla każdego wariantu: to darmowy test, że nic nie pomieszaliśmy.</p>
+  <p>Różnica ma kształt 256 pozycji × 256 liczb, za dużo na jedną cechę. Ściskamy ją (<b>pooling</b>) do 256 liczb na dwa sposoby:</p>
+  <ul>
+    <li><b>down</b> (główny, wybrany przed wynikami): średnia Δ ze wszystkich pozycji od mutacji do końca okna, czyli cała „reakcja” modelu na mutację;</li>
+    <li><b>site</b> (dodatkowy): Δ tylko na pozycji mutacji.</li>
+  </ul>
+  <p>Warstwa 0 jest szczególna: to samo osadzenie litery, więc jej Δ zależy wyłącznie od pary (litera REF, litera ALT). Takich par jest tylko 12 (np. A→G, C→T…), więc warstwa 0 wie tylko „jaka była zamiana”. To wygodny punkt odniesienia: wszystko, co warstwy 1–6 mają ponad nią, pochodzi z kontekstu.</p>
+
+  <h3>Krok 3. Sondowanie (probing)</h3>
+  <p>Dla każdego modelu, warstwy i poolingu trenujemy regresję logistyczną (rozdział 4) na cechach Δ z walidacją krzyżową po genach i liczymy AUC (rozdział 5). Prosty klasyfikator to celowy wybór: <b>jeśli linijka odczytuje klasę z reprezentacji, informacja jest w modelu</b>. Takie badanie nazywa się <b>sondowaniem</b> (ang. <i>probing</i>). Kombinacji jest 6 modeli × 2 poolingi × 7 warstw = 84.</p>
+
+  <h3>Krok 4. Kontrole i punkty odniesienia</h3>
+  <p>Sama liczba AUC nic nie mówi bez porównania. Mamy kilka „konkurentów”:</p>
+  <div class="tabela"><table>
+    <thead><tr><th>Porównanie</th><th>Co mierzy</th><th>Pytanie, na które odpowiada</th></tr></thead>
+    <tbody>
+      <tr><td><b>model losowy</b> (rand)</td><td>ta sama sonda na modelu bez uczenia</td><td>ile dał pretraining (H1)</td></tr>
+      <tr><td><b>warstwa 0</b></td><td>tylko typ zamiany liter</td><td>czy głębsze warstwy wnoszą kontekst (H2)</td></tr>
+      <tr><td><b>trinukleotyd</b></td><td>192 cechy: litera przed, REF, ALT, litera po (16 sąsiedztw × 12 zamian)</td><td>ile daje najprostsza wiedza o sąsiedztwie</td></tr>
+      <tr><td><b>k-mery</b></td><td>5 780 cech: jak zmieniają się krótkie słowa (3–6 liter) wokół mutacji + skład okna</td><td>ile dają „słowa” DNA bez modelu</td></tr>
+      <tr><td><b>planka „gen”</b></td><td>wynik = liczba wariantów genu w zbiorze</td><td>ile da się „zgadnąć” bez patrzenia na DNA</td></tr>
+      <tr><td><b>zero-shot LLR</b></td><td>bez sondy: −LLR z modelu (rozdział 3)</td><td>czy model „sam z siebie” uważa groźne mutacje za dziwne</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>k-mer</b> to po prostu słowo DNA długości k: dla k = 3 jest 64 możliwych słów (AAA, AAC, …, TTT). <b>Zero-shot</b> znaczy „bez żadnego uczenia na etykietach”: liczymy LLR w miejscu mutacji (<b>LLR_site</b>) albo sumę po całym oknie (<b>LLR_seq</b>) i bierzemy −LLR jako wynik. Kierunek ustaliliśmy z góry: mutacja, którą model uważa za mało prawdopodobną, ma być bardziej podejrzana.</p>
+
+  <figure>
+    <div class="rys">
+      <svg viewBox="0 0 660 230" role="img" aria-label="Potok: 00 pobranie, 01 genom, 02 warianty, 03 okna, 04 trening, 05 ekstrakcja, 06 baseline'y, 07 sondy, 08 predykcje T, 09 ewaluacja T">
+        <g font-size="12">
+          <rect x="10" y="20" width="110" height="46" rx="6" fill="var(--surface)" stroke="var(--line)"/><text x="65" y="40" text-anchor="middle" class="m">00–01</text><text x="65" y="56" text-anchor="middle">genom, ClinVar</text>
+          <rect x="140" y="20" width="110" height="46" rx="6" fill="var(--surface)" stroke="var(--line)"/><text x="195" y="40" text-anchor="middle" class="m">02–03</text><text x="195" y="56" text-anchor="middle">zbiory S, T, okna</text>
+          <rect x="270" y="20" width="110" height="46" rx="6" fill="var(--surface)" stroke="var(--line)"/><text x="325" y="40" text-anchor="middle" class="m">04</text><text x="325" y="56" text-anchor="middle">pretraining</text>
+          <rect x="400" y="20" width="110" height="46" rx="6" fill="var(--surface)" stroke="var(--line)"/><text x="455" y="40" text-anchor="middle" class="m">05</text><text x="455" y="56" text-anchor="middle">Δ z warstw, LLR</text>
+          <rect x="530" y="20" width="120" height="46" rx="6" fill="var(--surface)" stroke="var(--line)"/><text x="590" y="40" text-anchor="middle" class="m">06</text><text x="590" y="56" text-anchor="middle">baseline'y</text>
+          <rect x="400" y="110" width="250" height="46" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="525" y="130" text-anchor="middle" class="m">07 / 07b</text><text x="525" y="146" text-anchor="middle">sondy na S_main, H1, H2, LLR</text>
+          <rect x="140" y="110" width="200" height="46" rx="6" fill="var(--unas)" stroke="var(--unas-line)"/><text x="240" y="130" text-anchor="middle" class="m">prereg.json</text><text x="240" y="146" text-anchor="middle">decyzje zapisane z góry</text>
+          <rect x="10" y="176" width="300" height="46" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-dasharray="5 4"/><text x="160" y="196" text-anchor="middle" class="m">08 → 09</text><text x="160" y="212" text-anchor="middle">predykcje T, otwarcie plomby, H3</text>
+        </g>
+        <g stroke="var(--muted)" stroke-width="1.5" fill="none">
+          <path d="M120 43 H140"/><path d="M250 43 H270"/><path d="M380 43 H400"/><path d="M510 43 H530"/>
+          <path d="M455 66 V110"/><path d="M590 66 V110"/><path d="M400 133 H340"/><path d="M240 156 V176"/>
+        </g>
+      </svg>
+    </div>
+    <figcaption>Numery to skrypty w <code>scripts/</code>. Część wypełniona kolorem jest zrobiona (S_main). Prerejestracja jest następnym krokiem, a test czasowy T (linia przerywana) dopiero po niej.</figcaption>
+  </figure>
+
+  <div class="najwazniejsze">Mierzymy, jak model reaguje na mutację (Δ ALT − REF), sprawdzamy prostą sondą, czy z tej reakcji da się odczytać groźność, i zawsze porównujemy z modelem losowym i z prostymi cechami bez modelu.</div>
+
+  <div class="u-nas"><span class="etykieta">Jak to jest u nas</span>
+    <p>Okna: TECHNICAL §7, <code>src/wyrocznia/windows.py</code>. Ekstrakcja Δ, pooling i LLR: TECHNICAL §10–11.3, <code>src/wyrocznia/extract.py</code>, <code>scripts/05_extract.py</code>; kontrola „Δ przed wariantem = 0” przerywa ekstrakcję przy odchyleniu powyżej 0,0001 (u nas wyszło dokładnie 0). Baseline'y: TECHNICAL §11, <code>src/wyrocznia/baselines.py</code>. Wszystkie 84 sondy plus baseline'y uruchamia <code>scripts/07b_layers_s.py</code>, a wyniki są w <code>results/probe/</code>.</p>
+  </div>
+</section>
+<!-- =============================== 8. STATYSTYKA =============================== -->
+<section id="statystyka" class="rozdzial">
+  <header><span class="nr">Rozdział 8</span><h2>Statystyka: na ile ufać wynikowi</h2><span class="czas">ok. 20 min</span></header>
+
+  <div class="intuicja"><span class="etykieta">Intuicja</span>
+    <p>Sondaż przed wyborami pyta 1000 osób, a nie wszystkich Polaków. Gdyby zapytać inne 1000 osób, wynik byłby trochę inny. Dlatego poważny sondaż podaje „32% ± 3 punkty”. Nasz AUC to też „sondaż”: policzony na konkretnych genach, które akurat są w ClinVar. Statystyka odpowiada na pytanie: <b>o ile wynik mógłby się zmienić, gdyby los dał nam inne geny</b>, i czy różnica między dwiema metodami nie jest przypadkiem.</p>
+  </div>
+
+  <h3>Średnia, odchylenie, błąd</h3>
+  <ul>
+    <li><b>Średnia</b>: suma podzielona przez liczbę elementów.</li>
+    <li><b>Odchylenie standardowe (SD)</b>: jak bardzo pojedyncze wartości rozrzucają się wokół średniej. Dla trzech wyników 0,557; 0,558; 0,559 SD wynosi 0,001: prawie zero rozrzutu.</li>
+    <li><b>Błąd standardowy (SE)</b>: jak bardzo rozrzuciłaby się sama <b>średnia</b>, gdybyśmy powtórzyli całe badanie na innych danych. To SD wyniku „z powtórzeń badania”.</li>
+  </ul>
+  <p>Wyniki trzech modeli z różnymi ziarnami podajemy jako średnia ± SD. Jeśli SD ziaren jest większe niż SE z danych, losowość treningu ma znaczenie i przedziały trzeba poszerzyć. Tak robimy i zaznaczamy to flagą.</p>
+
+  <h3>Bootstrap: powtórzyć badanie bez nowych danych</h3>
+  <p>Nie możemy dostać „drugiego ClinVar”. Możemy go jednak <b>udawać</b>: losujemy ze zwracaniem tyle samo elementów, ile mamy. Niektóre trafią do losowania dwa razy, inne wcale. Na takim „nowym zbiorze” liczymy AUC. Powtarzamy to 1000 razy i patrzymy, jak bardzo AUC skacze. To <b>bootstrap</b>.</p>
+  <p>Kluczowe: losujemy <b>całe geny</b>, nie pojedyncze warianty. Warianty z jednego genu są do siebie podobne (rozdział 4), więc 100 wariantów z jednego genu to mniej informacji niż 100 wariantów ze 100 genów. Losowanie pojedynczych wariantów udawałoby, że wiemy więcej, niż wiemy, i dawałoby za wąskie przedziały. To jak sondaż w szkole: jeśli losujesz całe klasy, a nie uczniów, musisz liczyć niepewność po klasach.</p>
+
+  <div class="demo" id="demo-boot">
+    <h4>Demonstracja: bootstrap po genach</h4>
+    <div class="js-only">
+      <div class="wiersz">
+        <button type="button" id="boot-1">Losuj raz</button>
+        <button type="button" id="boot-100">Losuj 100 razy</button>
+        <button type="button" id="boot-0">Od nowa</button>
+      </div>
+      <p style="margin:8px 0 4px" class="muted">Wylosowane geny (×2 = gen wylosowany dwa razy, przekreślony = pominięty):</p>
+      <div class="geny" id="boot-geny"></div>
+      <div class="kafle" style="margin-top:10px">
+        <div><b id="boot-ost">–</b><span>AUC ostatniego losowania</span></div>
+        <div><b id="boot-n">0</b><span>liczba losowań</span></div>
+        <div><b id="boot-ci">–</b><span>przedział 95%</span></div>
+      </div>
+      <div class="rys"><svg id="boot-hist" viewBox="0 0 600 160" role="img" aria-label="Histogram AUC z kolejnych losowań"></svg></div>
+    </div>
+    <p class="demo-opis">Co pokazuje: 10 wymyślonych genów (A–J) z 55 wariantami (23 P), wynik modelu dla każdego. Na pełnych danych AUC = 0,83. Każde losowanie bierze 10 genów ze zwracaniem i liczy AUC od nowa; histogram zbiera wyniki. Po kilkuset losowaniach 95% wyników mieści się mniej więcej w przedziale [0,66; 0,95]. Szeroki przedział to skutek małej liczby genów: przy 10 genach jeden „dziwny” gen wylosowany dwa razy mocno zmienia wynik. Przy naszych 6 478 genach przedziały są dużo węższe.</p>
+  </div>
+
+  <h3>Przedział ufności (CI 95%)</h3>
+  <p>Z 1000 wyników bootstrapu bierzemy wartość, poniżej której leży 2,5% wyników, i wartość, powyżej której leży 2,5%. Między nimi jest <b>przedział ufności 95%</b>, zapisywany np. <span class="mono">0,558 [0,548; 0,568]</span>. Sens praktyczny: „jeśli powtórzylibyśmy badanie na innych genach, wynik prawie na pewno byłby w tym przedziale”. Przedział 95% to umowa naukowa, nie prawo natury.</p>
+
+  <h3>Porównanie dwóch metod: bootstrap sparowany</h3>
+  <p>Chcemy wiedzieć, czy metoda A jest lepsza od B, np. model po treningu od losowego. W każdym powtórzeniu bootstrapu losujemy geny <b>raz</b> i liczymy na nich AUC obu metod, a potem różnicę <b>ΔAUC = AUC(A) − AUC(B)</b>. Dzięki temu „trudne” i „łatwe” geny trafiają do obu metod jednocześnie i nie mylą porównania. Z 1000 różnic mamy CI dla Δ. <b>Jeśli cały przedział jest powyżej zera, A jest lepsza.</b></p>
+  <p>Gdy mamy 3 pary modeli (pre_s0 z rand_s0 itd.), w każdym powtórzeniu liczymy średnią z trzech różnic. Wszystkie porównania w projekcie używają tych samych wylosowanych genów, więc każda różnica w raporcie to różnica z tych samych prób.</p>
+
+  <h3>Wartość p</h3>
+  <p><b>p</b> odpowiada na pytanie: „gdyby naprawdę nie było żadnej różnicy, jak często zobaczylibyśmy wynik co najmniej tak skrajny?”. Małe p (umownie poniżej 0,05) mówi, że przypadek jest mało prawdopodobnym wyjaśnieniem. Z bootstrapu: p = 2 × (mniejszy z odsetków powtórzeń, w których Δ ≤ 0 albo Δ ≥ 0). Przy 1000 powtórzeniach nie da się zmierzyć p mniejszego niż ok. 0,001, więc piszemy wtedy „p &lt; 0,001”.</p>
+  <div class="uwaga"><span class="etykieta">Częsty błąd</span>
+    <p>Małe p <b>nie</b> znaczy „duży efekt”. Przy dziesiątkach tysięcy wariantów nawet malutka różnica bywa „istotna statystycznie”. Dlatego zawsze patrzymy też na wielkość Δ i jej przedział, a nie tylko na p.</p>
+  </div>
+
+  <h3>Test permutacyjny</h3>
+  <p>Inny sposób sprawdzenia, czy wynik nie jest przypadkiem: <b>mieszamy etykiety</b> B/P losowo i liczymy AUC od nowa. Robimy tak 10 000 razy. Wymieszane etykiety nie mają już związku z DNA, więc ich AUC pokazuje, co daje czysty przypadek. Jeśli nasze prawdziwe AUC jest wyższe niż prawie wszystkie „przypadkowe”, wynik nie jest dziełem losu. Ten test (H3) zastosujemy na zbiorze T.</p>
+
+  <h3>Wiele testów naraz</h3>
+  <p>Jeśli rzucisz monetą 20 razy po 5 rzutów, któraś seria pewnie wyjdzie „podejrzanie” (5 orłów). Tak samo przy wielu testach: przy 20 testach z progiem 0,05 średnio jeden da fałszywy alarm. Dlatego:</p>
+  <ul>
+    <li><b>Korekta Holma</b>: sortujemy p od najmniejszego, najmniejsze mnożymy przez liczbę testów m, następne przez m − 1 itd. (i pilnujemy, żeby skorygowane p nie malały). Przykład: p = 0,01 i 0,03 przy dwóch testach → 0,02 i 0,03.</li>
+    <li><b>Jednoczesne przedziały ufności</b>: patrząc na 6 warstw naraz, poszerzamy przedziały tak, żeby z prawdopodobieństwem 95% <b>wszystkie</b> sześć jednocześnie zawierało prawdziwą wartość, a nie każdy osobno.</li>
+  </ul>
+
+  <h3>Istotne statystycznie a ważne w praktyce</h3>
+  <p>Przed obejrzeniem wyników ustaliliśmy próg <b>praktycznej</b> ważności: różnica AUC co najmniej <b>0,02</b>. Każde porównanie dostaje etykietę:</p>
+  <div class="tabela"><table>
+    <thead><tr><th>Etykieta</th><th>Warunek</th></tr></thead>
+    <tbody>
+      <tr><td><span class="etyk">praktycznie istotne</span></td><td>Δ ≥ 0,02 i cały CI powyżej 0</td></tr>
+      <tr><td><span class="etyk">istotne, ale małe</span></td><td>cały CI powyżej 0, ale Δ &lt; 0,02</td></tr>
+      <tr><td><span class="etyk">≈</span> (praktycznie równe)</td><td>cały CI wewnątrz (−0,02; 0,02)</td></tr>
+      <tr><td><span class="etyk">nierozstrzygnięte</span></td><td>pozostałe przypadki albo ziarna niezgodne co do kierunku</td></tr>
+      <tr><td><span class="etyk neg">… (ujemne)</span></td><td>to samo w drugą stronę: cały CI poniżej 0</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="najwazniejsze">Każdy wynik podajemy z przedziałem ufności z bootstrapu po genach, a porównania robimy na tych samych losowaniach. O wniosku decyduje i przedział, i wielkość różnicy względem ustalonego z góry progu 0,02.</div>
+
+  <div class="u-nas"><span class="etykieta">Jak to jest u nas</span>
+    <p>Bootstrap po genach: <span class="n" data-src="results/probe/h1_h2.json#n_boot">1000</span> powtórzeń, losowania wspólne dla wszystkich metod; powtórzenia z jedną klasą (AUC nieokreślone) pomijamy i raportujemy ich liczbę (TECHNICAL §14.2). Bootstrap sparowany, Holm, jednoczesne CI i etykiety: <code>src/wyrocznia/metrics.py</code> i <code>src/wyrocznia/analysis.py</code>, plan analizy D1–D6 w <code>docs/dziennik.md</code> (TECHNICAL §14.3–14.5). Test sprawdza w symulacji, że jednoczesne CI dla 6 porównań bez efektu mylą się w ok. 5% przypadków, tak jak powinny.</p>
+  </div>
+</section>
+
+<!-- =============================== 9. UCZCIWOŚĆ =============================== -->
+<section id="uczciwosc" class="rozdzial">
+  <header><span class="nr">Rozdział 9</span><h2>Uczciwość badania</h2><span class="czas">ok. 10 min</span></header>
+
+  <div class="intuicja"><span class="etykieta">Intuicja</span>
+    <p>Strzelec z Teksasu strzela w ścianę stodoły, a potem maluje tarczę wokół miejsca, gdzie trafiło najwięcej kul, i ogłasza, że jest świetnym strzelcem. W nauce łatwo zrobić to samo niechcący: spróbować 50 ustawień, pokazać to jedno, które wyszło najlepiej, i uwierzyć, że to odkrycie. Lekarstwo jest proste: <b>najpierw malujemy tarczę, potem strzelamy</b>. Zapisujemy z góry, co i jak będziemy mierzyć, i dopiero wtedy patrzymy na wynik.</p>
+  </div>
+
+  <h3>Trzy hipotezy</h3>
+  <div class="tabela"><table>
+    <thead><tr><th></th><th>Hipoteza</th><th>Jak sprawdzamy</th></tr></thead>
+    <tbody>
+      <tr><td><b>H1</b></td><td>model po pretrainingu jest lepszy niż ten sam model z losowymi wagami</td><td>bootstrap sparowany ΔAUC pre − rand na S_main</td></tr>
+      <tr><td><b>H2</b></td><td>informacja nie jest równo rozłożona w warstwach</td><td>krzywa AUC po warstwach; najlepsza warstwa vs warstwa 0</td></tr>
+      <tr><td><b>H3</b></td><td>na historycznych VUS (zbiór T) AUC &gt; 0,5</td><td>test permutacyjny na T</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Test czasowy: przewidywanie przyszłości</h3>
+  <p>Najmocniejszy dowód to przewidzieć coś, czego nikt jeszcze nie wiedział. Uczymy się tylko na tym, co było wiadomo w <b>styczniu 2023</b> (warianty B i P). Testujemy na wariantach, które w 2023 były <b>VUS</b>, a do 2026 zostały rozstrzygnięte (zbiór T). Model nie mógł podejrzeć odpowiedzi, bo w 2023 roku nikt jej nie znał. Dodatkowo usuwamy z treningu <b>wszystkie geny</b> zbioru T, żeby model nie wykorzystał wiedzy „w tym genie prawie wszystko jest P”.</p>
+
+  <h3>Plomba</h3>
+  <p>Etykiety zbioru T z 2026 roku od dnia budowy zbiorów leżą w osobnym, zaplombowanym katalogu. Jak to zabezpieczamy:</p>
+  <ul>
+    <li>Plik ma zapisany <b>skrót SHA-256</b>, czyli „odcisk palca”: 64 znaki wyliczane z zawartości. Zmiana choćby jednej litery w pliku daje zupełnie inny skrót, więc widać by było każdą ingerencję.</li>
+    <li>Automatyczny test sprawdza, że ścieżkę do tego katalogu zawierają tylko dwa skrypty: ten, który plik zapisuje (02), i ten, który go kiedyś przeczyta (09).</li>
+    <li>Asystent AI ma w instrukcji (CLAUDE.md) zakaz otwierania tego katalogu.</li>
+    <li>Skrypt 09 (jeszcze nienapisany) ma odmówić działania, dopóki w Git nie będzie tagu <code>predictions-sealed</code>, czyli zapisanych na stałe predykcji (TECHNICAL §13.5).</li>
+  </ul>
+
+  <h3>Prerejestracja</h3>
+  <p><b>Prerejestracja</b> to zapisanie wszystkich decyzji analitycznych <b>przed</b> zobaczeniem wyników testu: która warstwa, który pooling, jakie C, jaka główna metryka, z kim porównujemy. U nas to plik <code>results/prereg.json</code>, zatwierdzony w Git z tagiem <code>prereg</code>. Git zapisuje datę i treść każdej zmiany, więc nie da się później niezauważenie „poprawić” planu. Kolejne tagi: <code>data-v1</code> (zamrożone dane), <code>prereg</code>, <code>predictions-sealed</code> (predykcje dla T zapisane przed otwarciem plomby), <code>v1.0</code>.</p>
+  <p>Zrobiliśmy też małą prerejestrację dla S_main: plan analizy (progi, sposób agregacji ziaren, reguła wyboru warstwy) zapisaliśmy w dzienniku i w Git (commit <code>4339faf</code>) <b>zanim</b> uruchomiliśmy sondy modeli. Jedyne doprecyzowanie po wynikach (nazwy etykiet dla różnic ujemnych) jest jawnie opisane w dzienniku.</p>
+
+  <h3>Czy pretraining to nie przeciek?</h3>
+  <p>Model uczył się na całym genomie referencyjnym, więc „widział” okolice wariantów S i T. Ale widział tylko litery z genomu wzorcowego: <b>żadnych etykiet i żadnych liter ALT</b>. To uczenie samonadzorowane, standardowe dla modeli genomowych; nie zdradza odpowiedzi.</p>
+
+  <h3>Wynik ujemny też jest wynikiem</h3>
+  <p>Jeśli model nie przewiduje groźności mutacji, to też jest odpowiedź na pytanie badawcze, o ile metoda była uczciwa i zaplanowana z góry. Czasopisma i konkursy chętniej pokazują sukcesy, przez co literatura przesadza z tym, „co działa” (tzw. <b>publication bias</b>). Rzetelnie opisany wynik ujemny chroni innych przed powtarzaniem tej samej ślepej uliczki.</p>
+
+  <div class="najwazniejsze">Decyzje zapisujemy przed wynikami, odpowiedzi testu trzymamy pod plombą do chwili zapisania predykcji, a każdą zmianę planu odnotowujemy jawnie.</div>
+
+  <div class="u-nas"><span class="etykieta">Jak to jest u nas</span>
+    <p>Zasady testu czasowego i prerejestracji: TECHNICAL §13. Testy: <code>tests/test_sealed_access.py</code> (kto może dotknąć plomby, plomba poza Git), <code>tests/test_leakage.py</code> (brak wspólnych wariantów i genów między S_main a T, geny nie dzielone między foldy). Hipotezy: TECHNICAL §1. Historia decyzji z datami i powodami: <code>docs/dziennik.md</code>.</p>
+  </div>
+</section>
+<!-- =============================== 10. WYNIKI =============================== -->
+<section id="wyniki" class="rozdzial">
+  <header><span class="nr">Rozdział 10</span><h2>Nasze wyniki na S_main</h2><span class="czas">ok. 15 min</span></header>
+
+  <div class="intuicja"><span class="etykieta">Intuicja</span>
+    <p>To jest wynik „pierwszej połowy meczu”: walidacja krzyżowa na S_main, czyli na wariantach, których etykiety znano w 2023 roku. Druga połowa, test czasowy na zbiorze T, jeszcze się nie odbyła. W skrócie: <b>trening na genomie pomaga trochę, ale mniej, niż pomaga prosta wiedza o sąsiednich literach.</b> Poniżej szczegóły i to, jak je czytać.</p>
+  </div>
+
+  <h3>AUC po warstwach (rysunek F1)</h3>
+  <figure>
+    <div class="rys"><svg id="f1-wykres" viewBox="0 0 700 270" role="img" aria-label="Średnie AUC trzech modeli pre i trzech rand na warstwach 0–6 z liniami odniesienia trinukleotydu i planki gen"></svg></div>
+    <div class="tabela" id="f1-tabela"><table>
+      <thead><tr><th>Warstwa</th><th class="l">AUC pre</th><th class="l">AUC rand</th><th class="l">Δ pre − rand</th><th class="l">jednoczesny CI 95%</th><th>Etykieta</th></tr></thead>
+      <tbody>
+      <tr><td>L0</td><td class="l"><span class="n" data-src="results/probe/h1_h2.json#h1.down.mean_auc_pre.0" data-digits="3" data-kol="pre">0,507</span></td><td class="l"><span class="n" data-src="results/probe/h1_h2.json#h1.down.mean_auc_rand.0" data-digits="3" data-kol="rand">0,507</span></td><td class="l"><span class="n" data-src="results/probe/h1_h2.json#h1.down.l0_control.delta" data-digits="4">−0,0001</span></td><td class="l">kontrola ujemna</td><td><span class="etyk">≈ 0, zgodnie z oczekiwaniem</span></td></tr>
+      <tr><td>L1</td><td class="l"><span class="n" data-src="results/probe/h1_h2.json#h1.down.mean_auc_pre.1" data-digits="3" data-kol="pre">0,545</span></td><td class="l"><span class="n" data-src="results/probe/h1_h2.json#h1.down.mean_auc_rand.1" data-digits="3" data-kol="rand">0,541</span></td><td class="l"><span class="n" data-src="results/probe/h1_h2.json#h1.down.curve.0.delta" data-digits="3">+0,004</span></td><td class="l">[<span class="n" data-src="results/probe/h1_h2.json#h1.down.curve.0.sim_ci_low" data-digits="3">−0,004</span>; <span class="n" data-src="results/probe/h1_h2.json#h1.down.curve.0.sim_ci_high" data-digits="3">+0,012</span>]</td><td><span class="etyk">≈</span></td></tr>
+      <tr><td>L2 ★</td><td class="l"><span class="n" data-src="results/probe/h1_h2.json#h1.down.mean_auc_pre.2" data-digits="3" data-kol="pre">0,558</span></td><td class="l"><span class="n" data-src="results/probe/h1_h2.json#h1.down.mean_auc_rand.2" data-digits="3" data-kol="rand">0,541</span></td><td class="l"><span class="n" data-src="results/probe/h1_h2.json#h1.down.curve.1.delta" data-digits="3">+0,017</span></td><td class="l">[<span class="n" data-src="results/probe/h1_h2.json#h1.down.curve.1.sim_ci_low" data-digits="3">+0,008</span>; <span class="n" data-src="results/probe/h1_h2.json#h1.down.curve.1.sim_ci_high" data-digits="3">+0,027</span>]</td><td><span class="etyk">istotne, ale małe</span></td></tr>
+      <tr><td>L3</td><td class="l"><span class="n" data-src="results/probe/h1_h2.json#h1.down.mean_auc_pre.3" data-digits="3" data-kol="pre">0,559</span></td><td class="l"><span class="n" data-src="results/probe/h1_h2.json#h1.down.mean_auc_rand.3" data-digits="3" data-kol="rand">0,542</span></td><td class="l"><span class="n" data-src="results/probe/h1_h2.json#h1.down.curve.2.delta" data-digits="3">+0,018</span></td><td class="l">[<span class="n" data-src="results/probe/h1_h2.json#h1.down.curve.2.sim_ci_low" data-digits="3">+0,009</span>; <span class="n" data-src="results/probe/h1_h2.json#h1.down.curve.2.sim_ci_high" data-digits="3">+0,026</span>]</td><td><span class="etyk">istotne, ale małe</span></td></tr>
+      <tr><td>L4</td><td class="l"><span class="n" data-src="results/probe/h1_h2.json#h1.down.mean_auc_pre.4" data-digits="3" data-kol="pre">0,558</span></td><td class="l"><span class="n" data-src="results/probe/h1_h2.json#h1.down.mean_auc_rand.4" data-digits="3" data-kol="rand">0,540</span></td><td class="l"><span class="n" data-src="results/probe/h1_h2.json#h1.down.curve.3.delta" data-digits="3">+0,018</span></td><td class="l">[<span class="n" data-src="results/probe/h1_h2.json#h1.down.curve.3.sim_ci_low" data-digits="3">+0,009</span>; <span class="n" data-src="results/probe/h1_h2.json#h1.down.curve.3.sim_ci_high" data-digits="3">+0,027</span>]</td><td><span class="etyk">istotne, ale małe</span></td></tr>
+      <tr><td>L5</td><td class="l"><span class="n" data-src="results/probe/h1_h2.json#h1.down.mean_auc_pre.5" data-digits="3" data-kol="pre">0,554</span></td><td class="l"><span class="n" data-src="results/probe/h1_h2.json#h1.down.mean_auc_rand.5" data-digits="3" data-kol="rand">0,541</span></td><td class="l"><span class="n" data-src="results/probe/h1_h2.json#h1.down.curve.4.delta" data-digits="3">+0,013</span></td><td class="l">[<span class="n" data-src="results/probe/h1_h2.json#h1.down.curve.4.sim_ci_low" data-digits="3">+0,005</span>; <span class="n" data-src="results/probe/h1_h2.json#h1.down.curve.4.sim_ci_high" data-digits="3">+0,022</span>]</td><td><span class="etyk">istotne, ale małe</span></td></tr>
+      <tr><td>L6</td><td class="l"><span class="n" data-src="results/probe/h1_h2.json#h1.down.mean_auc_pre.6" data-digits="3" data-kol="pre">0,552</span></td><td class="l"><span class="n" data-src="results/probe/h1_h2.json#h1.down.mean_auc_rand.6" data-digits="3" data-kol="rand">0,540</span></td><td class="l"><span class="n" data-src="results/probe/h1_h2.json#h1.down.curve.5.delta" data-digits="3">+0,012</span></td><td class="l">[<span class="n" data-src="results/probe/h1_h2.json#h1.down.curve.5.sim_ci_low" data-digits="3">+0,003</span>; <span class="n" data-src="results/probe/h1_h2.json#h1.down.curve.5.sim_ci_high" data-digits="3">+0,021</span>]</td><td><span class="etyk">istotne, ale małe</span></td></tr>
+      </tbody>
+    </table></div>
+    <figcaption>Pooling <code>down</code>, średnia AUC trzech ziaren. Linie przerywane: trinukleotyd <span class="n" id="f1-trinuc" data-src="results/probe/h1_h2.json#baselines.baseline_trinuc.auc" data-digits="3">0,582</span> i planka „gen” <span class="n" id="f1-gen" data-src="docs/dziennik.md">0,564</span>. ★ = warstwa wybrana regułą z planu. Ten sam wykres w wersji do sprawozdania: <code>results/figures/F1_layers.png</code>.</figcaption>
+  </figure>
+
+  <h3>Jak to czytać</h3>
+  <ul>
+    <li><b>Warstwa 0 to zgodnie z oczekiwaniem prawie moneta</b> (0,507). Sam typ zamiany liter (np. C→T) prawie nic nie mówi o groźności. pre i rand są tu identyczne, bo w warstwie 0 nie ma kontekstu: to nasza <b>kontrola ujemna</b> i wyszła tak, jak powinna, co potwierdza, że potok działa poprawnie.</li>
+    <li><b>Od warstwy 1 AUC skacze do ok. 0,54–0,56.</b> Informacja o kontekście (sąsiednie litery) dużo daje, nawet w modelu losowym.</li>
+    <li><b>pre jest wyżej niż rand na warstwach 2–6</b> o ok. 0,012–0,018. Przedziały są jednoczesne dla 6 warstw (rozdział 8) i wszystkie leżą powyżej zera.</li>
+  </ul>
+
+  <h3>H1: czy pretraining pomaga?</h3>
+  <p><b>Tak, ale niewiele.</b> Na warstwie wybranej regułą z planu (L2) różnica wynosi <span class="n" data-src="results/probe/h1_h2.json#h1.down.summary_i.delta" data-digits="3">+0,017</span> [<span class="n" data-src="results/probe/h1_h2.json#h1.down.summary_i.ci_low" data-digits="3">+0,010</span>; <span class="n" data-src="results/probe/h1_h2.json#h1.down.summary_i.ci_high" data-digits="3">+0,024</span>]. Porównując „najlepszą warstwę pre” z „najlepszą warstwą rand”: <span class="n" data-src="results/probe/h1_h2.json#h1.down.summary_ii.delta" data-digits="3">+0,018</span> [<span class="n" data-src="results/probe/h1_h2.json#h1.down.summary_ii.ci_low" data-digits="3">+0,011</span>; <span class="n" data-src="results/probe/h1_h2.json#h1.down.summary_ii.ci_high" data-digits="3">+0,024</span>]. Wszystkie trzy ziarna dają różnicę dodatnią. Etykieta wg planu: <span class="etyk">istotne, ale małe</span>, bo efekt jest pewny, ale poniżej progu praktycznego 0,02.</p>
+  <div class="uwaga"><span class="etykieta">Uczciwe zastrzeżenie</span>
+    <p>Warstwę wybraliśmy na tych samych danych, na których ją oceniamy, więc wynik (i) jest lekko optymistyczny. Uczciwą wartością będzie wynik na zbiorze T, bo warstwę zapiszemy w prerejestracji przed otwarciem plomby.</p>
+  </div>
+
+  <h3>H2: czy warstwy się różnią?</h3>
+  <p><b>Tak.</b> Warstwa 2 jest lepsza od warstwy 0 dla każdego ziarna: <span class="n" data-src="results/probe/h1_h2.json#h2.per_seed.0.delta" data-digits="3">+0,050</span>, <span class="n" data-src="results/probe/h1_h2.json#h2.per_seed.1.delta" data-digits="3">+0,052</span> i <span class="n" data-src="results/probe/h1_h2.json#h2.per_seed.2.delta" data-digits="3">+0,052</span>; najniższa dolna granica przedziału to <span class="n" data-src="results/probe/h1_h2.json#h2.per_seed.0.ci_low" data-digits="3">+0,038</span>. Etykieta: <span class="etyk">praktycznie istotne</span>. Najwięcej informacji jest we wczesnych i środkowych warstwach (2–4), a w ostatnich trochę spada. To częsty obraz w modelach językowych: ostatnie warstwy specjalizują się w przewidywaniu następnej litery.</p>
+
+  <h3>Model kontra proste cechy</h3>
+  <div class="tabela"><table>
+    <thead><tr><th>Metoda</th><th class="l">AUC [CI 95%]</th></tr></thead>
+    <tbody>
+      <tr><td>k-mery</td><td class="l"><span class="n" data-src="results/probe/h1_h2.json#baselines.baseline_kmer.auc" data-digits="3">0,584</span> [<span class="n" data-src="results/probe/h1_h2.json#baselines.baseline_kmer.ci.0" data-digits="3">0,572</span>; <span class="n" data-src="results/probe/h1_h2.json#baselines.baseline_kmer.ci.1" data-digits="3">0,596</span>]</td></tr>
+      <tr><td>trinukleotyd</td><td class="l"><span class="n" data-src="results/probe/h1_h2.json#baselines.baseline_trinuc.auc" data-digits="3">0,582</span> [<span class="n" data-src="results/probe/h1_h2.json#baselines.baseline_trinuc.ci.0" data-digits="3">0,573</span>; <span class="n" data-src="results/probe/h1_h2.json#baselines.baseline_trinuc.ci.1" data-digits="3">0,593</span>]</td></tr>
+      <tr><td>planka „gen” (bez DNA)</td><td class="l"><span class="n" data-src="docs/dziennik.md">0,564</span></td></tr>
+      <tr><td><b>pre, warstwa 2</b> (średnia 3 ziaren)</td><td class="l"><span class="n" data-src="results/probe/layer_selection.json#pre.mean_auc" data-digits="3">0,558</span></td></tr>
+      <tr><td>rand, najlepsza warstwa</td><td class="l"><span class="n" data-src="results/probe/layer_selection.json#rand_own_best.mean_auc" data-digits="3">0,541</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>Model po treningu przegrywa z trinukleotydem o <span class="n" data-src="results/probe/h1_h2.json#h2.secondary_vs_trinuc.delta" data-digits="3">−0,025</span> [<span class="n" data-src="results/probe/h1_h2.json#h2.secondary_vs_trinuc.ci_low" data-digits="3">−0,038</span>; <span class="n" data-src="results/probe/h1_h2.json#h2.secondary_vs_trinuc.ci_high" data-digits="3">−0,012</span>]: <span class="etyk neg">praktycznie istotne (ujemne)</span>. Nie przekracza też planki „gen”, czyli wyniku, który nie patrzy na DNA w ogóle. Wniosek: <b>na S_main nie widać sygnału z sekwencji ponad trywialne cechy</b>.</p>
+  <p>Dlaczego to możliwe, skoro model „widzi więcej”? Sonda dostaje 256 liczb uśrednionej reakcji modelu, a trinukleotyd dokładnie tę informację, która najbardziej się liczy (jaka zamiana, jacy sąsiedzi), w czystej postaci. Model mógł tę informację „rozmyć” wśród wielu innych rzeczy, których nauczył się do przewidywania liter. To zgodne z literaturą: małe modele uczone tylko na DNA słabo przewidują skutki mutacji missense, bo o groźności decyduje głównie białko, a nie sąsiednie litery.</p>
+
+  <h3>Zero-shot LLR poniżej 0,5</h3>
+  <p>Bez żadnej sondy wynik −LLR daje AUC <span class="n" data-src="results/probe/h1_h2.json#llr.summary.pre.site.mean" data-digits="3">0,465</span> (w miejscu mutacji) i <span class="n" data-src="results/probe/h1_h2.json#llr.summary.pre.seq.mean" data-digits="3">0,467</span> (całe okno) dla modeli po treningu; dla losowych <span class="n" data-src="results/probe/h1_h2.json#llr.summary.rand.site.mean" data-digits="3">0,487</span> i <span class="n" data-src="results/probe/h1_h2.json#llr.summary.rand.seq.mean" data-digits="3">0,485</span>. Przedziały dla modeli pre leżą całe poniżej 0,5 (np. [<span class="n" data-src="results/probe/h1_h2.json#llr.pre_s0.site.ci_low" data-digits="3">0,456</span>; <span class="n" data-src="results/probe/h1_h2.json#llr.pre_s0.site.ci_high" data-digits="3">0,474</span>] dla pre_s0). Czyli model po treningu <b>średnio uważa mutacje chorobotwórcze za bardziej prawdopodobne</b> niż łagodne, odwrotnie niż zakładaliśmy.</p>
+  <p>Kierunku <b>nie odwracamy</b>. Został ustalony przed wynikami, a odwrócenie go po obejrzeniu danych byłoby malowaniem tarczy wokół strzału (rozdział 9). Wyjaśnienie, np. różny skład typów zamian liter w B i P, to hipoteza do sprawdzenia później, opisana jako analiza eksploracyjna.</p>
+
+  <h3>Co dalej: prerejestracja i otwarte pytanie</h3>
+  <p>Reguła z planu wybrała do testu na T: <b>warstwę <span class="n" data-src="results/probe/h1_h2.json#layer_selection.pre.layer" data-digits="0">2</span>, pooling down, C = <span class="n" data-src="results/probe/h1_h2.json#layer_selection.pre.C" data-digits="0">1</span></b>. Komparatorem jest model losowy na swojej najlepszej warstwie (warstwa <span class="n" data-src="results/probe/h1_h2.json#layer_selection.rand_own_best.layer" data-digits="0">1</span>, C = <span class="n" data-src="results/probe/h1_h2.json#layer_selection.rand_own_best.C" data-digits="2">0,01</span>). Zapiszemy to w <code>results/prereg.json</code> razem z tagiem <code>prereg</code>.</p>
+  <p>Przed prerejestracją zespół musi rozstrzygnąć jedno pytanie. Geny zbioru T to w większości dobrze znane „geny chorób”, dla których już w 2023 roku było wiele ocenionych wariantów. Prosta reguła „jaka część znanych wariantów tego genu jest P” (<b>prior genu</b>) używa tylko wiedzy z 2023 roku i prawdopodobnie będzie na T dużo silniejsza niż nasz model. Czy dodać ją do porównań? I czy mierzyć, co model wnosi <b>ponad</b> wiedzę o genie, np. AUC wewnątrz genów? Te decyzje trzeba podjąć przed otwarciem plomby, bo dodanie ich później byłoby już analizą „po fakcie”.</p>
+
+  <div class="najwazniejsze">Pretraining daje mały, powtarzalny zysk (ok. +0,018 AUC na trzech ziarnach), ale reprezentacje modelu przewidują groźność mutacji missense gorzej niż proste cechy sąsiedztwa liter. To uczciwy wynik ujemny, uzyskany zaplanowaną z góry metodą.</div>
+
+  <div class="u-nas"><span class="etykieta">Jak to jest u nas</span>
+    <p>Wszystkie liczby z tego rozdziału pochodzą z <code>results/probe/h1_h2.json</code> i <code>results/probe/layer_selection.json</code>, które zapisuje <code>scripts/07b_layers_s.py</code>. Pełna tabela 86 sond: <code>results/tables/T2_probe.csv</code>; rysunek: <code>results/figures/F1_layers.png</code>. Opis i interpretacja z datami: <code>docs/dziennik.md</code> (2026-11-15), TECHNICAL §14.3–14.4.</p>
+  </div>
+</section>
+<!-- =============================== 11. SŁOWNICZEK =============================== -->
+<section id="slowniczek" class="rozdzial">
+  <header><span class="nr">Rozdział 11</span><h2>Słowniczek</h2><span class="czas">do sprawdzania w razie potrzeby</span></header>
+  <p>Wszystkie terminy z TECHNICAL §19 plus te, które pojawiają się na tej stronie. Odnośnik prowadzi do rozdziału, w którym termin jest omówiony.</p>
+  <dl class="slowa">
+    <dt>AdamW</dt><dd>Sposób robienia kroków uczenia: dopasowuje wielkość kroku do każdego parametru i lekko ściąga wagi do zera. <a href="#model-jezykowy">Rozdz. 6</a></dd>
+    <dt>aminokwas</dt><dd>Jeden z 20 „klocków”, z których zbudowane jest białko; każdy kodon oznacza jeden aminokwas lub STOP. <a href="#dna">Rozdz. 1</a></dd>
+    <dt>AUC wewnątrz genów</dt><dd>AUC liczone tylko w obrębie genów z obiema klasami; mierzy, co model wnosi ponad wiedzę „który to gen”. Propozycja do decyzji zespołu. <a href="#wyniki">Rozdz. 10</a></dd>
+    <dt>B / P</dt><dd>Benign (łagodny) / pathogenic (chorobotwórczy), u nas łącznie z „likely”; etykiety 0 i 1. <a href="#klinika">Rozdz. 2</a></dd>
+    <dt>bit</dt><dd>Jednostka informacji: jedna odpowiedź „tak/nie”. Zgadnięcie jednej z 4 liter to 2 bity. <a href="#prawdopodobienstwo">Rozdz. 3</a></dd>
+    <dt>bootstrap</dt><dd>Wielokrotne losowanie ze zwracaniem z posiadanych danych (u nas: całych genów), żeby oszacować, jak bardzo wynik mógłby się zmienić. <a href="#statystyka">Rozdz. 8</a></dd>
+    <dt>C (siła regularyzacji)</dt><dd>Parametr regresji logistycznej: małe C = silna kara za duże wagi, duże C = słaba. Wybierany w wewnętrznej walidacji krzyżowej. <a href="#ml">Rozdz. 4</a></dd>
+    <dt>checkpoint</dt><dd>Zapisany stan modelu w trakcie treningu; pozwala wznowić trening albo wrócić do modelu. <a href="#model-jezykowy">Rozdz. 6</a></dd>
+    <dt>CI 95% (przedział ufności)</dt><dd>Zakres, w którym wynik prawie na pewno by się znalazł, gdybyśmy powtórzyli badanie na innych genach; u nas z percentyli 2,5 i 97,5 bootstrapu. <a href="#statystyka">Rozdz. 8</a></dd>
+    <dt>ClinVar</dt><dd>Publiczna baza NCBI z ocenami wariantów zgłaszanymi przez laboratoria. <a href="#klinika">Rozdz. 2</a></dd>
+    <dt>czułość / swoistość</dt><dd>Odsetek prawdziwych P, które model znalazł / odsetek prawdziwych B, które poprawnie przepuścił. <a href="#metryki">Rozdz. 5</a></dd>
+    <dt>Δ ALT − REF</dt><dd>Różnica stanów ukrytych modelu dla okna z mutacją i bez niej; nasze główne cechy. <a href="#metoda">Rozdz. 7</a></dd>
+    <dt>fold</dt><dd>Jedna z 5 części danych w walidacji krzyżowej; u nas każdy gen leży w całości w jednym foldzie. <a href="#ml">Rozdz. 4</a></dd>
+    <dt>gen, genom</dt><dd>Gen to „przepis” na białko; genom to całe DNA organizmu (u człowieka ok. 3 mld liter). <a href="#dna">Rozdz. 1</a></dd>
+    <dt>germline</dt><dd>Wariant dziedziczny, obecny we wszystkich komórkach, w odróżnieniu od somatycznego (np. w guzie). <a href="#dna">Rozdz. 1</a></dd>
+    <dt>GRCh38</dt><dd>Aktualny genom referencyjny, czyli wzorcowy zapis DNA człowieka. <a href="#dna">Rozdz. 1</a></dd>
+    <dt>H1, H2, H3</dt><dd>Nasze hipotezy: pretraining pomaga; warstwy się różnią; model przewiduje reklasyfikację VUS (AUC &gt; 0,5 na T). <a href="#uczciwosc">Rozdz. 9</a></dd>
+    <dt>jednoczesny CI, korekta Holma</dt><dd>Sposoby uwzględnienia, że robimy wiele testów naraz, więc łatwiej o fałszywy alarm. <a href="#statystyka">Rozdz. 8</a></dd>
+    <dt>k-mer</dt><dd>Fragment DNA długości k, np. 3-mer „ACG”; dla k = 3 jest 64 możliwych. <a href="#metoda">Rozdz. 7</a></dd>
+    <dt>kodon</dt><dd>Trzy kolejne litery genu, które oznaczają jeden aminokwas albo STOP. <a href="#dna">Rozdz. 1</a></dd>
+    <dt>LLR</dt><dd>Log-iloraz prawdopodobieństw: o ile model „bardziej oczekuje” litery ALT niż REF; ujemny = mutacja „dziwna” dla modelu. <a href="#prawdopodobienstwo">Rozdz. 3</a></dd>
+    <dt>macierz pomyłek</dt><dd>Tabela 2 × 2: ile P i B model nazwał poprawnie, a ile pomylił, przy danym progu. <a href="#metryki">Rozdz. 5</a></dd>
+    <dt>macro-F1</dt><dd>Średnia F1 obu klas; nie faworyzuje klasy liczniejszej. Wymaga progu. <a href="#metryki">Rozdz. 5</a></dd>
+    <dt>missense</dt><dd>Zamiana litery w części kodującej genu, która zmienia jeden aminokwas w białku. <a href="#dna">Rozdz. 1</a></dd>
+    <dt>model losowy (rand)</dt><dd>Ta sama architektura bez żadnego kroku uczenia; kontrola pokazująca, co daje sama budowa sieci. <a href="#model-jezykowy">Rozdz. 6</a></dd>
+    <dt>MPS</dt><dd>Akcelerator GPU w komputerach Apple, obsługiwany przez PyTorch; na nim trenowaliśmy. <a href="#model-jezykowy">Rozdz. 6</a></dd>
+    <dt>odwrotny komplement</dt><dd>Sekwencja drugiej nici DNA: A↔T, C↔G, w odwrotnej kolejności. <a href="#dna">Rozdz. 1</a></dd>
+    <dt>OOF</dt><dd>Predykcje out-of-fold: każdy wariant oceniony przez sondę, która go nie widziała w treningu. <a href="#ml">Rozdz. 4</a></dd>
+    <dt>osadzenie (embedding)</dt><dd>Wektor liczb przypisany literze (i pozycji), od którego zaczyna się przetwarzanie w modelu; warstwa 0. <a href="#model-jezykowy">Rozdz. 6</a></dd>
+    <dt>perpleksja</dt><dd>e<sup>strata</sup>: między iloma literami model średnio się waha (4 = zgadywanie). <a href="#prawdopodobienstwo">Rozdz. 3</a></dd>
+    <dt>plomba</dt><dd>Zabezpieczenie etykiet zbioru T z 2026 roku do czasu zapisania predykcji: osobny katalog, skrót SHA-256, test dostępu. <a href="#uczciwosc">Rozdz. 9</a></dd>
+    <dt>pooling (down / site)</dt><dd>Ściśnięcie Δ z wielu pozycji do jednego wektora: średnia od mutacji do końca okna (down) albo tylko pozycja mutacji (site). <a href="#metoda">Rozdz. 7</a></dd>
+    <dt>PR-AUC</dt><dd>Pole pod krzywą precyzja–czułość; ważne przy niezrównoważonych klasach, losowo równe udziałowi P. <a href="#metryki">Rozdz. 5</a></dd>
+    <dt>prerejestracja</dt><dd>Zapisanie decyzji analitycznych przed zobaczeniem wyników testu; u nas <code>results/prereg.json</code> z tagiem Git. <a href="#uczciwosc">Rozdz. 9</a></dd>
+    <dt>pretraining</dt><dd>Wstępna nauka na samym DNA (przewidywanie następnej litery), bez żadnych etykiet. <a href="#model-jezykowy">Rozdz. 6</a></dd>
+    <dt>prior genu</dt><dd>Wynik oparty tylko na tym, jaka część znanych wariantów genu jest P; bez patrzenia na mutację. <a href="#wyniki">Rozdz. 10</a></dd>
+    <dt>probing (sondowanie)</dt><dd>Sprawdzanie prostym klasyfikatorem, jaka informacja jest w reprezentacji danej warstwy. <a href="#metoda">Rozdz. 7</a></dd>
+    <dt>próg</dt><dd>Wartość wyniku, od której model mówi „P”; zmienia czułość i swoistość, ale nie AUC. <a href="#metryki">Rozdz. 5</a></dd>
+    <dt>przeciek danych (data leakage)</dt><dd>Sytuacja, w której informacja z danych testowych trafia do treningu i sztucznie zawyża wynik. <a href="#ml">Rozdz. 4</a></dd>
+    <dt>przyczynowość (causal)</dt><dd>Pozycja t widzi tylko pozycje wcześniejsze i siebie; wymusza to maska przyczynowa. <a href="#model-jezykowy">Rozdz. 6</a></dd>
+    <dt>REF / ALT</dt><dd>Litera w genomie wzorcowym / litera po mutacji. <a href="#dna">Rozdz. 1</a></dd>
+    <dt>regresja logistyczna</dt><dd>Najprostszy model liniowy rozdzielający dwie grupy: suma ważona cech przepuszczona przez sigmoidę. <a href="#ml">Rozdz. 4</a></dd>
+    <dt>reprezentacja / stan ukryty</dt><dd>Wektor liczb, którym model opisuje daną pozycję na danej warstwie. <a href="#model-jezykowy">Rozdz. 6</a></dd>
+    <dt>review status / gwiazdki</dt><dd>Poziom wiarygodności klasyfikacji w ClinVar (0–4); bierzemy co najmniej 1. <a href="#klinika">Rozdz. 2</a></dd>
+    <dt>ROC-AUC</dt><dd>Prawdopodobieństwo, że losowy wariant P dostanie wyższy wynik niż losowy B (0,5 = losowo, 1 = idealnie). Nasza główna metryka. <a href="#metryki">Rozdz. 5</a></dd>
+    <dt>seed (ziarno)</dt><dd>Liczba ustalająca losowość treningu; trenujemy 3 modele z ziarnami 0, 1, 2. <a href="#model-jezykowy">Rozdz. 6</a></dd>
+    <dt>sigmoida, softmax</dt><dd>Funkcje zamieniające liczby na prawdopodobieństwa: sigmoida dla jednej liczby (0–1), softmax dla kilku (sumują się do 1). <a href="#ml">Rozdz. 4</a></dd>
+    <dt>SNV</dt><dd>Wariant pojedynczego nukleotydu: zamiana jednej litery DNA. <a href="#dna">Rozdz. 1</a></dd>
+    <dt>strata (loss)</dt><dd>Średnie −ln prawdopodobieństwa, które model dał prawdziwej odpowiedzi; im mniej, tym lepiej. <a href="#prawdopodobienstwo">Rozdz. 3</a></dd>
+    <dt>strumień rezydualny</dt><dd>„Główny tor” danych w Transformerze, do którego każdy blok dodaje swoją poprawkę. <a href="#model-jezykowy">Rozdz. 6</a></dd>
+    <dt>test czasowy</dt><dd>Uczenie na wiedzy z 2023 roku i sprawdzanie na VUS rozstrzygniętych do 2026 roku (zbiór T). <a href="#uczciwosc">Rozdz. 9</a></dd>
+    <dt>test permutacyjny</dt><dd>Porównanie wyniku z wynikami przy losowo przemieszanych etykietach. <a href="#statystyka">Rozdz. 8</a></dd>
+    <dt>Transformer / GPT</dt><dd>Sieć neuronowa ucząca się zależności w sekwencji przez mechanizm uwagi; GPT przewiduje kolejny element. <a href="#model-jezykowy">Rozdz. 6</a></dd>
+    <dt>trinukleotyd</dt><dd>Baseline: litera przed mutacją, REF, ALT i litera po (192 cechy). <a href="#metoda">Rozdz. 7</a></dd>
+    <dt>uwaga (attention)</dt><dd>Mechanizm, którym każda pozycja zbiera informacje z innych (wcześniejszych) pozycji, ważąc je według dopasowania. <a href="#model-jezykowy">Rozdz. 6</a></dd>
+    <dt>VariationID</dt><dd>Stały identyfikator wariantu w ClinVar; łączy wydania 2023 i 2026. <a href="#klinika">Rozdz. 2</a></dd>
+    <dt>VUS</dt><dd>Wariant o niepewnym znaczeniu klinicznym. <a href="#klinika">Rozdz. 2</a></dd>
+    <dt>walidacja krzyżowa</dt><dd>Podział danych na foldy; każdy fold raz jest testem, a pozostałe treningiem. <a href="#ml">Rozdz. 4</a></dd>
+    <dt>wartość p</dt><dd>Jak często przy braku efektu zobaczylibyśmy wynik co najmniej tak skrajny; małe p ≠ duży efekt. <a href="#statystyka">Rozdz. 8</a></dd>
+    <dt>warstwa</dt><dd>Stan modelu po kolejnym bloku: 0 = osadzenie, 1–6 = po blokach 1–6. <a href="#model-jezykowy">Rozdz. 6</a></dd>
+    <dt>zero-shot</dt><dd>Wynik bez żadnego uczenia na etykietach, np. −LLR prosto z modelu językowego. <a href="#metoda">Rozdz. 7</a></dd>
+  </dl>
+</section>
+
+<!-- =============================== 12. PYTANIA JURY =============================== -->
+<section id="pytania" class="rozdzial">
+  <header><span class="nr">Rozdział 12</span><h2>Pytania jury</h2><span class="czas">powtórka przed finałem</span></header>
+  <p>Pytania, które jury może zadać, z krótkimi odpowiedziami. Najpierw spróbuj odpowiedzieć sam, potem rozwiń odpowiedź.</p>
+
+  <details class="pytanie"><summary>1. O co właściwie pytacie w tym projekcie?</summary><div>
+    <p>Czy sama sekwencja DNA wokół mutacji missense zawiera informację, dzięki której mały model językowy uczony tylko na genomie odróżnia warianty łagodne od chorobotwórczych, i czy przewiduje, jak zostaną przeklasyfikowane historyczne VUS. Nie budujemy najlepszego predyktora, tylko sprawdzamy, ile „wie” sam model DNA. <a href="#dna">Rozdz. 1</a>, <a href="#uczciwosc">Rozdz. 9</a></p></div></details>
+
+  <details class="pytanie"><summary>2. Po co model językowy, skoro istnieją CADD czy AlphaMissense?</summary><div>
+    <p>Tamte narzędzia korzystają z informacji o białkach, ewolucji i często z etykiet chorobowych. My celowo zabieramy modelowi wszystko poza DNA i etykietami, żeby zmierzyć wkład samej sekwencji. To pytanie badawcze, nie konkurs na najwyższe AUC. <a href="#klinika">Rozdz. 2</a></p></div></details>
+
+  <details class="pytanie"><summary>3. Dlaczego tylko warianty missense?</summary><div>
+    <p>To najtrudniejszy i najważniejszy przypadek: synonimiczne zwykle nic nie robią, nonsense zwykle szkodzą, a przy missense wynik zależy od tego, który aminokwas i gdzie się zmienił. Dodatkowo jeden typ mutacji daje czystsze porównanie. <a href="#dna">Rozdz. 1</a></p></div></details>
+
+  <details class="pytanie"><summary>4. Dlaczego AUC, a nie po prostu procent trafień?</summary><div>
+    <p>W naszych danych ok. 85% wariantów to B, więc model mówiący zawsze „B” miałby 85% trafień i zero pożytku. AUC mierzy, czy model porządkuje warianty P wyżej niż B, niezależnie od progu i proporcji klas. <a href="#metryki">Rozdz. 5</a></p></div></details>
+
+  <details class="pytanie"><summary>5. Skąd wiecie, że nie ma przecieku danych?</summary><div>
+    <p>Dzielimy dane po genach, więc żaden gen nie jest jednocześnie w treningu i teście; wybór C też odbywa się tylko na foldach treningowych. Geny zbioru T usunęliśmy z treningu w całości. Testy automatyczne sprawdzają brak wspólnych wariantów i genów, a testy mutacyjne potwierdzają, że wprowadzony celowo przeciek zostałby wykryty. <a href="#ml">Rozdz. 4</a>, <a href="#uczciwosc">Rozdz. 9</a></p></div></details>
+
+  <details class="pytanie"><summary>6. Czy pretraining na całym genomie to nie przeciek?</summary><div>
+    <p>Nie. Model widział tylko litery genomu referencyjnego, bez etykiet B/P i bez liter ALT. Uczył się przewidywać DNA, a nie groźność mutacji. To standardowe uczenie samonadzorowane. <a href="#uczciwosc">Rozdz. 9</a></p></div></details>
+
+  <details class="pytanie"><summary>7. Po co model z losowymi wagami?</summary><div>
+    <p>Bo nawet nieuczona sieć przekształca litery i sąsiedztwo tak, że sonda coś z tego odczyta. Porównanie z modelem losowym o tej samej budowie pokazuje, ile dodał sam trening na genomie (H1). <a href="#metoda">Rozdz. 7</a>, <a href="#model-jezykowy">Rozdz. 6</a></p></div></details>
+
+  <details class="pytanie"><summary>8. Dlaczego regresja logistyczna, a nie mocniejszy klasyfikator?</summary><div>
+    <p>Chcemy wiedzieć, czy informacja jest w reprezentacji modelu. Liniowa sonda może ją tylko odczytać, a silny klasyfikator mógłby sam „wymyślić” rozwiązanie i nie wiedzielibyśmy, czyja to zasługa. <a href="#ml">Rozdz. 4</a></p></div></details>
+
+  <details class="pytanie"><summary>9. Dlaczego bootstrap po genach, a nie po wariantach?</summary><div>
+    <p>Warianty z jednego genu są do siebie podobne i nie są niezależnymi pomiarami. Losowanie pojedynczych wariantów udawałoby, że mamy więcej informacji, i dawałoby za wąskie przedziały ufności. <a href="#statystyka">Rozdz. 8</a></p></div></details>
+
+  <details class="pytanie"><summary>10. Dlaczego trzy modele (seedy), a nie jeden?</summary><div>
+    <p>Wynik jednego treningu mógłby być szczęśliwym trafem losowania. Trzy niezależne treningi z różnymi ziarnami pokazują, że efekt się powtarza; ich rozrzut wliczamy do niepewności wyniku. <a href="#model-jezykowy">Rozdz. 6</a>, <a href="#statystyka">Rozdz. 8</a></p></div></details>
+
+  <details class="pytanie"><summary>11. Co znaczy „istotne, ale małe”?</summary><div>
+    <p>Przedział ufności różnicy leży cały powyżej zera, więc efekt raczej nie jest przypadkiem, ale sama różnica (ok. 0,018 AUC) jest mniejsza niż ustalony przed wynikami próg praktycznej ważności 0,02. <a href="#statystyka">Rozdz. 8</a>, <a href="#wyniki">Rozdz. 10</a></p></div></details>
+
+  <details class="pytanie"><summary>12. Model przegrywa z trinukleotydem. Czy projekt się nie udał?</summary><div>
+    <p>Projekt odpowiedział na pytanie, a odpowiedź brzmi „sama sekwencja w małym modelu daje mało”. To wynik ujemny uzyskany zaplanowaną z góry metodą, z kontrolami i trzema ziarnami, i jest tak samo wartościowy jak pozytywny, bo chroni innych przed tą samą ślepą uliczką. <a href="#wyniki">Rozdz. 10</a>, <a href="#uczciwosc">Rozdz. 9</a></p></div></details>
+
+  <details class="pytanie"><summary>13. Dlaczego LLR daje AUC poniżej 0,5 i czemu nie odwróciliście znaku?</summary><div>
+    <p>Model średnio uważa mutacje chorobotwórcze za bardziej prawdopodobne niż łagodne; przyczyny jeszcze nie znamy i badamy ją jako hipotezę eksploracyjną. Kierunek ustaliliśmy przed wynikami; odwrócenie go po obejrzeniu danych byłoby dopasowywaniem analizy do wyniku. <a href="#wyniki">Rozdz. 10</a></p></div></details>
+
+  <details class="pytanie"><summary>14. Co to jest warstwa i dlaczego sprawdzacie wszystkie?</summary><div>
+    <p>Warstwa to stan modelu po kolejnym bloku obliczeń. Różne warstwy przechowują różne informacje, więc nie wiedzieliśmy z góry, gdzie będzie najwięcej sygnału; najlepszą (z regułą zapisaną przed wynikami) zapisujemy do testu na T, a wszystkie 6 porównujemy z poprawką na wiele testów. <a href="#model-jezykowy">Rozdz. 6</a>, <a href="#statystyka">Rozdz. 8</a></p></div></details>
+
+  <details class="pytanie"><summary>15. Wybraliście najlepszą warstwę na tych samych danych. Czy to nie zawyża wyniku?</summary><div>
+    <p>Trochę tak i piszemy o tym otwarcie. Dlatego decydujący jest test na zbiorze T: warstwa zostanie zapisana w prerejestracji, zanim zobaczymy etykiety T. <a href="#wyniki">Rozdz. 10</a>, <a href="#uczciwosc">Rozdz. 9</a></p></div></details>
+
+  <details class="pytanie"><summary>16. Co to jest prerejestracja i jak możecie udowodnić, że jej nie zmieniliście?</summary><div>
+    <p>To zapisanie decyzji (warstwa, pooling, C, metryki, porównania) przed zobaczeniem wyników testu. Plik jest w Git z tagiem i datą; każda późniejsza zmiana byłaby widoczna w historii. <a href="#uczciwosc">Rozdz. 9</a></p></div></details>
+
+  <details class="pytanie"><summary>17. Dlaczego w S_main jest tak mało wariantów chorobotwórczych?</summary><div>
+    <p>Usunęliśmy z treningu geny zbioru T, a to w większości dobrze znane geny chorób z wieloma wariantami P. Zostało ok. 5,6 wariantu B na 1 P. Dlatego używamy AUC i wag klas. <a href="#klinika">Rozdz. 2</a>, <a href="#ml">Rozdz. 4</a></p></div></details>
+
+  <details class="pytanie"><summary>18. Czy wasz model może pomóc lekarzowi postawić diagnozę?</summary><div>
+    <p>Nie. Nawet dobre narzędzia obliczeniowe są w wytycznych tylko słabą wskazówką. Nasz model służy do odpowiedzi na pytanie badawcze, a jego obecna skuteczność jest daleka od użyteczności klinicznej. <a href="#klinika">Rozdz. 2</a></p></div></details>
+
+  <details class="pytanie"><summary>19. Jak korzystaliście z AI?</summary><div>
+    <p>Kod pisał asystent AI (Claude Code), a każdą zmianę przeglądała druga osoba z zespołu, która musiała umieć ją wyjaśnić. Każde użycie AI jest zapisane w dzienniku projektu, a asystent miał twardy zakaz otwierania zaplombowanych etykiet. <a href="#uczciwosc">Rozdz. 9</a></p></div></details>
+</section>
+
+<footer>
+  Wyrocznia DNA · materiał wewnętrzny zespołu · źródła: TECHNICAL.md, <code>docs/dziennik.md</code>, <code>results/</code>. Liczby z wyników są sprawdzane automatycznie testem <code>tests/test_docs_teoria.py</code>. Strona nie zawiera żadnych wyników zbioru testowego T.
+</footer>
+</main>
+</div>
+
+<script>
+/* Demonstracje (czysty JS, bez bibliotek). Bez JavaScriptu strona pozostaje kompletna:
+   każda demonstracja ma statyczny opis (.demo-opis), a wykres F1 ma tabelę z liczbami. */
+document.documentElement.classList.add("js");
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function txt(parent, x, y, s, attrs) {
+    var t = el("text", Object.assign({ x: x, y: y }, attrs || {}), parent);
+    t.textContent = s;
+    return t;
+  }
+  function fmt(x, d) { return x.toFixed(d === undefined ? 2 : d).replace(".", ",").replace("-", "−"); }
+  // AUC jako odsetek par (P, B), w których P ma wyższy wynik (remis = pół punktu)
+  function auc(items) {
+    var P = items.filter(function (v) { return v[0] === 1; }), B = items.filter(function (v) { return v[0] === 0; });
+    if (!P.length || !B.length) return null;
+    var s = 0;
+    P.forEach(function (p) { B.forEach(function (b) { s += p[1] > b[1] ? 1 : p[1] === b[1] ? 0.5 : 0; }); });
+    return s / (P.length * B.length);
+  }
+
+  /* ---- Demonstracja 1: próg → macierz pomyłek → punkt na krzywej ROC ---- */
+  var roc = document.getElementById("demo-roc");
+  if (roc) {
+    var data = [[1,.92],[1,.81],[1,.74],[1,.63],[1,.48],[1,.35],
+                [0,.85],[0,.66],[0,.55],[0,.44],[0,.41],[0,.37],[0,.30],[0,.26],[0,.22],[0,.18],[0,.15],[0,.12],[0,.08],[0,.05]];
+    var nP = 6, nB = 14;
+    var slider = document.getElementById("roc-prog");
+    var line = document.getElementById("roc-os"), curve = document.getElementById("roc-krzywa");
+    // oś wyników: kropki wariantów
+    data.forEach(function (d, i) {
+      var x = 20 + d[1] * 560, y = d[0] ? 30 : 62;
+      el("circle", { cx: x, cy: y, r: 7, fill: d[0] ? "var(--P)" : "var(--B)", "fill-opacity": 0.85 }, line);
+    });
+    txt(line, 20, 92, "wynik modelu: 0", { "class": "dim" });
+    txt(line, 580, 92, "1", { "class": "dim", "text-anchor": "end" });
+    txt(line, 590, 34, "P", { fill: "var(--P)" }); txt(line, 590, 66, "B", { fill: "var(--B)" });
+    var thrLine = el("line", { x1: 0, y1: 14, x2: 0, y2: 78, stroke: "var(--fg)", "stroke-width": 2, "stroke-dasharray": "4 3" }, line);
+    // krzywa ROC
+    var pts = [], ths = data.map(function (d) { return d[1]; }).concat([1.01, -0.01]).sort(function (a, b) { return b - a; });
+    ths.forEach(function (t) {
+      var tp = 0, fp = 0;
+      data.forEach(function (d) { if (d[1] >= t) { if (d[0]) tp++; else fp++; } });
+      pts.push([fp / nB, tp / nP]);
+    });
+    var X = function (v) { return 40 + v * 220; }, Y = function (v) { return 240 - v * 220; };
+    for (var g = 0; g <= 4; g++) {
+      el("line", { x1: X(g / 4), y1: Y(0), x2: X(g / 4), y2: Y(1), stroke: "var(--line)" }, curve);
+      el("line", { x1: X(0), y1: Y(g / 4), x2: X(1), y2: Y(g / 4), stroke: "var(--line)" }, curve);
+    }
+    el("line", { x1: X(0), y1: Y(0), x2: X(1), y2: Y(1), stroke: "var(--muted)", "stroke-dasharray": "5 4" }, curve);
+    var poly = "M" + pts.map(function (p) { return X(p[0]) + "," + Y(p[1]); }).join(" L");
+    el("path", { d: poly + " L" + X(1) + "," + Y(0) + " L" + X(0) + "," + Y(0) + "Z", fill: "var(--accent-soft)" }, curve);
+    el("path", { d: poly, fill: "none", stroke: "var(--accent)", "stroke-width": 2.5 }, curve);
+    txt(curve, X(0.5), 270, "1 − swoistość (odsetek B nazwanych „P”)", { "text-anchor": "middle", "class": "dim", "font-size": 11 });
+    var yl = txt(curve, 14, Y(0.5), "czułość (odsetek P znalezionych)", { "text-anchor": "middle", "class": "dim", "font-size": 11 });
+    yl.setAttribute("transform", "rotate(-90 14 " + Y(0.5) + ")");
+    txt(curve, X(0.62), Y(0.18), "AUC = " + fmt(auc(data)), { "font-weight": 700 });
+    var dot = el("circle", { r: 7, fill: "var(--fg)", stroke: "var(--surface)", "stroke-width": 2 }, curve);
+    function update() {
+      var t = slider.value / 100, tp = 0, fp = 0;
+      data.forEach(function (d) { if (d[1] >= t) { if (d[0]) tp++; else fp++; } });
+      var fn = nP - tp, tn = nB - fp;
+      thrLine.setAttribute("x1", 20 + t * 560); thrLine.setAttribute("x2", 20 + t * 560);
+      dot.setAttribute("cx", X(fp / nB)); dot.setAttribute("cy", Y(tp / nP));
+      document.getElementById("roc-t").textContent = fmt(t);
+      document.getElementById("roc-tp").textContent = tp; document.getElementById("roc-fn").textContent = fn;
+      document.getElementById("roc-fp").textContent = fp; document.getElementById("roc-tn").textContent = tn;
+      document.getElementById("roc-czul").textContent = fmt(tp / nP);
+      document.getElementById("roc-swoi").textContent = fmt(tn / nB);
+      document.getElementById("roc-traf").textContent = fmt((tp + tn) / 20);
+    }
+    slider.addEventListener("input", update);
+    update();
+  }
+
+  /* ---- Demonstracja 2: bootstrap po genach ---- */
+  var boot = document.getElementById("demo-boot");
+  if (boot) {
+    var GENY = [["A",[[0,.35],[1,.5],[1,.78],[0,.38],[1,.66],[1,.5],[0,.54]]],["B",[[1,.37],[1,.5],[1,.56],[1,.5],[1,.46]]],
+      ["C",[[1,.54],[1,.5],[1,.5],[1,.7],[1,.58],[0,.44],[0,.44]]],["D",[[0,.25],[0,.47],[0,.09]]],
+      ["E",[[1,.73],[0,.57],[0,.41],[0,.43],[1,.51],[0,.47]]],["F",[[0,.46],[0,.32],[0,.55],[0,.64],[0,.51],[0,.74],[0,.52]]],
+      ["G",[[0,.27],[0,.35],[0,.48]]],["H",[[1,.79],[1,.73],[1,.7],[1,.42],[1,.55],[1,.93],[1,.59]]],
+      ["I",[[0,.45],[0,.54],[0,.47],[0,.35]]],["J",[[0,.34],[0,.25],[0,.08],[0,.36],[0,.42],[0,.41]]]];
+    var all = [].concat.apply([], GENY.map(function (g) { return g[1]; }));
+    var full = auc(all), results = [];
+    var seed = 20261115;
+    function rnd() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+    var chips = document.getElementById("boot-geny"), hist = document.getElementById("boot-hist");
+    function once(show) {
+      var counts = GENY.map(function () { return 0; }), items = [];
+      for (var i = 0; i < GENY.length; i++) { var k = Math.floor(rnd() * GENY.length); counts[k]++; items = items.concat(GENY[k][1]); }
+      var a = auc(items);
+      if (a !== null) results.push(a);
+      if (show) {
+        chips.innerHTML = "";
+        GENY.forEach(function (g, i) {
+          var s = document.createElement("span");
+          s.textContent = "gen " + g[0] + (counts[i] > 1 ? " ×" + counts[i] : "");
+          s.className = counts[i] === 0 ? "brak" : counts[i] > 1 ? "x2" : "";
+          chips.appendChild(s);
+        });
+        document.getElementById("boot-ost").textContent = a === null ? "pominięte (jedna klasa)" : fmt(a);
+      }
+    }
+    function draw() {
+      while (hist.firstChild) hist.removeChild(hist.firstChild);
+      var bins = 20, lo = 0.4, hi = 1.0, c = new Array(bins).fill(0);
+      results.forEach(function (a) { c[Math.min(bins - 1, Math.floor((a - lo) / (hi - lo) * bins))]++; });
+      var mx = Math.max.apply(null, c.concat([1]));
+      for (var i = 0; i < bins; i++) {
+        var h = c[i] / mx * 110;
+        el("rect", { x: 30 + i * 27, y: 130 - h, width: 24, height: h, fill: "var(--accent)" }, hist);
+      }
+      [0.4, 0.6, 0.8, 1.0].forEach(function (v) { txt(hist, 30 + (v - lo) / (hi - lo) * 540, 150, fmt(v, 1), { "text-anchor": "middle", "class": "dim" }); });
+      var fx = 30 + (full - lo) / (hi - lo) * 540;
+      el("line", { x1: fx, y1: 10, x2: fx, y2: 132, stroke: "var(--P)", "stroke-width": 2 }, hist);
+      txt(hist, fx + 4, 20, "pełne dane " + fmt(full), { fill: "var(--P)" });
+      document.getElementById("boot-n").textContent = results.length;
+      var ci = document.getElementById("boot-ci");
+      if (results.length >= 40) {
+        var s = results.slice().sort(function (a, b) { return a - b; });
+        var q = function (p) { return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
+        ci.textContent = "[" + fmt(q(0.025)) + "; " + fmt(q(0.975)) + "]";
+      } else { ci.textContent = "losuj co najmniej 40 razy"; }
+    }
+    document.getElementById("boot-1").addEventListener("click", function () { once(true); draw(); });
+    document.getElementById("boot-100").addEventListener("click", function () { for (var i = 0; i < 99; i++) once(false); once(true); draw(); });
+    document.getElementById("boot-0").addEventListener("click", function () { results = []; chips.innerHTML = ""; document.getElementById("boot-ost").textContent = "–"; draw(); });
+    draw();
+  }
+
+  /* ---- Demonstracja 3: maska przyczynowa ---- */
+  var maska = document.getElementById("demo-maska");
+  if (maska) {
+    var tab = maska.querySelector("table.maska"), zmiana = -1;
+    var rows = tab.querySelectorAll("tbody tr");
+    function pokaz(r) {
+      rows.forEach(function (tr, i) {
+        tr.querySelectorAll("td").forEach(function (td, j) { td.classList.toggle("on", i === r && j <= r); });
+      });
+      document.getElementById("maska-info").textContent = r < 0 ? "" :
+        "Pozycja " + (r + 1) + " widzi pozycje 1–" + (r + 1) + ". Pozycje " + (r + 2 <= 8 ? (r + 2) + "–8" : "—") + " są dla niej zakryte.";
+    }
+    rows.forEach(function (tr, i) {
+      tr.addEventListener("mouseenter", function () { pokaz(i); });
+      tr.addEventListener("click", function () { pokaz(i); });
+    });
+    document.getElementById("maska-mut").addEventListener("click", function () {
+      zmiana = zmiana < 0 ? 3 : -1;
+      var heads = tab.querySelectorAll("thead th");
+      heads.forEach(function (th, j) { th.classList.toggle("zm", j - 1 === zmiana); });
+      rows.forEach(function (tr, i) { tr.querySelector("th").classList.toggle("zm", zmiana >= 0 && i >= zmiana); });
+      heads[4].textContent = zmiana < 0 ? "T" : "A";
+      document.getElementById("maska-mut-info").textContent = zmiana < 0 ? "" :
+        "Litera 4 zmieniona z T na A. Zmienić się mogą tylko stany pozycji 4–8 (zaznaczone). Stany 1–3 są identyczne jak przed mutacją, więc ich Δ = 0.";
+    });
+  }
+
+  /* ---- Wykres F1 z tabeli (liczby w tabeli są sprawdzane testem) ---- */
+  var f1 = document.getElementById("f1-wykres");
+  if (f1) {
+    var tr = document.querySelectorAll("#f1-tabela tbody tr"), pre = [], rnd2 = [];
+    var num = function (s) { return parseFloat(s.replace(",", ".").replace("−", "-")); };
+    tr.forEach(function (r) { pre.push(num(r.querySelector("[data-kol=pre]").textContent)); rnd2.push(num(r.querySelector("[data-kol=rand]").textContent)); });
+    var lo2 = 0.50, hi2 = 0.60;
+    var X2 = function (l) { return 70 + l * 85; }, Y2 = function (v) { return 230 - (v - lo2) / (hi2 - lo2) * 200; };
+    for (var v = 0.50; v <= 0.6001; v += 0.02) {
+      el("line", { x1: X2(0) - 10, y1: Y2(v), x2: X2(6) + 10, y2: Y2(v), stroke: "var(--line)" }, f1);
+      txt(f1, X2(0) - 16, Y2(v) + 4, fmt(v, 2), { "text-anchor": "end", "class": "dim", "font-size": 11 });
+    }
+    var refs = [["trinukleotyd", "f1-trinuc", "var(--nG)"], ["planka „gen”", "f1-gen", "var(--muted)"]];
+    refs.forEach(function (r) {
+      var e = document.getElementById(r[1]); if (!e) return;
+      var y = Y2(num(e.textContent));
+      el("line", { x1: X2(0) - 10, y1: y, x2: X2(6) + 10, y2: y, stroke: r[2], "stroke-dasharray": "6 4", "stroke-width": 1.5 }, f1);
+      txt(f1, X2(6) + 12, y + 4, r[0], { fill: r[2], "font-size": 11 });
+    });
+    [[pre, "var(--accent)", "pre"], [rnd2, "var(--muted)", "rand"]].forEach(function (s) {
+      el("path", { d: "M" + s[0].map(function (v, l) { return X2(l) + "," + Y2(v); }).join(" L"), fill: "none", stroke: s[1], "stroke-width": 2.5 }, f1);
+      s[0].forEach(function (v, l) { el("circle", { cx: X2(l), cy: Y2(v), r: 4.5, fill: s[1] }, f1); });
+      txt(f1, X2(6) + 12, Y2(s[0][6]) + (s[2] === "pre" ? -2 : 12), s[2], { fill: s[1], "font-weight": 700 });
+    });
+    for (var l = 0; l <= 6; l++) txt(f1, X2(l), 254, "L" + l, { "text-anchor": "middle", "class": "dim" });
+  }
+})();
+</script>
+</body>
+</html>

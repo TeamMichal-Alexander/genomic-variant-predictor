@@ -937,3 +937,33 @@ funkcji `metrics.py`; uruchomienie i opis wyników wg planu.
 Wszystkie pliki OOF (86, ≈ 55 MB), `run_state.json` i `07b_run.log` zacommitowane zgodnie z TECHNICAL §3
 (jak OOF baseline'ów w `7ed43ff`) — każdą liczbę z raportu da się odtworzyć z repozytorium bez
 ponownego liczenia sond.
+
+## 2026-11-16 — Strona z teorią projektu (OpenSpec `docs-teoria`)
+
+**Zrobiono:** `docs/teoria.html` — jeden samodzielny plik HTML (offline, bez bibliotek, jasny i ciemny
+motyw) z teorią potrzebną do zrozumienia i obrony projektu, od poziomu ucznia bez przygotowania:
+12 rozdziałów (DNA → ClinVar → prawdopodobieństwo i logarytmy → uczenie maszynowe → metryki/AUC →
+model językowy → nasza metoda → statystyka → uczciwość badania → wyniki S_main → słowniczek →
+19 pytań jury). Każdy rozdział: „Intuicja” na początku, „Jak to jest u nas” (odwołanie do TECHNICAL,
+`src/`, `results/`) na końcu. Trzy demonstracje w czystym JS na danych wymyślonych (próg → ROC,
+bootstrap po genach, maska przyczynowa), każda ze statycznym opisem. Wykres F1 rysowany z tabeli.
+
+**Zgodność liczb:** 80 liczb z wyników ma atrybut `data-src` (plik#klucz); `tests/test_docs_teoria.py`
+porównuje je z `results/probe/h1_h2.json`, `layer_selection.json`, `summary.csv`, `T1_data.csv`
+(z dokładnością do pokazanego zaokrąglenia), a liczby spoza `results/` (strata z
+`checkpoints/README.md`, planka „gen” z dziennika) — dosłownie z dokumentem. Test zabrania źródeł
+`results/timetest/`. Sprawdzone: celowa zmiana jednej liczby (−0,025 → −0,026) daje czerwony test.
+Strona nie zawiera nic ze zbioru T.
+
+**Decyzje (asystent, do akceptacji zespołu):** język polski (zespół, jury, zgodność terminów z
+TECHNICAL); strona pisana ręcznie + test zamiast generatora; doprecyzowanie spec: liczby spoza
+`results/` wskazują commitowany dokument. Prior genu opisany jakościowo jako otwarte pytanie przed
+prerejestracją (bez liczb z eksploracji, których nie ma w repo).
+
+**Do zrobienia:** przegląd w przeglądarce (jasny/ciemny motyw, telefon) i merytoryczny przez członka
+zespołu (zadanie 7.1 — brak przeglądarki headless w środowisku asystenta); potem archiwizacja.
+
+`pytest -q`: 365 passed, 2 skipped.
+
+**Narzędzia AI:** Claude Code (Opus) — propozycja OpenSpec `docs-teoria`, tekst strony, demonstracje,
+test zgodności liczb.

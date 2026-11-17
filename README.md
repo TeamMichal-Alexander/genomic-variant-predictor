@@ -13,7 +13,8 @@ reklasyfikację historycznych VUS.
 | H3 | na historycznych VUS (2023 → 2026) AUC > 0,5 |
 
 Dokumenty: **`TECHNICAL.md`** (specyfikacja), **`PLAN_REALIZACJI.md`** (harmonogram),
-`CLAUDE.md` (zasady pracy z asystentem AI), `docs/dziennik.md` (dziennik projektu).
+`CLAUDE.md` (zasady pracy z asystentem AI), `docs/dziennik.md` (dziennik projektu),
+**`docs/teoria.html`** (cała teoria projektu od zera — otwórz w przeglądarce, działa offline).
 
 ---
 
@@ -106,6 +107,7 @@ scripts/        00–10: kolejne kroki potoku + run_all.sh
 tests/          pytest — musi przechodzić przed każdym commitem na main
 results/        tabele, wykresy, metryki, prereg.json (commitowane)
 docs/dziennik.md  co, kiedy i dlaczego zrobiliśmy
+docs/teoria.html  teoria od zera dla zespołu i jury (liczby sprawdza tests/test_docs_teoria.py)
 ```
 
 Tagi Git wyznaczają punkty, od których nic się już nie zmienia:
