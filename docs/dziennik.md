@@ -1079,3 +1079,12 @@ mutowalność do sprawdzenia przed cytowaniem.
   nowe dane, decyzja zespołu.
 
 **Narzędzia AI:** Claude Code (Opus) — hipotezy, skrypt eksploracyjny, interpretacja.
+
+## 2026-11-21 — PLAN — dostrajanie (OpenSpec `e5-finetune`)
+
+Plan zacommitowany przed jakimkolwiek dostrajaniem: commit `07c8c26`
+(`openspec/changes/e5-finetune/design.md`, FT1–FT7). Decyzja członka zespołu: badanie eksploracyjne,
+1 seed (`pre_s0` vs `rand_s0`), model obcięty do 3 bloków. Nowe hiperparametry dostrajania (sekcja
+`finetune` w configu, FT2) przyjęte przez uruchomienie `/opsx:apply e5-finetune`; istniejące
+hiperparametry modelu i sond bez zmian. Pytanie główne F2 = FT(`pre`) − FT(`rand`); reguły
+interpretacji FT6 i reguła awaryjna czasu FT4 ustalone z góry. Zbiór T nietknięty.

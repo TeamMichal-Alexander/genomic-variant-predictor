@@ -101,6 +101,27 @@ combined:
   trinuc_features: baseline_trinuc   # skąd klasa trinukleotydu (AUC wewnątrz klas)
   within_extra: [baseline_kmer]      # dodatkowe OOF baseline'ów do AUC wewnątrz klas
 
+finetune:
+  # OpenSpec e5-finetune (plan: design.md FT1–FT7, commit 07c8c26). Eksploracyjne, 1 seed.
+  # Nowe hiperparametry tego eksperymentu — ustalone z góry, bez przeglądu, wspólne dla pre i rand.
+  models: [pre_s0, rand_s0]
+  n_blocks: 3                 # FT1: osadzenia + bloki 1–3 (pik sond na L2–L4)
+  max_epochs: 3
+  pairs_per_batch: 32         # 32 pary = 64 okna na krok
+  micro_pairs: 8              # 8 par = 16 okien w pamięci (jak micro_batch pretrainingu)
+  eval_pairs: 64
+  lr_backbone: 1.0e-4
+  lr_head: 1.0e-3
+  warmup_frac: 0.05           # rozgrzewka liniowa, potem liniowo do 0
+  weight_decay: 0.01          # tylko wagi nn.Linear
+  betas: [0.9, 0.95]
+  grad_clip: 1.0
+  seed: 0
+  budget_hours: 8             # FT4: łącznie pre + rand
+  fallback_epochs: [3, 2, 1]  # FT4: pierwsza liczba epok, której prognoza mieści się w budżecie
+  measure_steps: 30
+  out_dir: results/finetune
+
 stats:
   n_boot: 1000
   n_perm: 10000
