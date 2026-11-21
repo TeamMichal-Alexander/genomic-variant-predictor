@@ -194,7 +194,7 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--line);
       <li><a href="#prawdopodobienstwo">Prawdopodobieństwo i logarytmy</a> <span class="czas">· 15 min</span></li>
       <li><a href="#ml">Uczenie maszynowe</a> <span class="czas">· 20 min</span></li>
       <li><a href="#metryki">Jak mierzyć jakość: AUC</a> <span class="czas">· 15 min</span></li>
-      <li><a href="#model-jezykowy">Model językowy DNA</a> <span class="czas">· 20 min</span></li>
+      <li><a href="#model-jezykowy">Model językowy DNA</a> <span class="czas">· 25 min</span></li>
       <li><a href="#metoda">Nasza metoda krok po kroku</a> <span class="czas">· 15 min</span></li>
       <li><a href="#statystyka">Statystyka: na ile ufać wynikowi</a> <span class="czas">· 20 min</span></li>
       <li><a href="#uczciwosc">Uczciwość badania</a> <span class="czas">· 10 min</span></li>
@@ -289,6 +289,10 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--line);
   <p>Każdy człowiek ma trochę inny genom. Żeby móc mówić „litera nr 43 044 295 na chromosomie 17”, naukowcy uzgodnili <b>genom referencyjny</b>, czyli wzorcowy zapis DNA człowieka. Aktualna wersja nazywa się <b>GRCh38</b>. Wariant opisujemy jako: chromosom, pozycja, litera we wzorcu (<b>REF</b>) i litera po mutacji (<b>ALT</b>).</p>
   <p>Mutacje mogą być <b>dziedziczne</b> (<i>germline</i>: obecne w każdej komórce, przekazywane dzieciom) albo <b>somatyczne</b> (powstałe w jednej tkance, np. w guzie). Badamy tylko dziedziczne (filtr F3).</p>
 
+  <h3>Litera N: miejsca, których nikt nie odczytał</h3>
+  <p>W pliku genomu oprócz A, C, G, T pojawia się piąty znak: <b>N</b> (od ang. <i>any</i>, „dowolna”). Oznacza literę <b>nieznaną</b>. Niektórych fragmentów DNA nie dało się odczytać przy sekwencjonowaniu: środków chromosomów (centromerów), ich końców (telomerów) i długich, identycznych powtórzeń, w których nie wiadomo, który kawałek gdzie pasuje. W tych miejscach genom wzorcowy zawiera długie serie N, czasem po miliony znaków. To kilka procent całego genomu.</p>
+  <p>N nie jest więc piątą „literą życia”, tylko dziurą w mapie. Dlatego w projekcie: (1) N ma swój numer, żeby dało się wczytać cały plik; (2) przy uczeniu modelu każde okno z choćby jedną N wyrzucamy i losujemy inne; (3) wariant, w którego oknie 512 liter jest N, odpada w filtrze F9. Model praktycznie nigdy nie widzi N, co zobaczymy w rozdziale 3 przy stracie ln 4.</p>
+
   <div class="uwaga"><span class="etykieta">Pułapka programisty: od 1 czy od 0?</span>
     <p>Biolodzy liczą pozycje od 1 (pierwsza litera chromosomu ma numer 1; tak jest w plikach VCF z ClinVar). Python liczy od 0. Pozycja 100 z VCF to więc element <code>chrom[99]</code> w tablicy. Pomyłka o jeden przesuwa wszystkie warianty o literę. Dlatego mamy test, który sprawdza, że litera REF z ClinVar zgadza się z genomem (wyszło 100%).</p>
   </div>
@@ -378,6 +382,13 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--line);
     <li><b>ln 4 ≈ 1,386</b>: model nauczył się tylko, że N nie występuje, i zgaduje spośród 4 liter. To poziom „nic nie rozumiem z kontekstu”.</li>
     <li><b>poniżej 1,386</b>: model korzysta z kontekstu, np. wie o powtórzeniach i o tym, że para liter CG jest w genomie rzadka.</li>
   </ul>
+  <p>Skąd dokładnie te liczby? Jeśli model daje każdemu z <b>k</b> symboli po równo, czyli 1/k, to prawdziwa litera zawsze dostaje 1/k, a strata wynosi −ln(1/k) = <b>ln k</b>. Stąd:</p>
+  <ul>
+    <li><b>Start = ln 5.</b> Świeżo zbudowany model ma małe, losowe wagi, więc jego 5 wyników surowych jest prawie równych zeru, a softmax (rozdział 6) robi z nich prawie równe 1/5 dla A, C, G, T i N. −ln(1/5) = ln 5 ≈ 1,609.</li>
+    <li><b>Po kilkuset krokach ≈ ln 4.</b> N nie występuje w oknach uczących (rozdział 1), więc model szybko uczy się dawać jej prawie 0, a resztę dzieli na 4 litery. −ln(1/4) = ln 4 ≈ 1,386. To najłatwiejsza lekcja; do niej nie trzeba czytać kontekstu.</li>
+    <li><b>Dalej poniżej ln 4.</b> To jedyny etap, na którym model naprawdę patrzy na wcześniejsze litery. Jeśli strata utknie na ~1,38, w kodzie jest błąd (np. model przewiduje złą pozycję). Dlatego te trzy progi są kontrolą poprawności treningu (TECHNICAL §9.5).</li>
+  </ul>
+  <div class="wzor">średnie p(prawdziwa litera) ≈ e<sup>−strata</sup><span class="opis">Strata to średnia z −ln p, więc e<sup>−strata</sup> mówi, jakie prawdopodobieństwo model „typowo” daje prawdziwej literze (dokładnie: średnia geometryczna). Przy zgadywaniu: e<sup>−1,386</sup> = 0,25. Nasz model ze stratą <span class="n" data-src="checkpoints/README.md">1,1531</span>: e<sup>−1,1531</sup> ≈ 0,316, czyli ok. 32% zamiast 25%.</span></div>
 
   <h3>Bity i „perpleksja”</h3>
   <p>Stratę można liczyć w <b>bitach</b> (logarytm o podstawie 2 zamiast e): wynik w naturalnych jednostkach dzielimy przez ln 2 ≈ 0,693. Zgadywanie jednej z 4 liter to 1,386 / 0,693 = <b>2 bity</b> na literę: tyle pytań „tak/nie” trzeba zadać, żeby odgadnąć literę. Inna intuicja: e<sup>strata</sup> to <b>perpleksja</b>, czyli „między iloma literami model się średnio waha”. Dla straty 1,386 to 4 litery, dla 1,154 to ok. 3,2 litery.</p>
@@ -536,7 +547,7 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--line);
 </section>
 <!-- =============================== 6. MODEL JĘZYKOWY =============================== -->
 <section id="model-jezykowy" class="rozdzial">
-  <header><span class="nr">Rozdział 6</span><h2>Model językowy DNA</h2><span class="czas">ok. 20 min</span></header>
+  <header><span class="nr">Rozdział 6</span><h2>Model językowy DNA</h2><span class="czas">ok. 25 min</span></header>
 
   <div class="intuicja"><span class="etykieta">Intuicja</span>
     <p>Klawiatura w telefonie podpowiada następne słowo: po „Wesołych” proponuje „Świąt”. Nikt jej nie uczył gramatyki; przeczytała mnóstwo tekstów i zapamiętała, co zwykle po czym następuje. Nasz model robi to samo z DNA: przeczytał setki milionów liter genomu, za każdym razem zgadując następną literę. Żeby zgadywać dobrze, musiał „zauważyć” wzorce: powtórzenia, rytm kodonów w genach, sygnały regulacyjne. Liczymy na to, że ta wiedza przyda się do oceny mutacji, choć model <b>nigdy nie widział żadnej etykiety B ani P</b>.</p>
@@ -590,6 +601,26 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--line);
     <li>Z prawdopodobieństwem 1/2 podajemy okno jako <b>odwrotny komplement</b>, żeby model znał obie nici DNA.</li>
   </ul>
   <p>Cały trening to 16 000 kroków (ok. pół miliarda liter) i trwa ok. 6,5 godziny na MacBooku z akceleratorem <b>MPS</b> (karta graficzna komputerów Apple). Stan modelu zapisujemy co 1000 kroków w pliku <b>checkpoint</b>, żeby po awarii wznowić trening.</p>
+
+  <h3>Dlaczego takie hiperparametry?</h3>
+  <p><b>Hiperparametry</b> to ustawienia, które wybiera człowiek przed uczeniem (rozmiar modelu, długość treningu, wielkość kroku), w odróżnieniu od <b>parametrów</b>, które model dobiera sam. Uczciwie: nie szukaliśmy najlepszych hiperparametrów metodą prób. Jeden trening trwa ok. <span class="n" data-src="checkpoints/README.md">6,3</span>–<span class="n" data-src="checkpoints/README.md">6,7</span> godziny, więc przegląd dziesiątek ustawień był poza naszym zasięgiem. Wzięliśmy sprawdzony przepis na mały GPT (proporcje jak w GPT-2), zmniejszony do możliwości laptopa, i <b>zapisaliśmy go z góry</b> w TECHNICAL §8–9, zanim zobaczyliśmy jakiekolwiek wyniki.</p>
+  <div class="tabela"><table>
+    <thead><tr><th>Ustawienie</th><th>Wartość</th><th>Dlaczego</th></tr></thead>
+    <tbody>
+      <tr><td>bloki (warstwy)</td><td>6</td><td>mały model, który da się wytrenować na MacBooku w jedną noc; 7 warstw (0–6) to czytelna krzywa na rysunku F1</td></tr>
+      <tr><td>wymiar wektora</td><td>256</td><td>razem z 6 blokami daje ok. 4,9 mln parametrów, tyle, ile mieści się w pamięci i czasie</td></tr>
+      <tr><td>głowy uwagi</td><td>8 (po 32)</td><td>standard: wektor 256 dzielimy na 8 „spojrzeń” po 32 liczby</td></tr>
+      <tr><td>MLP</td><td>1024 = 4 × 256</td><td>klasyczna proporcja Transformera („4 razy szerzej”)</td></tr>
+      <tr><td>kontekst</td><td>512 liter</td><td>wariant stoi w środku, po 256 liter z każdej strony; koszt uwagi rośnie z kwadratem długości, więc dłużej = dużo drożej</td></tr>
+      <tr><td>dropout</td><td>0</td><td>danych jest ogrom, każde okno model widzi praktycznie raz, więc nie ma się czego „nauczyć na pamięć”; potwierdzenie: strata treningowa <span class="n" data-src="checkpoints/README.md">1,1467</span> ≈ walidacyjna 1,1531</td></tr>
+      <tr><td>partia</td><td>64 okna, liczone 4 × 16</td><td>64 okna na raz nie mieszczą się w 8 GB pamięci; akumulacja gradientu daje ten sam krok (decyzja zespołu, dziennik 2026-10-21)</td></tr>
+      <tr><td>kroki</td><td>16 000</td><td>ok. pół miliarda liter; limit z TECHNICAL §9.5: trening ma się zmieścić w 12 godzinach</td></tr>
+      <tr><td>współczynnik uczenia</td><td>do 6·10<sup>−4</sup>, rozgrzewka 500 kroków, cosinus do 6·10<sup>−5</sup></td><td>standardowy przepis GPT: łagodny start chroni przed „wybuchem” uczenia na początku, malejące kroki pozwalają na końcu dokładnie „osiąść”</td></tr>
+      <tr><td>AdamW, β = (0,9; 0,95), weight decay 0,1, przycinanie gradientu 1,0</td><td>—</td><td>standardowe ustawienia GPT-2: stabilne uczenie i ochrona przed zbyt dużym pojedynczym krokiem</td></tr>
+      <tr><td>ziarna</td><td>0, 1, 2</td><td>trzy niezależne modele pokazują, ile wynik zależy od losu (patrz niżej)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Czy model nie jest za mały? Przy 16 000 krokach × 32 768 liter ≈ 524 mln liter na ok. 4,9 mln parametrów przypada ponad 100 liter nauki na parametr. Znana reguła dla modeli językowych (tzw. Chinchilla) zaleca ok. 20. Nasz model raczej dochodzi do granicy swojej wielkości, niż cierpi na brak danych. Większy model pewnie miałby niższą stratę, ale pytanie badawcze nie brzmi „jak dobry model zbudujemy”, tylko „czy model uczony na samym DNA w ogóle niesie informację o groźności mutacji”.</p>
 
   <h3>Ziarno losowości (seed) i model losowy</h3>
   <p>Na starcie parametry są losowe, a fragmenty genomu losujemy. <b>Ziarno</b> (ang. <i>seed</i>) to liczba, która ustala całą tę losowość: to samo ziarno daje dokładnie ten sam model. Trenujemy <b>3 modele z ziarnami 0, 1, 2</b> (<code>pre_s0…s2</code>). Jeśli wszystkie trzy dają podobny wynik, nie jest on przypadkiem jednego losowania.</p>
@@ -894,6 +925,7 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--line);
     <dt>germline</dt><dd>Wariant dziedziczny, obecny we wszystkich komórkach, w odróżnieniu od somatycznego (np. w guzie). <a href="#dna">Rozdz. 1</a></dd>
     <dt>GRCh38</dt><dd>Aktualny genom referencyjny, czyli wzorcowy zapis DNA człowieka. <a href="#dna">Rozdz. 1</a></dd>
     <dt>H1, H2, H3</dt><dd>Nasze hipotezy: pretraining pomaga; warstwy się różnią; model przewiduje reklasyfikację VUS (AUC &gt; 0,5 na T). <a href="#uczciwosc">Rozdz. 9</a></dd>
+    <dt>hiperparametr</dt><dd>Ustawienie wybrane przez człowieka przed uczeniem (np. liczba bloków, liczba kroków); parametry dobiera model, hiperparametry my. <a href="#model-jezykowy">Rozdz. 6</a></dd>
     <dt>jednoczesny CI, korekta Holma</dt><dd>Sposoby uwzględnienia, że robimy wiele testów naraz, więc łatwiej o fałszywy alarm. <a href="#statystyka">Rozdz. 8</a></dd>
     <dt>k-mer</dt><dd>Fragment DNA długości k, np. 3-mer „ACG”; dla k = 3 jest 64 możliwych. <a href="#metoda">Rozdz. 7</a></dd>
     <dt>kodon</dt><dd>Trzy kolejne litery genu, które oznaczają jeden aminokwas albo STOP. <a href="#dna">Rozdz. 1</a></dd>
@@ -903,6 +935,7 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--line);
     <dt>missense</dt><dd>Zamiana litery w części kodującej genu, która zmienia jeden aminokwas w białku. <a href="#dna">Rozdz. 1</a></dd>
     <dt>model losowy (rand)</dt><dd>Ta sama architektura bez żadnego kroku uczenia; kontrola pokazująca, co daje sama budowa sieci. <a href="#model-jezykowy">Rozdz. 6</a></dd>
     <dt>MPS</dt><dd>Akcelerator GPU w komputerach Apple, obsługiwany przez PyTorch; na nim trenowaliśmy. <a href="#model-jezykowy">Rozdz. 6</a></dd>
+    <dt>N (litera nieznana)</dt><dd>Znak w genomie wzorcowym w miejscach, których nie odczytano (centromery, długie powtórzenia); okna z N pomijamy. <a href="#dna">Rozdz. 1</a></dd>
     <dt>odwrotny komplement</dt><dd>Sekwencja drugiej nici DNA: A↔T, C↔G, w odwrotnej kolejności. <a href="#dna">Rozdz. 1</a></dd>
     <dt>OOF</dt><dd>Predykcje out-of-fold: każdy wariant oceniony przez sondę, która go nie widziała w treningu. <a href="#ml">Rozdz. 4</a></dd>
     <dt>osadzenie (embedding)</dt><dd>Wektor liczb przypisany literze (i pozycji), od którego zaczyna się przetwarzanie w modelu; warstwa 0. <a href="#model-jezykowy">Rozdz. 6</a></dd>
@@ -1002,6 +1035,12 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--line);
 
   <details class="pytanie"><summary>19. Jak korzystaliście z AI?</summary><div>
     <p>Kod pisał asystent AI (Claude Code), a każdą zmianę przeglądała druga osoba z zespołu, która musiała umieć ją wyjaśnić. Każde użycie AI jest zapisane w dzienniku projektu, a asystent miał twardy zakaz otwierania zaplombowanych etykiet. <a href="#uczciwosc">Rozdz. 9</a></p></div></details>
+
+  <details class="pytanie"><summary>20. Dlaczego model ma taki rozmiar i takie ustawienia? Czy je dobieraliście?</summary><div>
+    <p>Nie dobieraliśmy ich metodą prób: jeden trening trwa ok. 6,5 godziny na laptopie z 8 GB pamięci. Wzięliśmy standardowy przepis na mały GPT (proporcje GPT-2) i zapisaliśmy go z góry w specyfikacji, zanim zobaczyliśmy wyniki, więc nie da się nam zarzucić dopasowania ustawień pod wynik. Model ma ok. 4,9 mln parametrów i widzi ponad 100 liter nauki na parametr, więc danych mu nie brakuje. <a href="#model-jezykowy">Rozdz. 6</a></p></div></details>
+
+  <details class="pytanie"><summary>21. Co znaczy strata 1,154 i czy to dużo?</summary><div>
+    <p>Model zgadujący na ślepo jedną z 4 liter ma stratę ln 4 ≈ 1,386 (2 bity na literę). Nasza strata 1,154 to ok. 1,67 bita: model daje prawdziwej literze typowo ok. 32% zamiast 25%. To niewiele, ale DNA jest bardzo bliskie losowemu tekstowi i nawet duże modele DNA nie schodzą daleko poniżej 2 bitów. Ważne, że strata jest wyraźnie poniżej ln 4, więc model korzysta z kontekstu. <a href="#prawdopodobienstwo">Rozdz. 3</a></p></div></details>
 </section>
 
 <footer>

@@ -8,7 +8,7 @@ Uczniowski projekt badawczy (konkurs NAUKOLATEK): mały model językowy DNA (GPT
 
 Migawka „gdzie jesteśmy" — ma być krótka. Pełna historia z datami i powodami decyzji: `docs/dziennik.md`.
 
-**Ostatnia aktualizacja:** 2026-11-16 · **`docs/teoria.html`** — teoria od zera dla zespołu i jury (OpenSpec `docs-teoria`, aktywna, do przeglądu) · **E4: wyniki S_main gotowe** (OpenSpec `e4-probe-layers` zarchiwizowany, wyniki w Git): H1 istotne, ale małe (pre − rand ≈ +0,018 AUC), H2 tak, ale pre (0,559) < trinuc (0,582) i < planka „gen” (0,564); LLR < 0,5; kandydat prereg: L2 `down` C=1; następny: **`e4-prereg`** (K3) · `pytest -q`: 365 passed, 2 skipped (`--slow`)
+**Ostatnia aktualizacja:** 2026-11-21 · **E4: sondy łączone** (OpenSpec `e4-combined`, eksploracyjne): trinuc + `pre` L2 = 0,610 vs trinuc 0,582 (**Q1 +0,027**, praktycznie istotne) i vs trinuc + `rand` 0,600 (**Q2 +0,009**, istotne, ale małe); AUC wewnątrz klas trinuc `pre` − `rand` +0,020 — `pre` wnosi informację ponad trinuc, ok. 2/3 przyrostu daje sama architektura · wcześniej S_main: H1 istotne, ale małe (+0,018), pre (0,559) < trinuc (0,582); kandydat prereg L2 `down` C=1 · `docs/teoria.html` (`docs-teoria` aktywna) · następny: **decyzja o hipotezie wtórnej „C > B na T”, potem `e4-prereg`** (K3) · `pytest -q`: 385 passed, 2 skipped (`--slow`)
 
 | Moduł / skrypt | Stan |
 |---|---|
@@ -24,11 +24,12 @@ Migawka „gdzie jesteśmy" — ma być krótka. Pełna historia z datami i powo
 | `baselines.py` — trinukleotyd (192, one-hot), k-mery (Δ ALT−REF k=3…6 w 21 nt + skład okna k=1…4 = 5 780, CSR), nazwy cech; I/O sondy w `probe.py` (`load_features` z kontrolą kolejności ids, `save_oof`, `update_summary`) | gotowe + testy (`test_baselines` vs naiwna implementacja, `test_probe_runs`) |
 | `scripts/06_baselines.py`, `07_probe.py` | gotowe, uruchomione dla baseline'ów → `features/baseline_*`, `results/probe/` |
 | `extract.py` + `scripts/05_extract.py` — Δ ALT−REF z warstw 0–6 (REF i ALT w jednym przebiegu), pooling `down`/`site`, kontrola przyczynowości (próg 1e-4), zero-shot LLR site/seq, kontrola checkpointu (config, kompletny trening) | gotowe + testy (`test_extract`); uruchomione: 6 modeli × 2 zbiory, ≈ 25 min, 1,8 GB |
+| `combined.py` + `scripts/07c_combined.py` — sondy na połączonych blokach cech (A–D), przyrost Q1–Q3, AUC wewnątrz klas trinuc × fold | gotowe + testy (`test_combined`); uruchomione → `results/probe/combined/`, `results/tables/T3_combined.csv` |
 | `analysis.py`, `plots.py`, `scripts/07b_layers_s.py` — plan analizy S_main (D1–D6): macierz AUC z bootstrapu dla wszystkich metod, H1 (krzywa Δ, jednoczesny CI, L0, (i)/(ii)), H2 (Holm), LLR, reguła warstwy, F1, T2; `metrics.py` + `paired_bootstrap_multi`, `simultaneous_ci`, `classify_effect` | gotowe + testy (`test_analysis`, `test_plots`); uruchomione → `results/probe/`, `results/tables/T2_probe.csv`, `results/figures/F1_layers.*` |
 | `scripts/00_download.sh`, `01_prepare_genome.py` | gotowe, uruchomione na pełnych danych |
 | `scripts/02_build_variants.py` (zbiory + plomba + raport QC), `03_build_windows.py` | gotowe, uruchomione |
 | `configs/default.yaml` | parametry z §18 + sekcje `paths`, `qc`, progi ostrzeżeń |
-| `tests/` | `test_genome`, `test_utils`, `test_clinvar`, `test_windows`, `test_leakage`, `test_sealed_access`, `test_model`, `test_data_lm`, `test_train_lm`, `test_metrics`, `test_probe`, `test_baselines`, `test_probe_runs`, `test_extract`, `test_analysis`, `test_plots`, `test_docs_teoria` + `synthetic.py` (m.in. `make_variant_scores`, `make_probe_data`); marker `slow` w `conftest.py` |
+| `tests/` | `test_genome`, `test_utils`, `test_clinvar`, `test_windows`, `test_leakage`, `test_sealed_access`, `test_model`, `test_data_lm`, `test_train_lm`, `test_metrics`, `test_probe`, `test_baselines`, `test_probe_runs`, `test_extract`, `test_analysis`, `test_plots`, `test_docs_teoria`, `test_combined` + `synthetic.py` (m.in. `make_variant_scores`, `make_probe_data`); marker `slow` w `conftest.py` |
 | środowisko | Python 3.11.15, torch 2.14.1, MPS dostępne (`.venv` odtworzony przez `uv` 2026-11-14, te same wersje pakietów) |
 
 **Dane gotowe na dysku:** genom 23 chromosomy / 3 031 042 417 nt · `S_all` 81 579 · **`S_main` 36 893** (31 292 B / 5 601 P, 6 478 genów, foldy 0–4) · **`T` 7 303** (etykiety zaplombowane) · `windows_S.npy` (36 893×512), `windows_T.npy` (7 303×512). Zgodność REF z genomem **100%**. Raport: `results/qc/data_report.md`.
@@ -67,6 +68,7 @@ python scripts/06_baselines.py --config configs/default.yaml                    
 python scripts/07_probe.py --config configs/default.yaml --features baseline_kmer  # sonda → results/probe/
 python scripts/07_probe.py --config configs/default.yaml --features pre_s0 --pool down   # warstwy 0–6 jednego modelu
 python scripts/07b_layers_s.py --config configs/default.yaml                     # wszystkie sondy + H1/H2/LLR, T2, F1
+python scripts/07c_combined.py --config configs/default.yaml                     # sondy łączone (trinuc + pre/rand/k-mery), Q1–Q3, T3
 ```
 
 ## Konwencje

@@ -1007,3 +1007,44 @@ klasa ma w różnych foldach różne oceny; pary z różnych foldów mierzyły k
 trinukleotydu dawała 0,35 zamiast 0,5). Druga drobna zmiana: scenariusz „blok szumu” w spec — szum nie
 daje przyrostu (dolna granica CI ≤ 0); może lekko obniżyć AUC, więc „CI zawiera 0” było zbyt ostre.
 Zmiany w `design.md` P5 i spec zacommitowane razem z kodem, przed uruchomieniem.
+
+## 2026-11-21 — WYNIKI: sondy łączone na `S_main` (OpenSpec `e4-combined`, eksploracyjne)
+
+Uruchomienie `scripts/07c_combined.py` po commitach planu (`87f5b84`) i kodu z poprawką P5
+(`e58c5d1`). Czas: sondy ~25 min na CPU (D_k z k-merami po ~6 min). Pliki:
+`results/probe/combined/combined.json`, `results/tables/T3_combined.csv`, log `results/probe/07c_run.log`.
+
+| Zestaw | AUC [CI 95%] |
+|---|---|
+| A: trinuc | 0,582 [0,573; 0,593] |
+| D0: trinuc + k-mery | 0,591 [0,579; 0,603] |
+| B: trinuc + `rand` L1 (śr. 3 seedów) | 0,600 |
+| **C: trinuc + `pre` L2 (śr. 3 seedów)** | **0,610** |
+| D: trinuc + k-mery + `pre` L2 (śr.) | 0,598 |
+
+**Przyrost (bootstrap po genach, 1 000, Δ = średnia seedów):**
+- **Q1 = C − A: +0,027 [+0,021; +0,034]**, p_Holm < 0,001, Δ_k 0,027 / 0,028 / 0,027 → **praktycznie istotne**.
+- **Q2 = C − B: +0,009 [+0,006; +0,013]**, p_Holm < 0,001, Δ_k 0,009 / 0,010 / 0,009 → **istotne, ale małe**.
+- Q3 = D − D0 (wtórne): +0,008 [+0,004; +0,011] → istotne, ale małe.
+- Seedy zgodne co do znaku we wszystkich; brak flagi SD seedów > SE.
+
+**AUC wewnątrz klas trinukleotydu** (grupy klasa × fold; 879 grup użytych, 78 pominiętych, 524 611 par):
+trinuc 0,500 (kontrola OK) · k-mery 0,579 · `pre` 0,578 / 0,575 / 0,578 · `rand` 0,558 / 0,557 / 0,556 ·
+**pre − rand +0,020 [+0,008; +0,032] → istotne, ale małe**. Zgodne z Q1/Q2.
+
+**Odczyt wg reguł P6 (zapisanych przed uruchomieniem):** Q1 CI > 0 i Q2 CI > 0 → „model wnosi
+informację ponad trinukleotyd i jest ona (częściowo) efektem pretrainingu”. Uczciwy rozkład przyrostu
+C − A = +0,027: około **2/3 (+0,018, B − A) daje już sama architektura z losowymi wagami** (losowe
+rzutowanie kontekstu), a **pretraining dokłada +0,009**. W pojedynkę `pre` przegrywa z trinuc, ale
+wnosi informację, której trinuc nie ma.
+
+**Zastrzeżenia:** (1) analiza eksploracyjna (wyniki pojedynczych sond znane przed planem); (2) D < C:
+dołożenie k-merów obniża AUC względem C — zgodnie z ryzykiem z P2, blok 5 780 k-merów dominuje karę L2
+(C wybierane 1e-5…1e-4), więc D nie jest „najlepszym modelem”, tylko wtórnym testem; (3) C na krawędzi
+siatki: B_2 5/5 foldów (C = 1), C_2 1/5 — B_2 ma AUC równe B_0/B_1, więc wpływ na Q2 pomijalny;
+(4) planka „gen” (0,564) nie była w modelu łączonym, zgodnie z planem.
+
+**Do decyzji zespołu przed `e4-prereg`:** czy dodać hipotezę wtórną „C > B na T” (trinuc + `pre`
+lepsze niż trinuc + `rand` na VUS z 2026). Cechy T są gotowe; nic z T nie było liczone.
+
+`pytest -q`: 385 passed, 2 skipped. **Narzędzia AI:** Claude Code (Opus) — plan, kod, testy, uruchomienie.
