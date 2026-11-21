@@ -8,7 +8,7 @@ Uczniowski projekt badawczy (konkurs NAUKOLATEK): mały model językowy DNA (GPT
 
 Migawka „gdzie jesteśmy" — ma być krótka. Pełna historia z datami i powodami decyzji: `docs/dziennik.md`.
 
-**Ostatnia aktualizacja:** 2026-11-21 · **E4: sondy łączone** (OpenSpec `e4-combined`, eksploracyjne): trinuc + `pre` L2 = 0,610 vs trinuc 0,582 (**Q1 +0,027**, praktycznie istotne) i vs trinuc + `rand` 0,600 (**Q2 +0,009**, istotne, ale małe); AUC wewnątrz klas trinuc `pre` − `rand` +0,020 — `pre` wnosi informację ponad trinuc, ok. 2/3 przyrostu daje sama architektura · wcześniej S_main: H1 istotne, ale małe (+0,018), pre (0,559) < trinuc (0,582); kandydat prereg L2 `down` C=1 · `docs/teoria.html` (`docs-teoria` aktywna) · następny: **decyzja o hipotezie wtórnej „C > B na T”, potem `e4-prereg`** (K3) · `pytest -q`: 385 passed, 2 skipped (`--slow`)
+**Ostatnia aktualizacja:** 2026-11-21 · **E4: sondy łączone** (OpenSpec `e4-combined`, eksploracyjne): trinuc + `pre` L2 = 0,610 vs trinuc 0,582 (**Q1 +0,027**, praktycznie istotne) i vs trinuc + `rand` 0,600 (**Q2 +0,009**, istotne, ale małe); AUC wewnątrz klas trinuc `pre` − `rand` +0,020 — `pre` wnosi informację ponad trinuc, ok. 2/3 przyrostu daje sama architektura · wcześniej S_main: H1 istotne, ale małe (+0,018), pre (0,559) < trinuc (0,582); kandydat prereg L2 `down` C=1 · `docs/teoria.html` (`docs-teoria` aktywna) · LLR < 0,5 to wyuczony sygnał o odwrotnym znaku (+LLR 0,535; eksploracja w dzienniku) · następny: **decyzje do prereg: hipotezy wtórne „C > B na T”, „+LLR > 0,5 na T”, prior genu → `e4-prereg`** (K3) · `pytest -q`: 385 passed, 2 skipped (`--slow`)
 
 | Moduł / skrypt | Stan |
 |---|---|

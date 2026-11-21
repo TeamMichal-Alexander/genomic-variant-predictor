@@ -1048,3 +1048,34 @@ siatki: B_2 5/5 foldów (C = 1), C_2 1/5 — B_2 ma AUC równe B_0/B_1, więc wp
 lepsze niż trinuc + `rand` na VUS z 2026). Cechy T są gotowe; nic z T nie było liczone.
 
 `pytest -q`: 385 passed, 2 skipped. **Narzędzia AI:** Claude Code (Opus) — plan, kod, testy, uruchomienie.
+
+## 2026-11-21 — Eksploracja: dlaczego AUC zero-shot −LLR < 0,5 (bez zmiany kodu)
+
+Analiza eksploracyjna na `S_main` (wyniki LLR znane od E4), skrypt roboczy poza repo; T nietknięty.
+LLR = średnia 3 seedów `pre` z `features/pre_s*/S_main_llr.npy`; grupy jak w `e4-combined`.
+
+| Hipoteza | Sprawdzenie | Wynik |
+|---|---|---|
+| typ zamiany (np. C>T w CpG „oczekiwane” przez model, częste wśród P) | udział P wg 6 typów zamian; AUC(−LLR) wewnątrz klas trinukleotydu | **odrzucona**: udział P 14–19% we wszystkich typach; „GC→AT” jako predyktor AUC 0,491; wewnątrz klas trinuc AUC(−LLR_site) **0,440** (odwrócenie silniejsze) |
+| przewidywalność kontekstu (powtórzenia, niska złożoność) | zlib i liczba różnych 6-merów lewych 256 nt | **słaby wkład**: P w nieco bardziej złożonym kontekście (AUC 0,54), ale w każdym kwintylu złożoności AUC(−LLR) 0,45–0,49 |
+| cecha genu (skład sekwencji „genów chorób”) | AUC wewnątrz genów i genów × klas trinuc | **odrzucona**: wewnątrz genów 0,461, wewnątrz gen × trinuc 0,435 (765 par) |
+| przypadek / artefakt | model losowy, 3 seedy | **wyuczone**: `rand` 0,485 (w klasach trinuc 0,490), `pre_s0/s1/s2` 0,465 / 0,465 / 0,466 (w klasach 0,441 / 0,441 / 0,440) |
+
+Wniosek (eksploracyjny): **+LLR** daje AUC **0,535**, a wewnątrz klas trinuc ≈ 0,56 — porównywalnie z
+sondą `pre` wewnątrz klas (0,577). Model stabilnie uznaje warianty chorobotwórcze za **bardziej
+naturalne** niż łagodne, także w tym samym genie i przy tym samym kontekście 3 nt. Hipoteza robocza
+(niesprawdzona): model uczony na jednym genomie szacuje raczej **mutowalność** miejsca niż jego
+funkcjonalne ograniczenie, a warianty P w ClinVar częściej leżą w miejscach łatwo mutujących
+(mutacje nawracające, wielokrotnie obserwowane u pacjentów, szybciej zbierają dowody na P).
+Zgodne z literaturą (modele tylko-ludzkie w BEND zero-shot 0,44–0,48); źródło wyjaśnienia przez
+mutowalność do sprawdzenia przed cytowaniem.
+
+**Konsekwencje:**
+- Znak wyniku −LLR jest ustalony z góry (TECHNICAL §11.3) — nie odwracamy go na `S_main` post hoc.
+- **Do decyzji zespołu przed `e4-prereg`:** czy dopisać hipotezę wtórną „+LLR > 0,5 na T” (obok
+  „C > B na T” i ewentualnego komparatora „prior genu”).
+- Możliwe dalsze kroki: rozkład LLR na ln p(REF), ln p(ALT) i entropię w miejscu wariantu (jeden
+  przebieg modelu, nowy kod); porównanie z zewnętrznym modelem mutowalności (np. kontekst 7 nt) —
+  nowe dane, decyzja zespołu.
+
+**Narzędzia AI:** Claude Code (Opus) — hipotezy, skrypt eksploracyjny, interpretacja.
