@@ -967,3 +967,43 @@ zespołu (zadanie 7.1 — brak przeglądarki headless w środowisku asystenta); 
 
 **Narzędzia AI:** Claude Code (Opus) — propozycja OpenSpec `docs-teoria`, tekst strony, demonstracje,
 test zgodności liczb.
+
+## 2026-11-18 — `docs/teoria.html`: litera N, progi ln 5 / ln 4, uzasadnienie hiperparametrów
+
+Na prośbę członka zespołu, który nie rozumiał tych miejsc, uzupełniono stronę z teorią
+(zmiana OpenSpec `docs-teoria`, nadal aktywna):
+- rozdz. 1: nowy podrozdział „Litera N” (co to jest, skąd się bierze, jak ją pomijamy: okna
+  pretrainingu, filtr F9);
+- rozdz. 3: skąd dokładnie ln 5 i ln 4 (−ln(1/k)), dlaczego to kontrola poprawności, przeliczenie
+  straty na „typowe p prawdziwej litery” (e^−1,1531 ≈ 0,316);
+- rozdz. 6: „Dlaczego takie hiperparametry?” — tabela ustawień z powodami; jawnie zapisane, że
+  hiperparametrów **nie dobieraliśmy** (standardowy przepis małego GPT, ustalony z góry w TECHNICAL
+  §8–9), oraz rachunek ≈ 108 liter nauki na parametr (reguła Chinchilla ≈ 20);
+- słowniczek: „hiperparametr”, „N”; pytania jury 20–21 (rozmiar modelu, znaczenie straty 1,154).
+
+Uwaga: uzasadnienia rozmiaru modelu (6 bloków, 256) to rekonstrukcja asystenta — TECHNICAL podaje
+wartości bez uzasadnienia; do potwierdzenia przez zespół przy przeglądzie strony.
+
+84 liczby z `data-src` zgodne ze źródłami; `pytest -q`: 365 passed, 2 skipped.
+
+**Narzędzia AI:** Claude Code (Opus) — wyjaśnienie i tekst uzupełnień.
+
+## 2026-11-21 — PLAN ANALIZY — sondy łączone (OpenSpec `e4-combined`)
+
+Plan zacommitowany **przed** jakimkolwiek liczeniem sond łączonych: commit `87f5b84`
+(`openspec/changes/e4-combined/design.md`, decyzje P1–P8). Akceptacja: członek zespołu uruchomił
+`/opsx:apply e4-combined` po przeczytaniu planu.
+
+Skrót: zestawy A = trinuc; B_k = trinuc + `rand_k` (L1 `down`); C_k = trinuc + `pre_k` (L2 `down`,
+główny); D0 = trinuc + k-mery; D_k = D0 + `pre_k` (wtórny). Warstwy z `layer_selection.json`.
+Q1 = C − A, Q2 = C − B (Holm), Q3 = D − D0 (wtórne); AUC wewnątrz klas trinukleotydu na
+istniejących OOF. Reguły interpretacji P6 ustalone z góry. Status: **eksploracyjne** (wyniki
+pojedynczych sond na `S_main` były znane). Zbiór T nietknięty.
+
+**Poprawka planu przed pierwszym uruchomieniem na `S_main`** (wykryta testem syntetycznym, wyników
+`S_main` sond łączonych jeszcze nikt nie widział): AUC wewnątrz klas trinukleotydu liczone w grupach
+**klasa × fold zewnętrzny**, nie w samych klasach. Powód: OOF to oceny 5 różnych modeli, więc ta sama
+klasa ma w różnych foldach różne oceny; pary z różnych foldów mierzyły kalibrację modeli (kontrola
+trinukleotydu dawała 0,35 zamiast 0,5). Druga drobna zmiana: scenariusz „blok szumu” w spec — szum nie
+daje przyrostu (dolna granica CI ≤ 0); może lekko obniżyć AUC, więc „CI zawiera 0” było zbyt ostre.
+Zmiany w `design.md` P5 i spec zacommitowane razem z kodem, przed uruchomieniem.

@@ -58,12 +58,13 @@ Dla Q1 i Q2 MUST podać p skorygowane metodą Holma; Q3 MUST być oznaczone jako
 #### Scenario: Blok szumu
 
 - **WHEN** drugi blok to losowy szum
-- **THEN** CI Δ zawiera 0
+- **THEN** dolna granica CI Δ nie przekracza 0 (szum nie daje przyrostu; może lekko obniżyć AUC)
 
 ### Requirement: AUC wewnątrz klas trinukleotydu
 
-System MUST liczyć AUC wyłącznie z par (P, B) o identycznej klasie trinukleotydu (kontekst i zamiana),
-łącząc wszystkie klasy z obiema etykietami (równoważnie: średnia AUC klas ważona liczbą par P×B), z CI
+System MUST liczyć AUC wyłącznie z par (P, B) o identycznej klasie trinukleotydu (kontekst i zamiana)
+**i z tego samego foldu zewnętrznego** (oceny OOF z różnych foldów pochodzą z różnych modeli), łącząc
+wszystkie grupy z obiema etykietami (równoważnie: średnia AUC klas ważona liczbą par P×B), z CI
 z bootstrapu po genach, dla OOF `pre_k` (warstwa z reguły), `rand_k` i k-merów, oraz Δ `pre` − `rand`
 (średnia seedów) z CI. Klasy z jedną etykietą MUST być pominięte i policzone w raporcie.
 

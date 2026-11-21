@@ -75,7 +75,11 @@ Dla każdej: CI 95% (percentyle), p jak w `paired_bootstrap` (z `p_floor`), Δ_k
 
 ### P5. AUC wewnątrz klas trinukleotydu
 Klasa wariantu = indeks jedynki w wierszu cech trinukleotydu (192 klasy: kontekst × zamiana, tak jak
-w baseline, bez sklejania nici). AUC_wewn = (Σ_klas par P>B + ½ remisów) / Σ_klas par P×B, tylko klasy
+w baseline, bez sklejania nici). **Grupa = klasa × fold zewnętrzny** (poprawka przed pierwszym
+uruchomieniem na `S_main`, wykryta testem syntetycznym): OOF składa się z 5 modeli, więc ta sama klasa
+dostaje w różnych foldach różne oceny; pary z różnych foldów mierzyłyby różnice kalibracji modeli,
+a nie wariantów (kontrola trinukleotydu dawała 0,35 zamiast 0,5). W obrębie foldu i klasy sonda
+trinukleotydu daje jedną ocenę, więc kontrola = dokładnie 0,5. AUC_wewn = (Σ_klas par P>B + ½ remisów) / Σ_klas par P×B, tylko klasy
 z obiema etykietami. CI: bootstrap po genach z tymi samymi próbami — wariant wylosowanego genu
 wchodzi z wagą równą liczbie wylosowań. Liczymy dla OOF: `pre_k` (warstwa z reguły), `rand_k` (jego
 warstwa), k-mery, trinukleotyd (kontrola = 0,5), oraz Δ = średnia_k [AUC_wewn(pre_k) −

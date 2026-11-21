@@ -82,6 +82,25 @@ probe:
   inner_folds: 3
   max_iter: 2000
 
+combined:
+  # OpenSpec e4-combined (plan: design.md P1–P8, commit 87f5b84). Blok = katalog w features/ albo
+  # „pre” / „rand” = model danego seeda na warstwie i poolingu z pliku reguły D3 (layer_rule).
+  # Zestaw z „pre”/„rand” rozwija się na seedy: C → C_0, C_1, C_2.
+  layer_rule: results/probe/layer_selection.json
+  out_dir: results/probe/combined
+  seeds: [0, 1, 2]
+  sets:
+    A: [baseline_trinuc]
+    D0: [baseline_trinuc, baseline_kmer]
+    B: [baseline_trinuc, rand]
+    C: [baseline_trinuc, pre]
+    D: [baseline_trinuc, baseline_kmer, pre]
+  # Zestawy policzone już jako sondy pojedyncze: OOF z results/probe/oof_<źródło>.parquet (bez ponownej sondy).
+  existing:
+    A: baseline_trinuc
+  trinuc_features: baseline_trinuc   # skąd klasa trinukleotydu (AUC wewnątrz klas)
+  within_extra: [baseline_kmer]      # dodatkowe OOF baseline'ów do AUC wewnątrz klas
+
 stats:
   n_boot: 1000
   n_perm: 10000
