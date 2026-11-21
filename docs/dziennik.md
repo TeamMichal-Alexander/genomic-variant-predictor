@@ -1127,3 +1127,13 @@ pojedynczy model vs trinuc ≈ 0,012–0,015. Kolejność: (a) tanie sondy na go
 (nowe dane, zależność `pyBigWig`, zmiana pytania badawczego).
 
 Narzędzia AI: Claude Code (Opus 5.5) — uruchomienie, analiza, subagenty badawcze.
+
+## 2026-11-21 — PLAN: etap 0, tanie sondy (e6-stage0-probes)
+
+Plan zacommitowany przed jakąkolwiek nową ekstrakcją i sondą: commit `15a05fd`
+(`openspec/changes/e6-stage0-probes/design.md`, S1–S7). Decyzja członka zespołu po badaniu „jak
+przegonić trinuc”: najpierw tanio sprawdzić na sondach liniowych, czy odczyt pozycji za wariantem
+(257–259) i przebieg RC dają więcej informacji niż `down`. Warstwy z reguły D3 (`pre` L2, `rand`
+L1), zamknięty rejestr 4 prób Z1–Z4 × 6 modeli, protokół sondy bez zmian. Reguła przejścia do etapu 1
+(S5) ustalona z góry: G1(Z*) ≥ +0,010 przy p_Holm < 0,05 i CI G3(Z*) > 0. Status: eksploracyjne.
+Zbiór T nietknięty.

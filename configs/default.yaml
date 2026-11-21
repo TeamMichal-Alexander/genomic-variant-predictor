@@ -122,6 +122,22 @@ finetune:
   measure_steps: 30
   out_dir: results/finetune
 
+stage0:
+  # OpenSpec e6-stage0-probes (plan: design.md S1–S7, commit 15a05fd). Eksploracyjne.
+  # Warstwa każdego modelu z reguły D3 (bez przeglądu): pre → L2, rand → L1.
+  layer_rule: results/probe/layer_selection.json
+  seeds: [0, 1, 2]
+  near_offsets: [1, 2, 3]     # Δ na pozycjach wariant + 1…3 (przebieg do przodu)
+  # Zamknięty rejestr prób (S3); bloki: site, down (istniejąca ekstrakcja), near, rc_site, rc_down (nowe).
+  attempts:
+    Z1: [site, down]
+    Z2: [site, near, down]
+    Z3: [site, down, rc_site, rc_down]
+    Z4: [site, near, down, rc_site, rc_down]
+  min_gain: 0.010             # reguła S5: G1(Z*) ≥ min_gain przy p_Holm < alpha i CI G3(Z*) > 0
+  alpha: 0.05
+  out_dir: results/probe/stage0
+
 stats:
   n_boot: 1000
   n_perm: 10000
