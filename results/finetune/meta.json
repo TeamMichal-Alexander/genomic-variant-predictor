@@ -1,0 +1,201 @@
+{
+  "date": "2026-11-21",
+  "git_commit": "5f887ed1fed2c2de1a18f3663e1509ce8b824417",
+  "device": "mps",
+  "platform": "macOS-27.2-arm64-arm-64bit",
+  "libraries": {
+    "python": "3.11.15",
+    "numpy": "2.4.6",
+    "torch": "2.14.1",
+    "pandas": "3.0.6",
+    "sklearn": "1.9.1",
+    "pyarrow": "26.0.0"
+  },
+  "config": {
+    "paths": {
+      "raw": "data/raw",
+      "genome": "data/genome",
+      "processed": "data/processed",
+      "sealed": "data/sealed",
+      "manifest": "data/MANIFEST.json",
+      "checkpoints": "checkpoints",
+      "features": "features",
+      "results": "results"
+    },
+    "data": {
+      "chroms": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "X"
+      ],
+      "window": 512,
+      "var_index": 256,
+      "min_stars": 1,
+      "n_folds": 5,
+      "fold_seed": 0,
+      "clinvar_archive_year": 2023,
+      "min_t_size": 300,
+      "min_s_main_fraction": 0.3
+    },
+    "qc": {
+      "sample_size": 100,
+      "sample_seed": 0,
+      "clinvar_url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/{variation_id}/"
+    },
+    "model": {
+      "vocab_size": 5,
+      "ctx_len": 512,
+      "n_layer": 6,
+      "n_head": 8,
+      "d_model": 256,
+      "d_ff": 1024,
+      "dropout": 0.0
+    },
+    "train": {
+      "batch_size": 64,
+      "micro_batch": 16,
+      "steps": 16000,
+      "smoke_steps": 800,
+      "lr": 0.0006,
+      "min_lr": 6e-05,
+      "warmup": 500,
+      "weight_decay": 0.1,
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "grad_clip": 1.0,
+      "eval_every": 500,
+      "ckpt_every": 1000,
+      "val_windows": 2000,
+      "val_seed": 12345,
+      "rc_prob": 0.5,
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "baselines": {
+      "local_flank": 10,
+      "delta_k": [
+        3,
+        6
+      ],
+      "comp_k": [
+        1,
+        4
+      ]
+    },
+    "extract": {
+      "batch_pairs": 32
+    },
+    "probe": {
+      "C_grid": [
+        1e-06,
+        1e-05,
+        0.0001,
+        0.001,
+        0.01,
+        0.1,
+        1.0
+      ],
+      "inner_folds": 3,
+      "max_iter": 2000
+    },
+    "combined": {
+      "layer_rule": "results/probe/layer_selection.json",
+      "out_dir": "results/probe/combined",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "sets": {
+        "A": [
+          "baseline_trinuc"
+        ],
+        "D0": [
+          "baseline_trinuc",
+          "baseline_kmer"
+        ],
+        "B": [
+          "baseline_trinuc",
+          "rand"
+        ],
+        "C": [
+          "baseline_trinuc",
+          "pre"
+        ],
+        "D": [
+          "baseline_trinuc",
+          "baseline_kmer",
+          "pre"
+        ]
+      },
+      "existing": {
+        "A": "baseline_trinuc"
+      },
+      "trinuc_features": "baseline_trinuc",
+      "within_extra": [
+        "baseline_kmer"
+      ]
+    },
+    "finetune": {
+      "models": [
+        "pre_s0",
+        "rand_s0"
+      ],
+      "n_blocks": 3,
+      "max_epochs": 3,
+      "pairs_per_batch": 32,
+      "micro_pairs": 8,
+      "eval_pairs": 64,
+      "lr_backbone": 0.0001,
+      "lr_head": 0.001,
+      "warmup_frac": 0.05,
+      "weight_decay": 0.01,
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "grad_clip": 1.0,
+      "seed": 0,
+      "budget_hours": 8,
+      "fallback_epochs": [
+        3,
+        2,
+        1
+      ],
+      "measure_steps": 30,
+      "out_dir": "results/finetune"
+    },
+    "stats": {
+      "n_boot": 1000,
+      "n_perm": 10000,
+      "boot_seed": 0
+    }
+  },
+  "script": "07d_finetune.py",
+  "epochs": 3
+}

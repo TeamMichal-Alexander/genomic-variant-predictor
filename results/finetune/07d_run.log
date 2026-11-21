@@ -1,0 +1,58 @@
+
+=== Dostrajanie pre_s0: 3 bloki, 3 epok, mps ===
+  fold 0: uczenie 22133, walidacja 7379 (fold 1), test 7381
+    epoka 1: strata 1.1967  AUC walid. 0.5443  (454 s)
+    epoka 2: strata 1.1718  AUC walid. 0.5549  (512 s)
+    epoka 3: strata 1.1577  AUC walid. 0.5654  (532 s)
+  fold 1: uczenie 22137, walidacja 7377 (fold 2), test 7379
+    epoka 1: strata 1.1943  AUC walid. 0.5343  (546 s)
+    epoka 2: strata 1.1801  AUC walid. 0.5419  (549 s)
+    epoka 3: strata 1.1657  AUC walid. 0.5663  (549 s)
+  fold 2: uczenie 22139, walidacja 7377 (fold 3), test 7377
+    epoka 1: strata 1.1915  AUC walid. 0.5427  (587 s)
+    epoka 2: strata 1.1679  AUC walid. 0.5464  (593 s)
+    epoka 3: strata 1.1520  AUC walid. 0.5544  (572 s)
+  fold 3: uczenie 22137, walidacja 7379 (fold 4), test 7377
+    epoka 1: strata 1.1973  AUC walid. 0.5616  (593 s)
+    epoka 2: strata 1.1717  AUC walid. 0.5859  (601 s)
+    epoka 3: strata 1.1524  AUC walid. 0.5836  (570 s)
+  fold 4: uczenie 22133, walidacja 7381 (fold 0), test 7379
+    epoka 1: strata 1.1981  AUC walid. 0.5302  (554 s)
+    epoka 2: strata 1.1723  AUC walid. 0.5762  (558 s)
+    epoka 3: strata 1.1588  AUC walid. 0.5731  (574 s)
+
+=== Dostrajanie rand_s0: 3 bloki, 3 epok, mps ===
+  fold 0: uczenie 22133, walidacja 7379 (fold 1), test 7381
+    epoka 1: strata 1.1777  AUC walid. 0.5214  (579 s)
+    epoka 2: strata 1.1718  AUC walid. 0.5337  (565 s)
+    epoka 3: strata 1.1671  AUC walid. 0.5343  (563 s)
+  fold 1: uczenie 22137, walidacja 7377 (fold 2), test 7379
+    epoka 1: strata 1.1774  AUC walid. 0.4979  (563 s)
+    epoka 2: strata 1.1726  AUC walid. 0.5515  (566 s)
+    epoka 3: strata 1.1690  AUC walid. 0.5499  (566 s)
+  fold 2: uczenie 22139, walidacja 7377 (fold 3), test 7377
+    epoka 1: strata 1.1789  AUC walid. 0.5053  (568 s)
+    epoka 2: strata 1.1753  AUC walid. 0.5340  (569 s)
+    epoka 3: strata 1.1713  AUC walid. 0.5399  (561 s)
+  fold 3: uczenie 22137, walidacja 7379 (fold 4), test 7377
+    epoka 1: strata 1.1774  AUC walid. 0.5217  (568 s)
+    epoka 2: strata 1.1754  AUC walid. 0.5425  (563 s)
+    epoka 3: strata 1.1722  AUC walid. 0.5561  (722 s)
+  fold 4: uczenie 22133, walidacja 7381 (fold 0), test 7379
+    epoka 1: strata 1.1782  AUC walid. 0.5178  (649 s)
+    epoka 2: strata 1.1753  AUC walid. 0.5352  (607 s)
+    epoka 3: strata 1.1710  AUC walid. 0.5228  (639 s)
+
+AUC:
+  ft_pre   0.5681 [0.5587; 0.5777]
+  ft_rand  0.5343 [0.5214; 0.5464]
+  probe    0.5572 [0.5480; 0.5664]
+  trinuc   0.5822 [0.5733; 0.5925]
+  C_0      0.6096 [0.6008; 0.6193]
+F2 FT(pre) − FT(rand): +0.0340 [+0.0229; +0.0453] → praktycznie istotne
+F1 FT(pre) − sonda pre: +0.0111 [+0.0035; +0.0189] → istotne, ale małe
+F3 FT(pre) − trinuc: -0.0147 [-0.0258; -0.0037] → istotne, ale małe (ujemne)
+F3 FT(pre) − C_0: -0.0419 [-0.0511; -0.0333] → praktycznie istotne (ujemne)
+  ft_pre: wewnątrz genów 0.5726, wewnątrz klas trinuc × fold 0.5786
+  ft_rand: wewnątrz genów 0.5495, wewnątrz klas trinuc × fold 0.5558
+Flaga „sygnał genu”: False

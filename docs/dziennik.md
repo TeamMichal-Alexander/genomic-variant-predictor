@@ -1088,3 +1088,42 @@ Plan zacommitowany przed jakimkolwiek dostrajaniem: commit `07c8c26`
 `finetune` w configu, FT2) przyjęte przez uruchomienie `/opsx:apply e5-finetune`; istniejące
 hiperparametry modelu i sond bez zmian. Pytanie główne F2 = FT(`pre`) − FT(`rand`); reguły
 interpretacji FT6 i reguła awaryjna czasu FT4 ustalone z góry. Zbiór T nietknięty.
+
+## 2026-11-21 — WYNIKI: dostrajanie obciętego modelu (e5-finetune)
+
+**Status: eksploracyjne, 1 seed** (CI obejmują tylko losowość genów, nie zmienność między treningami).
+Plan: `openspec/changes/e5-finetune/design.md` (commit `07c8c26`), kod `5f887ed`. Zbiór T nietknięty.
+
+- Pomiar (FT4): 0,52 s/krok, prognoza 3,2 h → **3 epoki**. Rzeczywisty czas 4,9 h (`pre` 2,37 h,
+  `rand` 2,52 h; MPS zwalniał z ~450 do ~600 s/epokę) — w budżecie 8 h.
+- Wybrane epoki (walidacja na foldzie (k+1) mod 5): `pre` [3, 3, 3, 2, 2], `rand` [3, 2, 3, 3, 2].
+  W większości foldów AUC walidacji rósł jeszcze w 3. epoce — model niedouczony.
+- AUC OOF na `S_main` (CI 95% z bootstrapu genów, 1 000 powtórzeń):
+  FT(`pre`) **0,568** [0,559; 0,578] · FT(`rand`) 0,534 [0,521; 0,546] · sonda `pre` L2 0,557 ·
+  trinuc 0,582 · C_0 (trinuc + `pre`) 0,610.
+- **F2** FT(`pre`) − FT(`rand`) = **+0,034** [+0,023; +0,045] → praktycznie istotne.
+  Odczyt FT6: **„pretraining pomaga dostrajaniu”** (w tym protokole).
+- **F1** FT(`pre`) − sonda `pre` = +0,011 [+0,004; +0,019] → istotne, ale małe.
+  Odczyt FT6: **„dostrajanie wydobywa więcej niż sonda liniowa”**.
+- **F3** FT(`pre`) − trinuc = −0,015 [−0,026; −0,004] (istotne, ale małe, ujemne);
+  FT(`pre`) − C_0 = −0,042 [−0,051; −0,033] (praktycznie istotne, ujemne). Dostrojony model sam
+  nadal przegrywa z trinukleotydem.
+- Diagnostyka: AUC wewnątrz genów FT(`pre`) 0,573 [0,534; 0,609], FT(`rand`) 0,550; wewnątrz klas
+  trinuc × fold FT(`pre`) 0,579 [0,563; 0,592] (879 grup), FT(`rand`) 0,556. Flaga „sygnał genu”:
+  **nie** — przewaga nie pochodzi z rozróżniania genów.
+- Bez zmiany kandydata prereg i hipotez H1–H3 (FT6).
+
+**Badanie „jak przegonić trinuc”** (po wynikach, eksploracja, bez zmian w kodzie; 4 subagenty Claude
+z dostępem do internetu: literatura, inżynier ML, genetyk, metodolog). Wnioski do decyzji zespołu:
+(1) w literaturze małe modele DNA uczone tylko na genomie człowieka dają na ClinVar missense ~0,55
+(Caduceus, HyenaDNA; PhyloGPN tab. 1) — duży skok daje tylko informacja ewolucyjna (GPN-MSA, PhyloGPN);
+(2) wada głowy: model przyczynowy w pozycji 256 nie widzi prawego sąsiada, a głowa uśrednia Δ po 256
+pozycjach — propozycja: głowa na pozycji wariantu + sąsiedzi + przebieg RC; (3) sam CpG daje ~0,50,
+trinuc działa raczej jako przybliżenie kodonu/aminokwasu (liczone przez subagenta, do sprawdzenia) —
+hipoteza „LLR odwrócony przez mutowalność” wymaga weryfikacji; (4) protokół: nowa zmiana OpenSpec,
+≤ 5–8 prób z rejestrem, fold 4 jako lockbox, ten sam protokół dla `rand`; minimalny wykrywalny efekt
+pojedynczy model vs trinuc ≈ 0,012–0,015. Kolejność: (a) tanie sondy na gotowych cechach,
+(b) nowa głowa + RC jako `e6`, (c) phyloP jako cel pomocniczy pretrainingu — decyzja zespołu
+(nowe dane, zależność `pyBigWig`, zmiana pytania badawczego).
+
+Narzędzia AI: Claude Code (Opus 5.5) — uruchomienie, analiza, subagenty badawcze.

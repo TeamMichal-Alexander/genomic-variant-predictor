@@ -16,14 +16,14 @@
 
 ## 4. Pomiar czasu i uruchomienie
 
-- [ ] 4.1 `scripts/07d_finetune.py --config [--measure]`: tryb pomiaru (30 kroków + 1 ewaluacja na MPS → prognoza dla `pre` + `rand`, liczba epok wg FT4, bez liczenia AUC); weryfikacja: test reguły awaryjnej (prognoza > budżet dla 3 epok, ≤ dla 2 → 2 epoki) i uruchomienie pomiaru z zapisem prognozy w logu
+- [x] 4.1 `scripts/07d_finetune.py --config [--measure]`: tryb pomiaru (30 kroków + 1 ewaluacja na MPS → prognoza dla `pre` + `rand`, liczba epok wg FT4, bez liczenia AUC); weryfikacja: test reguły awaryjnej (prognoza > budżet dla 3 epok, ≤ dla 2 → 2 epoki) i uruchomienie pomiaru z zapisem prognozy w logu
 - [x] 4.2 Analiza FT5 w module (macierz AUC z bootstrapu, F1–F3, AUC wewnątrz genów i klas trinuc × fold, flaga „sygnał genu”) + zapis OOF, `finetune.json`, `meta.json`, T4; bez odczytu T; weryfikacja: test end-to-end na małych danych syntetycznych (pliki, komplet kluczy, OOF z pełną liczbą wierszy), `test_sealed_access` i `pytest -q` całego projektu zielone
-- [ ] 4.3 Pełne uruchomienie dla `pre_s0` i `rand_s0` na `S_main` (w tle, z logiem); weryfikacja: OOF obu modeli po 36 893 wierszy, `finetune.json` z F1–F3, wybranymi epokami, czasem i liczbą epok
+- [x] 4.3 Pełne uruchomienie dla `pre_s0` i `rand_s0` na `S_main` (w tle, z logiem); weryfikacja: OOF obu modeli po 36 893 wierszy, `finetune.json` z F1–F3, wybranymi epokami, czasem i liczbą epok
 
 ## 5. Wyniki i dokumentacja
 
-- [ ] 5.1 Wpis w `docs/dziennik.md`: liczby F1–F3 i diagnostyki z CI, odczyt wg FT6 (bez reinterpretacji), status „eksploracyjne, 1 seed”; „Stan projektu” w CLAUDE.md; weryfikacja: liczby w dzienniku równe `finetune.json`
-- [ ] 5.2 `results/finetune/` i T4 w Git (bez `checkpoints/`, `features/`, `data/`); weryfikacja: `git status` czysty po commicie, brak plików z zabronionych katalogów
+- [x] 5.1 Wpis w `docs/dziennik.md`: liczby F1–F3 i diagnostyki z CI, odczyt wg FT6 (bez reinterpretacji), status „eksploracyjne, 1 seed”; „Stan projektu” w CLAUDE.md; weryfikacja: liczby w dzienniku równe `finetune.json`
+- [x] 5.2 `results/finetune/` i T4 w Git (bez `checkpoints/`, `features/`, `data/`); weryfikacja: `git status` czysty po commicie, brak plików z zabronionych katalogów
 
 ## Workflow follow-up
 
