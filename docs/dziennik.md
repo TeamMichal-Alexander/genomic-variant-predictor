@@ -1261,3 +1261,12 @@ i §10 bez zmian) albo jawna poprawka planu §10/§13.3 przed prerejestracją; (
 start / nonsense w `S_main` (zmiana danych = nowy tag); (3) ewentualne zmiany pretrainingu.
 
 Narzędzia AI: Claude Code (Fable 5.2) — kod, uruchomienie, analiza.
+
+## 2026-11-22 — Archiwizacja zmian OpenSpec e4–e7
+
+Zarchiwizowano `e4-combined`, `e5-finetune`, `e6-stage0-probes`, `e7-abs-readout`
+(`openspec/changes/archive/2026-11-22-*`); specyfikacje przeniesione do `openspec/specs/`
+(`combined-probing`, `variant-finetuning`, `bidirectional-variant-features`, `absolute-state-readout`).
+Ścieżki planów w kodzie i w plikach wyników (`openspec/changes/<nazwa>/design.md (commit …)`) zostają
+bez zmian — są poprawne dla podanego commitu. Aktywna pozostaje `docs-teoria` (16/17).
+Narzędzia AI: Claude Code (Fable 5.2).
