@@ -6,8 +6,8 @@
 
 ## 2. Ekstrakcja
 
-- [ ] 2.1 Sekcja `abs_readout` w `configs/default.yaml` (reguła warstwy, seedy, pozycje, rejestr A1–A3, sondy pomocnicze, siatka wrażliwości, progi reguły, katalog) + odczyt z kontrolą kluczy i nazw bloków; weryfikacja: testy na domyślnym configu, brakującym kluczu, bloku i próbie spoza rejestru
-- [ ] 2.2 `src/wyrocznia/absread.py`: ekstrakcja h(REF), h(ALT) w pozycjach 255–257 z kontrolą przyczynowości i zgodności z `site`, zapis i odczyt z kontrolą ids; weryfikacja: testy na małym modelu — ALT − REF w 256 równe `extract_pairs().site`, stany w 255 równe, wynik niezależny od wielkości partii, błąd przy złej kolejności ids
+- [x] 2.1 Sekcja `abs_readout` w `configs/default.yaml` (reguła warstwy, seedy, pozycje, rejestr A1–A3, sondy pomocnicze, siatka wrażliwości, progi reguły, katalog) + odczyt z kontrolą kluczy i nazw bloków; weryfikacja: testy na domyślnym configu, brakującym kluczu, bloku i próbie spoza rejestru
+- [x] 2.2 `src/wyrocznia/absread.py`: ekstrakcja h(REF), h(ALT) w pozycjach 255–257 z kontrolą przyczynowości i zgodności z `site`, zapis i odczyt z kontrolą ids; weryfikacja: testy na małym modelu — ALT − REF w 256 równe `extract_pairs().site`, stany w 255 równe, wynik niezależny od wielkości partii, błąd przy złej kolejności ids
 - [ ] 2.3 `scripts/07f_abs_readout.py --extract-only` dla 6 modeli; weryfikacja: pliki z 36 893 wierszami, log z `causal_max` i maks. różnicą względem `site`
 
 ## 3. Sondy i analiza

@@ -138,6 +138,28 @@ stage0:
   alpha: 0.05
   out_dir: results/probe/stage0
 
+abs_readout:
+  # OpenSpec e7-abs-readout (plan: design.md R1–R7, commit 816e6f8). Eksploracyjne.
+  # Bezwzględne stany REF i ALT przy wariancie; warstwa z reguły D3 (pre → L2, rand → L1).
+  layer_rule: results/probe/layer_selection.json
+  seeds: [0, 1, 2]
+  unseen_seeds: [1, 2]        # seedy nieliczone w eksploracji 2026-11-22
+  offsets: [-1, 0, 1]         # pozycje względem wariantu: 255, 256, 257
+  # Bloki: ref_m1, ref_0, ref_p1, alt_0, alt_p1 (stan okna REF/ALT na pozycji wariant −1 / 0 / +1), trinuc.
+  attempts:                   # zamknięty rejestr (R3)
+    A1: [ref_p1]
+    A2: [ref_p1, alt_p1]
+    A3: [ref_0, ref_p1, alt_0, alt_p1]
+  aux:                        # sondy pomocnicze (R4) — poza Holmem i regułą
+    M: [ref_m1]                                   # „miejsce”: stan sprzed wariantu
+    K: [trinuc, ref_0, ref_p1, alt_0, alt_p1]     # łączona: trinuc + A3
+    W: [ref_0, ref_p1, alt_0, alt_p1]             # A3 z siatką wide_C_grid
+  wide_C_grid: [1.0e-6, 1.0e-5, 1.0e-4, 0.001, 0.01, 0.1, 1.0, 10.0, 100.0]   # tylko sonda W
+  trinuc_features: baseline_trinuc
+  min_gain: 0.010             # reguła R5: A*(pre) − trinuc ≥ min_gain przy p_Holm < alpha i CI pre − rand > 0
+  alpha: 0.05
+  out_dir: results/probe/abs
+
 stats:
   n_boot: 1000
   n_perm: 10000
