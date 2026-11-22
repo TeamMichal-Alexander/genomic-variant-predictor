@@ -1,0 +1,82 @@
+pre_s0: L2, 198 s, causal_max 0, maks. różnica site 0.00098
+pre_s1: L2, 298 s, causal_max 0, maks. różnica site 0.00049
+pre_s2: L2, 339 s, causal_max 0, maks. różnica site 0.00098
+rand_s0: L1, 333 s, causal_max 0, maks. różnica site 6.1e-05
+rand_s1: L1, 331 s, causal_max 0, maks. różnica site 6.1e-05
+rand_s2: L1, 304 s, causal_max 0, maks. różnica site 6.1e-05
+
+Sondy ['A1', 'A2', 'A3', 'M', 'K', 'W'] × 6 modeli:
+  A1_pre_s0      256 cech  AUC 0.5890 [0.5777; 0.6005]  C [0.01, 0.001, 1.0, 0.001, 0.01]  (34 s)
+  A1_pre_s1      256 cech  AUC 0.5889 [0.5777; 0.6007]  C [0.1, 0.01, 1.0, 1.0, 1.0]  (38 s)
+  A1_pre_s2      256 cech  AUC 0.5965 [0.5848; 0.6080]  C [0.1, 0.1, 1.0, 0.1, 1.0]  (36 s)
+  A1_rand_s0     256 cech  AUC 0.5549 [0.5438; 0.5666]  C [1.0, 1.0, 1.0, 1.0, 1.0]  (40 s)
+  A1_rand_s1     256 cech  AUC 0.5476 [0.5369; 0.5590]  C [1e-06, 1.0, 1.0, 0.1, 1.0]  (38 s)
+  A1_rand_s2     256 cech  AUC 0.5468 [0.5361; 0.5577]  C [1e-06, 0.1, 1.0, 0.1, 1.0]  (35 s)
+  A2_pre_s0      512 cech  AUC 0.5979 [0.5872; 0.6083]  C [0.1, 0.01, 0.1, 0.01, 0.01]  (75 s)
+  A2_pre_s1      512 cech  AUC 0.5933 [0.5824; 0.6037]  C [0.01, 0.01, 1.0, 0.01, 1.0]  (80 s)
+  A2_pre_s2      512 cech  AUC 0.6017 [0.5904; 0.6127]  C [0.1, 0.1, 1.0, 0.1, 1.0]  (83 s)
+  A2_rand_s0     512 cech  AUC 0.5619 [0.5508; 0.5733]  C [1.0, 1.0, 1.0, 1.0, 1.0]  (92 s)
+  A2_rand_s1     512 cech  AUC 0.5593 [0.5484; 0.5700]  C [1.0, 1.0, 1.0, 1.0, 1.0]  (92 s)
+  A2_rand_s2     512 cech  AUC 0.5509 [0.5403; 0.5611]  C [1e-06, 0.1, 1.0, 0.1, 1.0]  (82 s)
+  A3_pre_s0     1024 cech  AUC 0.6021 [0.5917; 0.6132]  C [0.01, 0.01, 0.1, 0.001, 0.01]  (180 s)
+  A3_pre_s1     1024 cech  AUC 0.6024 [0.5912; 0.6132]  C [0.01, 0.01, 0.1, 0.01, 0.1]  (189 s)
+  A3_pre_s2     1024 cech  AUC 0.6121 [0.6012; 0.6229]  C [0.1, 0.1, 0.1, 0.1, 0.1]  (194 s)
+  A3_rand_s0    1024 cech  AUC 0.5788 [0.5680; 0.5888]  C [1.0, 1.0, 1.0, 1.0, 1.0]  (212 s)
+  A3_rand_s1    1024 cech  AUC 0.5754 [0.5645; 0.5856]  C [0.1, 1.0, 1.0, 0.1, 1.0]  (212 s)
+  A3_rand_s2    1024 cech  AUC 0.5713 [0.5608; 0.5814]  C [0.1, 0.1, 0.1, 0.1, 1.0]  (231 s)
+  M_pre_s0       256 cech  AUC 0.5697 [0.5588; 0.5808]  C [0.001, 0.0001, 0.001, 0.001, 0.001]  (41 s)
+  M_pre_s1       256 cech  AUC 0.5717 [0.5602; 0.5830]  C [1.0, 0.0001, 1.0, 0.1, 1.0]  (45 s)
+  M_pre_s2       256 cech  AUC 0.5712 [0.5603; 0.5825]  C [1.0, 0.0001, 0.1, 0.1, 0.1]  (46 s)
+  M_rand_s0      256 cech  AUC 0.5513 [0.5393; 0.5632]  C [1.0, 1.0, 1.0, 1.0, 1.0]  (44 s)
+  M_rand_s1      256 cech  AUC 0.5527 [0.5414; 0.5640]  C [1.0, 1.0, 1.0, 1.0, 1.0]  (46 s)
+  M_rand_s2      256 cech  AUC 0.5463 [0.5345; 0.5578]  C [1.0, 0.1, 0.1, 0.1, 1.0]  (46 s)
+  K_pre_s0      1216 cech  AUC 0.6176 [0.6077; 0.6285]  C [0.001, 0.001, 0.01, 0.001, 0.001]  (212 s)
+  K_pre_s1      1216 cech  AUC 0.6191 [0.6086; 0.6300]  C [0.01, 0.01, 0.01, 0.01, 0.01]  (224 s)
+  K_pre_s2      1216 cech  AUC 0.6218 [0.6119; 0.6320]  C [0.1, 0.01, 0.1, 0.01, 0.01]  (294 s)
+  K_rand_s0     1216 cech  AUC 0.6033 [0.5937; 0.6134]  C [1.0, 0.1, 1.0, 0.1, 1.0]  (389 s)
+  K_rand_s1     1216 cech  AUC 0.6031 [0.5936; 0.6132]  C [0.1, 1.0, 0.1, 0.1, 0.1]  (311 s)
+  K_rand_s2     1216 cech  AUC 0.6007 [0.5916; 0.6104]  C [0.1, 0.1, 0.1, 0.1, 1.0]  (334 s)
+  W_pre_s0      1024 cech  AUC 0.6021 [0.5917; 0.6132]  C [0.01, 0.01, 0.1, 0.001, 0.01]  (579 s)
+  W_pre_s1      1024 cech  AUC 0.6024 [0.5912; 0.6132]  C [0.01, 0.01, 0.1, 0.01, 0.1]  (502 s)
+  W_pre_s2      1024 cech  AUC 0.6121 [0.6012; 0.6229]  C [0.1, 0.1, 0.1, 0.1, 0.1]  (588 s)
+  W_rand_s0     1024 cech  AUC 0.5782 [0.5675; 0.5881]  C [100.0, 10.0, 1.0, 1.0, 1.0]  (612 s)
+  W_rand_s1     1024 cech  AUC 0.5754 [0.5645; 0.5856]  C [0.1, 1.0, 1.0, 0.1, 1.0]  (585 s)
+  W_rand_s2     1024 cech  AUC 0.5699 [0.5597; 0.5800]  C [0.1, 0.1, 0.1, 0.1, 10.0]  (565 s)
+
+Odniesienie: trinuc 0.5822, sonda down 0.5582, trinuc + pre down (C) 0.6098
+A1: pre 0.5915, rand 0.5498
+   P1 − trinuc   +0.0088 [-0.0038; +0.0212] nierozstrzygnięte  p_Holm 0.168
+   P2 pre − rand +0.0416 [+0.0303; +0.0534] praktycznie istotne
+   P3 − down     +0.0335 [+0.0213; +0.0458] praktycznie istotne
+   seedy [1, 2]: pre 0.5927; − trinuc +0.0100 [-0.0023; +0.0230] nierozstrzygnięte; pre − rand +0.0454 [+0.0332; +0.0575] praktycznie istotne
+   pre:  wewn. genu 0.5913, wewn. trinuc 0.5773, między klasami 0.5504
+   rand: wewn. genu 0.5549, wewn. trinuc 0.5323, między klasami 0.5420
+A2: pre 0.5976, rand 0.5574
+   P1 − trinuc   +0.0149 [+0.0038; +0.0260] istotne, ale małe  p_Holm 0.016
+   P2 pre − rand +0.0402 [+0.0298; +0.0514] praktycznie istotne
+   P3 − down     +0.0395 [+0.0291; +0.0504] praktycznie istotne
+   seedy [1, 2]: pre 0.5975; − trinuc +0.0147 [+0.0031; +0.0260] istotne, ale małe; pre − rand +0.0423 [+0.0314; +0.0542] praktycznie istotne
+   pre:  wewn. genu 0.5957, wewn. trinuc 0.5764, między klasami 0.5661
+   rand: wewn. genu 0.5602, wewn. trinuc 0.5341, między klasami 0.5487
+A3: pre 0.6056, rand 0.5752
+   P1 − trinuc   +0.0229 [+0.0122; +0.0333] praktycznie istotne  p_Holm 0
+   P2 pre − rand +0.0304 [+0.0212; +0.0396] praktycznie istotne
+   P3 − down     +0.0476 [+0.0371; +0.0583] praktycznie istotne
+   seedy [1, 2]: pre 0.6073; − trinuc +0.0246 [+0.0139; +0.0352] praktycznie istotne; pre − rand +0.0340 [+0.0247; +0.0441] praktycznie istotne
+   pre:  wewn. genu 0.6013, wewn. trinuc 0.5769, między klasami 0.5753
+   rand: wewn. genu 0.5760, wewn. trinuc 0.5535, między klasami 0.5537
+
+A* = A3 → odczyt bezwzględny potwierdzony (seedy niewidziane: odczyt bezwzględny potwierdzony; zawyżenie zwycięzcy ≈ 0.0081)
+
+Sondy pomocnicze:
+M (ref_m1): pre 0.5709, rand 0.5501
+   pre − rand +0.0207 [+0.0118; +0.0300] praktycznie istotne;  − trinuc -0.0118 [-0.0248; +0.0016] nierozstrzygnięte
+   pre:  wewn. genu 0.5703, wewn. trinuc 0.5639, między klasami 0.5367
+K (trinuc + ref_0 + ref_p1 + alt_0 + alt_p1): pre 0.6195, rand 0.6023
+   pre − rand +0.0171 [+0.0104; +0.0245] istotne, ale małe;  − trinuc +0.0370 [+0.0288; +0.0454] praktycznie istotne
+   − C (trinuc + pre down) +0.0096 [+0.0033; +0.0165] istotne, ale małe
+   pre:  wewn. genu 0.6232, wewn. trinuc 0.5798, między klasami 0.5863
+W (ref_0 + ref_p1 + alt_0 + alt_p1): pre 0.6056, rand 0.5745
+   pre − rand +0.0311 [+0.0220; +0.0402] praktycznie istotne;  − trinuc +0.0229 [+0.0122; +0.0333] praktycznie istotne
+   − A3: pre +0.0000 [+0.0000; +0.0000] ≈; rand -0.0007 [-0.0016; +0.0003] nierozstrzygnięte
+   pre:  wewn. genu 0.6013, wewn. trinuc 0.5769, między klasami 0.5753

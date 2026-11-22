@@ -1220,3 +1220,44 @@ A3 REF+ALT@256,257 × 6 modeli; sondy pomocnicze M (REF@255), K (trinuc + A3), W
 przy p_Holm < 0,05 i CI `pre` − `rand` > 0; osobno seedy 1–2 (niewidziane w eksploracji).
 Status: eksploracyjne. Reguła nie zmienia prerejestracji, §10 ani kandydata L2 `down` — po wyniku
 zespół wybiera: hipoteza wtórna na T albo jawna poprawka planu.
+
+## 2026-11-22 — WYNIKI: odczyt bezwzględny na 3 seedach (e7-abs-readout)
+
+Uruchomiono `scripts/07f_abs_readout.py` (plan `816e6f8`): ekstrakcja h(REF), h(ALT) w pozycjach
+255–257 dla 6 modeli (`causal_max` 0, maks. różnica względem `site` ≤ 0,001), 36 sond, analiza.
+Wyniki: `results/probe/abs/abs.json`, `results/tables/T6_abs_readout.csv`. Status: **eksploracyjne**
+(tylko `S_main`, zbiór T nietknięty). Odniesienie: trinuc 0,582, sonda Δ `down` 0,558,
+trinuc + `pre` `down` (C) 0,610.
+
+| Próba | `pre` | `rand` | P1: − trinuc | P2: `pre` − `rand` | P3: − `down` |
+|---|---|---|---|---|---|
+| A1 REF@257 | 0,591 | 0,550 | +0,009 [−0,004; +0,021], p_Holm 0,168 | +0,042 [+0,030; +0,053] | +0,033 |
+| A2 REF+ALT@257 | 0,598 | 0,557 | +0,015 [+0,004; +0,026], p_Holm 0,016 | +0,040 [+0,030; +0,051] | +0,040 |
+| A3 REF+ALT@256,257 | **0,606** | 0,575 | **+0,023** [+0,012; +0,033], p_Holm < 0,001 | **+0,030** [+0,021; +0,040] | +0,048 [+0,037; +0,058] |
+
+**Reguła R5:** A* = A3 → **„odczyt bezwzględny potwierdzony”** (P1 ≥ +0,010 przy p_Holm < 0,05,
+CI P2 > 0). Seedy 1–2, niewidziane w eksploracji: A3 `pre` 0,607, − trinuc +0,025 [+0,014; +0,035],
+`pre` − `rand` +0,034 [+0,025; +0,044] — reguła spełniona także na nich. Zawyżenie zwycięzcy ≈ 0,008
+(mniejsze niż przyrost P1).
+
+**Rozkład AUC dla A3** (`pre` / `rand`): wewnątrz genu 0,601 / 0,576; wewnątrz klas trinuc
+0,577 / 0,554; między klasami trinuc 0,575 / 0,554 (sonda Δ `down`: 0,526) — odczyt bezwzględny
+odzyskuje szeregowanie klas kontekstu, które Δ odejmowała.
+
+**Sondy pomocnicze** (poza Holmem i regułą):
+- M (REF@255, bez wariantu): `pre` 0,571, `rand` 0,550, `pre` − `rand` +0,021 [+0,012; +0,030];
+  − trinuc −0,012 [−0,025; +0,002]. Znaczna część sygnału to „miejsce”, nie zamiana — wyniku A
+  nie nazywamy „efektem mutacji”.
+- K (trinuc + A3): `pre` 0,620, `rand` 0,602; − trinuc +0,037 [+0,029; +0,045]; `pre` − `rand`
+  +0,017 [+0,010; +0,025]; − C +0,010 [+0,003; +0,017] (istotne, ale małe).
+- W (A3 z siatką C + [10, 100]): `pre` bez zmian (0,606; wybrane C te same), `rand` 0,575 →
+  −0,001 [−0,002; +0,000]. Krawędź siatki nie zaniżała `rand`.
+
+**Zastrzeżenia:** eksploracyjne; rejestr prób powstał po obejrzeniu seeda 0; efekty małe w skali
+bezwzględnej (AUC ok. 0,61); domieszka 346 wariantów kodonu start (filtr F4) nieusunięta.
+
+**Decyzje dla zespołu:** (1) status nowego odczytu — hipoteza wtórna na T (kandydat L2 `down`
+i §10 bez zmian) albo jawna poprawka planu §10/§13.3 przed prerejestracją; (2) warianty kodonu
+start / nonsense w `S_main` (zmiana danych = nowy tag); (3) ewentualne zmiany pretrainingu.
+
+Narzędzia AI: Claude Code (Fable 5.2) — kod, uruchomienie, analiza.
