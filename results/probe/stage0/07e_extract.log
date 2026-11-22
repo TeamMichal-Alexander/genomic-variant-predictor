@@ -1,0 +1,6 @@
+pre_s0: L2, 975 s, causal_max 0, maks. różnica site 0.00098
+pre_s1: L2, 857 s, causal_max 0, maks. różnica site 0.00049
+pre_s2: L2, 884 s, causal_max 0, maks. różnica site 0.00098
+rand_s0: L1, 1007 s, causal_max 0, maks. różnica site 6.1e-05
+rand_s1: L1, 1058 s, causal_max 0, maks. różnica site 6.1e-05
+rand_s2: L1, 831 s, causal_max 0, maks. różnica site 6.1e-05

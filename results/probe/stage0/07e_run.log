@@ -1,0 +1,65 @@
+pre_s0: nowe bloki gotowe (pomijam)
+pre_s1: nowe bloki gotowe (pomijam)
+pre_s2: nowe bloki gotowe (pomijam)
+rand_s0: nowe bloki gotowe (pomijam)
+rand_s1: nowe bloki gotowe (pomijam)
+rand_s2: nowe bloki gotowe (pomijam)
+
+Sondy rejestru ['Z1', 'Z2', 'Z3', 'Z4'] × 6 modeli:
+  Z1_pre_s0      512 cech  AUC 0.5537 [0.5439; 0.5625]  (91 s)
+  Z1_pre_s1      512 cech  AUC 0.5578 [0.5477; 0.5673]  (94 s)
+  Z1_pre_s2      512 cech  AUC 0.5565 [0.5464; 0.5656]  (100 s)
+  Z1_rand_s0     512 cech  AUC 0.5398 [0.5275; 0.5507]  (74 s)
+  Z1_rand_s1     512 cech  AUC 0.5399 [0.5272; 0.5517]  (67 s)
+  Z1_rand_s2     512 cech  AUC 0.5405 [0.5281; 0.5512]  (79 s)
+  Z2_pre_s0     1280 cech  AUC 0.5663 [0.5568; 0.5749]  (308 s)
+  Z2_pre_s1     1280 cech  AUC 0.5625 [0.5533; 0.5716]  (316 s)
+  Z2_pre_s2     1280 cech  AUC 0.5632 [0.5536; 0.5720]  (315 s)
+  Z2_rand_s0    1280 cech  AUC 0.5541 [0.5432; 0.5639]  (293 s)
+  Z2_rand_s1    1280 cech  AUC 0.5530 [0.5419; 0.5627]  (304 s)
+  Z2_rand_s2    1280 cech  AUC 0.5528 [0.5426; 0.5623]  (318 s)
+  Z3_pre_s0     1024 cech  AUC 0.5578 [0.5478; 0.5676]  (216 s)
+  Z3_pre_s1     1024 cech  AUC 0.5575 [0.5468; 0.5680]  (219 s)
+  Z3_pre_s2     1024 cech  AUC 0.5558 [0.5457; 0.5650]  (218 s)
+  Z3_rand_s0    1024 cech  AUC 0.5429 [0.5320; 0.5538]  (194 s)
+  Z3_rand_s1    1024 cech  AUC 0.5382 [0.5269; 0.5489]  (195 s)
+  Z3_rand_s2    1024 cech  AUC 0.5423 [0.5306; 0.5529]  (186 s)
+  Z4_pre_s0     1792 cech  AUC 0.5662 [0.5561; 0.5759]  (445 s)
+  Z4_pre_s1     1792 cech  AUC 0.5629 [0.5529; 0.5737]  (446 s)
+  Z4_pre_s2     1792 cech  AUC 0.5605 [0.5504; 0.5702]  (444 s)
+  Z4_rand_s0    1792 cech  AUC 0.5532 [0.5435; 0.5625]  (511 s)
+  Z4_rand_s1    1792 cech  AUC 0.5530 [0.5430; 0.5627]  (494 s)
+  Z4_rand_s2    1792 cech  AUC 0.5529 [0.5429; 0.5623]  (497 s)
+
+Odniesienie: sonda down 0.5582, trinuc 0.5822
+Z1: pre 0.5560, rand 0.5401, wewn. trinuc pre 0.5746
+   G1 − down   -0.0022 [-0.0058; +0.0014] ≈  p_Holm 0.524
+   G2 − trinuc -0.0268 [-0.0392; -0.0140] praktycznie istotne (ujemne)
+   G3 pre−rand +0.0161 [+0.0083; +0.0243] istotne, ale małe
+Z2: pre 0.5640, rand 0.5533, wewn. trinuc pre 0.5745
+   G1 − down   +0.0059 [+0.0001; +0.0119] istotne, ale małe  p_Holm 0.192
+   G2 − trinuc -0.0188 [-0.0296; -0.0076] istotne, ale małe (ujemne)
+   G3 pre−rand +0.0107 [+0.0043; +0.0172] istotne, ale małe
+Z3: pre 0.5571, rand 0.5411, wewn. trinuc pre 0.5742
+   G1 − down   -0.0011 [-0.0050; +0.0031] nierozstrzygnięte  p_Holm 0.562
+   G2 − trinuc -0.0258 [-0.0381; -0.0133] praktycznie istotne (ujemne)
+   G3 pre−rand +0.0161 [+0.0091; +0.0232] istotne, ale małe
+Z4: pre 0.5632, rand 0.5531, wewn. trinuc pre 0.5766
+   G1 − down   +0.0051 [-0.0003; +0.0102] ≈  p_Holm 0.192
+   G2 − trinuc -0.0196 [-0.0311; -0.0080] istotne, ale małe (ujemne)
+   G3 pre−rand +0.0101 [+0.0044; +0.0157] istotne, ale małe
+
+Z* = Z2 → lepszy odczyt nie wystarcza — etap 1 w tej formie nieuzasadniony; przegania trinuc: False (zawyżenie zwycięzcy ≈ 0.0051)
+
+Diagnostyka trinuc (AUC OOF częstości klasy):
+  cpg              0.5018 [0.4813; 0.5219]
+  transition       0.5065 [0.4902; 0.5212]
+  substitution_12  0.5145 [0.5013; 0.5264]
+  trinuc_192       0.5868 [0.5783; 0.5969]
+Diagnostyka LLR (+LLR, średnio seedy):
+  pre_fwd   0.5347 [0.5256; 0.5438]  wewn. trinuc 0.5596
+  pre_rc    0.5357 [0.5272; 0.5442]  wewn. trinuc 0.5584
+  pre_sum   0.5410 [0.5319; 0.5504]  wewn. trinuc 0.5615
+  rand_fwd  0.5133 [0.5055; 0.5211]  wewn. trinuc 0.4987
+  rand_rc   0.5062 [0.4983; 0.5138]  wewn. trinuc 0.5052
+  rand_sum  0.5127 [0.5051; 0.5210]  wewn. trinuc 0.5083

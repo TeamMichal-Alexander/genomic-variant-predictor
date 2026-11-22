@@ -1137,3 +1137,34 @@ przegonić trinuc”: najpierw tanio sprawdzić na sondach liniowych, czy odczyt
 L1), zamknięty rejestr 4 prób Z1–Z4 × 6 modeli, protokół sondy bez zmian. Reguła przejścia do etapu 1
 (S5) ustalona z góry: G1(Z*) ≥ +0,010 przy p_Holm < 0,05 i CI G3(Z*) > 0. Status: eksploracyjne.
 Zbiór T nietknięty.
+
+## 2026-11-22 — WYNIKI: etap 0, sondy na rozszerzonym odczycie (e6-stage0-probes)
+
+Uruchomienie `scripts/07e_stage0.py` wg planu `15a05fd` (S1–S7), status: **eksploracyjne**. Ekstrakcja
+nowych bloków (`near`, `rc_site`, `rc_down`, `rc_llr`) dla 6 modeli ≈ 1,5 h (MPS), kontrola
+przyczynowości 0, zgodność Δ na 256 z istniejącym `site` ≤ 0,001. 24 sondy ≈ 1,7 h. Zbiór T nietknięty.
+
+Odniesienie: sonda `down` (`pre` L2, D3) 0,558, trinuc 0,582. AUC średnio 3 seedy, bootstrap po genach:
+
+| Próba | `pre` | `rand` | G1 − `down` (p_Holm) | G2 − trinuc | G3 `pre` − `rand` | wewn. trinuc `pre` |
+|---|---|---|---|---|---|---|
+| Z1 site+down | 0,556 | 0,540 | −0,002 [−0,006; +0,001] (0,52) | −0,027 | +0,016 [+0,008; +0,024] | 0,575 |
+| Z2 +near | **0,564** | 0,553 | +0,006 [+0,000; +0,012] (0,19) | −0,019 [−0,030; −0,008] | +0,011 [+0,004; +0,017] | 0,574 |
+| Z3 +RC | 0,557 | 0,541 | −0,001 [−0,005; +0,003] (0,56) | −0,026 | +0,016 [+0,009; +0,023] | 0,574 |
+| Z4 wszystko | 0,563 | 0,553 | +0,005 [−0,000; +0,010] (0,19) | −0,020 | +0,010 [+0,004; +0,016] | 0,577 |
+
+**Reguła S5:** Z* = Z2; G1(Z*) = +0,006 < +0,010 i p_Holm = 0,19 ≥ 0,05 → **„lepszy odczyt nie
+wystarcza — etap 1 w tej formie nieuzasadniony”**. Sonda nie przegania trinuc (CI G2 < 0). Zawyżenie
+zwycięzcy ≈ 0,005. Obserwacje (bez statusu wniosku): pozycje 257–259 dają mały przyrost, ale podnoszą
+też `rand` (G3 maleje z +0,016 do +0,011) — część zysku to architektura, nie pretraining; przebieg RC
+nic nie wnosi do sondy.
+
+**Diagnostyka D-trinuc** (AUC OOF częstości klasy): CpG 0,502, tranzycja/transwersja 0,507, typ
+zamiany (12) 0,515, pełny trinuc (192) 0,587 — potwierdza liczby subagenta: sygnał trinuc nie
+pochodzi z mutowalności CpG, tylko z pełnego kontekstu (przybliżenie kodonu/aminokwasu).
+**D-LLR** (+LLR, średnio seedy): `pre` fwd 0,535, rc 0,536, suma 0,541 (wewn. trinuc 0,560 / 0,558 /
+0,562); `rand` ≈ 0,51. LLR z RC niesie podobną informację co z przebiegu do przodu.
+
+Decyzja o dalszych krokach (nowa głowa mimo S5, phyloP jako etap 2) należy do zespołu.
+
+Narzędzia AI: Claude Code (Opus 5.5) — implementacja, uruchomienie, analiza.
