@@ -1270,3 +1270,47 @@ Zarchiwizowano `e4-combined`, `e5-finetune`, `e6-stage0-probes`, `e7-abs-readout
 Ścieżki planów w kodzie i w plikach wyników (`openspec/changes/<nazwa>/design.md (commit …)`) zostają
 bez zmian — są poprawne dla podanego commitu. Aktywna pozostaje `docs-teoria` (16/17).
 Narzędzia AI: Claude Code (Fable 5.2).
+
+## 2026-11-22 — Uzupełnienie: wyjaśnienia i ustalenia z rozmowy po E7 (bez zmian w kodzie)
+
+Notatki dla zespołu i jury — rzeczy omówione w sesji, których nie było w poprzednich wpisach.
+
+**Dlaczego model losowy (`rand`) z sondą ma AUC wyraźnie > 0,5.** Losowe są tylko wagi
+transformera; sonda (regresja logistyczna) uczy się na etykietach normalnie. Losowy transformer to
+stała, deterministyczna funkcja sekwencji: cztery litery dostają cztery różne wektory osadzeń
+(dla sondy liniowej to tyle co one-hot), a uwaga z losowymi wagami w przybliżeniu uśrednia lewy
+kontekst. Sonda A3 odczytuje więc z `rand` literę REF, ALT, następną literę i rozmyty skład
+sąsiedztwa — prawie to samo co trinuc, tylko z szumem. Zgodne liczby: trinuc (bez modelu) 0,582;
+`rand` + A3 0,575; `rand` + REF@255 0,550; `rand` bez sondy (zero-shot LLR) ≈ 0,51. Dlatego wkład
+pretrainingu mierzymy jako `pre` − `rand` (A3: +0,030), a nie `pre` − 0,5.
+
+**Czy odczyt bezwzględny da się zastosować do nowych wariantów.** Tak — potrzebuje tych samych
+danych co Δ: genomu referencyjnego i wariantu (chromosom, pozycja, REF, ALT) → okno 512 nt
+REF i ALT. Nie używa żadnej informacji z ClinVar poza etykietą do uczenia sondy.
+
+**Stosunek do dokumentów projektu.** `TECHNICAL.md` §10 ustala Δ = h(ALT) − h(REF) i pooling
+`down` jako „główny, ustalony z góry”; projekt prerejestracji §13.3 ma `"pooling": "down"`; §13.6
+dopuszcza analizy wrażliwości „obok” wyniku głównego. Odczyt bezwzględny jest więc dozwolony jako
+analiza dodatkowa, ale nie może po cichu zastąpić metody głównej. `results/prereg.json` i tag
+`prereg` jeszcze nie istnieją, więc obie ścieżki są otwarte: (a) hipoteza wtórna na T, plan główny
+bez zmian (rekomendacja asystenta — do potwierdzenia przez zespół); (b) jawna poprawka §10/§13.3
+z datą i uzasadnieniem przed prerejestracją i przed otwarciem T.
+
+**Co się robi, gdy zaplanowana metoda wypada słabo** (praktyka naukowa, omówione na prośbę
+zespołu): wynik zaplanowanej metody raportuje się bez zmian; nową metodę znalezioną po fakcie
+opisuje się jako eksploracyjną; potwierdza się ją na danych, których nie widziano przy jej
+wyborze (tu: seedy 1–2, a docelowo zbiór T); plan zmienia się tylko jawnie, z datą, przed
+odsłonięciem danych testowych. Tak zrobiono w E7: plan zacommitowany przed uruchomieniem,
+zamknięty rejestr prób, korekta Holma, reguła decyzyjna z góry.
+
+**Dodatkowe ustalenia z eksploracji** (jeden seed, orientacyjne):
+- Baseline k-merów ma AUC 0,584 (w rozmowach padało błędnie „ok. 0,55”).
+- Sonda nieliniowa (boosting) na Δ `near` L2: 0,588; na Δ `down` `rand`: 0,559.
+- Ograniczenia wskazane w przeglądzie modelu, poza już zapisanymi: FASTA bez maskowania
+  powtórzeń (model nie wie, co jest powtórzeniem), głowa dostrajania z LayerNorm gubi wielkość Δ,
+  nić genu nie jest uwzględniana.
+
+**Stan repozytorium:** lokalny `main` wyprzedza `origin` (commity E6, E7, archiwizacja) —
+niewypchnięty; wypchnięcie na prośbę zespołu.
+
+Narzędzia AI: Claude Code (Fable 5.2).
