@@ -2,7 +2,7 @@
 
 ## 1. Plan przed uruchomieniem
 
-- [ ] 1.1 Plan (`design.md` R1–R7, rejestr A1–A3, reguła R5) zacommitować przed jakąkolwiek ekstrakcją i sondą w repozytorium; wpis „PLAN — odczyt bezwzględny” w `docs/dziennik.md` z hashem commitu oraz wpis z eksploracji 2026-11-22 (rozkład „między klasami”, strata LM na eksonach, audyt przecieku, domieszka kodonu start, nieścisłość cytatu BEND); weryfikacja: commit planu wcześniejszy niż `features/*/S_main_abs_*` i `results/probe/abs/`
+- [x] 1.1 Plan (`design.md` R1–R7, rejestr A1–A3, reguła R5) zacommitować przed jakąkolwiek ekstrakcją i sondą w repozytorium; wpis „PLAN — odczyt bezwzględny” w `docs/dziennik.md` z hashem commitu oraz wpis z eksploracji 2026-11-22 (rozkład „między klasami”, strata LM na eksonach, audyt przecieku, domieszka kodonu start, nieścisłość cytatu BEND); weryfikacja: commit planu wcześniejszy niż `features/*/S_main_abs_*` i `results/probe/abs/`
 
 ## 2. Ekstrakcja
 

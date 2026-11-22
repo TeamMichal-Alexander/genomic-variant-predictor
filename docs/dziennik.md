@@ -1168,3 +1168,55 @@ pochodzi z mutowalności CpG, tylko z pełnego kontekstu (przybliżenie kodonu/a
 Decyzja o dalszych krokach (nowa głowa mimo S5, phyloP jako etap 2) należy do zespołu.
 
 Narzędzia AI: Claude Code (Opus 5.5) — implementacja, uruchomienie, analiza.
+
+## 2026-11-22 — EKSPLORACJA: dlaczego trinuc wygrywa z sondą Δ (bez zmian w kodzie)
+
+Po wynikach E6, na prośbę członka zespołu. Skrypty jednorazowe poza repozytorium, `pre_s0` /
+`rand_s0`, bez planu z góry — **liczby orientacyjne, nie wyniki**. Zbiór T nietknięty.
+
+**Audyt przecieku i protokołu** (niezależny subagent): przecieku nie znaleziono. Żaden gen nie
+leży w dwóch foldach, brak duplikatów, REF/ALT w oknach zgodne z tabelą, trinuc i sondy modelu
+idą tą samą ścieżką `run_probe`; przy najlepszym stałym C różnica trinuc − `pre` L2 = 0,026.
+Przewaga trinuc utrzymuje się w warstwach gwiazdek, po usunięciu 500 największych genów, na 21
+z 23 chromosomów (uczenie na pozostałych) i wewnątrz genów (0,597 vs 0,557). Zwinięcie do 96 klas
+daje 0,589 (to nie artefakt nici); GC okna 0,49.
+**Znaleziona domieszka:** filtr F4 przyjmuje rekord, gdy `missense_variant` występuje dla
+dowolnego transkryptu — w `S_main` jest 346 wariantów z `initiator_codon_variant` (79% P) i 39
+nonsense. Bez tych 346 wszystkie metody tracą ok. 0,007 AUC, różnica między metodami bez zmian.
+**Do decyzji zespołu** (zmiana filtra = nowy tag danych); na razie zastrzeżenie do sprawozdania.
+
+**Skąd sygnał trinuc** (AUC OOF częstości klasy): typ zamiany 0,515; sami sąsiedzi bez REF/ALT
+0,560; trinukleotyd REF bez ALT 0,577; pełny 0,587; ±2 nt 0,566 (przeuczenie). Addytywny one-hot
+czterech liter 0,566 — sygnał jest w kontekście i jest nieliniowy.
+
+**Co widzi sonda Δ:** AUC średniej klasy trinuc × fold („między klasami”): trinuc 0,582, `pre`
+Δ `down` L2 0,526, `rand` 0,505 — sonda Δ prawie nie szereguje klas trinuc (Δ odejmuje wspólny
+kontekst); wewnątrz klas działa (0,577). Liniowy dekoder odtwarza klasę trinuc z Δ `down` w 43%.
+
+**Odczyt bezwzględny** (ten sam `run_probe`, warstwa D3): REF@255 `pre` 0,570 / `rand` 0,551;
+REF@257 0,589 / 0,555; REF+ALT@257 0,598 / 0,562; REF+ALT@256,257 **0,602** / 0,579
+(`pre` − trinuc +0,020 [+0,009; +0,030], `pre` − `rand` +0,023 [+0,014; +0,032], 500 powtórzeń,
+bez korekty). `rand` na górnej krawędzi siatki C. Sonda nieliniowa (boosting) na Δ `down`: 0,582.
+Uwaga: REF@255 nie zawiera wariantu — część sygnału to „miejsce”, nie zamiana.
+
+**Model a sekwencja kodująca:** strata LM `pre_s0` na oknach `S_main` ±10 nt wokół wariantu 1,344
+(ln 4 = 1,386; losowy genom 1,153), w pozycji wariantu 1,54. Model prawie nie nauczył się
+sekwencji kodującej — okna losowane jednostajnie z genomu, CDS to ok. 1%.
+
+**Przegląd modelu** (subagent, kod + literatura): brak defektów w inicjalizacji, harmonogramie, RC
+i ekstrakcji. Kierunki (szacunki, niezmierzone): niższa waga powtórzeń i wzbogacenie eksonami
+0…+0,02; CDS wielu gatunków +0,04…+0,12 (zmienia pytanie badawcze); większy model ≈ 0.
+**Korekta:** wpis o LLR powołuje się na BEND (0,44–0,48) jako zgodny z odwróconym znakiem — BEND
+dotyczy wariantów niekodujących i miary bez znaku, więc tego nie potwierdza.
+
+Narzędzia AI: Claude Code (Fable 5.2) — analiza, 2 subagenty (audyt, przegląd modelu).
+
+## 2026-11-22 — PLAN: odczyt bezwzględny, potwierdzenie na 3 seedach (e7-abs-readout)
+
+Plan zacommitowany przed jakąkolwiek ekstrakcją i sondą w repozytorium: commit `816e6f8`
+(`openspec/changes/e7-abs-readout/design.md`, R1–R7). Rejestr 3 prób: A1 REF@257, A2 REF+ALT@257,
+A3 REF+ALT@256,257 × 6 modeli; sondy pomocnicze M (REF@255), K (trinuc + A3), W (A3 z siatką C
++ [10, 100], obok wyniku głównego). Reguła R5: „potwierdzony”, jeśli A*(`pre`) − trinuc ≥ +0,010
+przy p_Holm < 0,05 i CI `pre` − `rand` > 0; osobno seedy 1–2 (niewidziane w eksploracji).
+Status: eksploracyjne. Reguła nie zmienia prerejestracji, §10 ani kandydata L2 `down` — po wyniku
+zespół wybiera: hipoteza wtórna na T albo jawna poprawka planu.
