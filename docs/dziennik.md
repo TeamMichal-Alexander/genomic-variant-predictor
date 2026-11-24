@@ -1410,3 +1410,23 @@ Do tej chwili nie powstały żadne cechy odczytu bezwzględnego dla T ani żadne
 
 **Do zrobienia przez zespół:** przeczytać `results/prereg_addendum.md` → tag `prereg-a1`.
 `pytest -q`: 455 passed, 2 skipped. Narzędzia AI: Claude Code (Fable 5.2).
+
+## 2026-11-24 — PLAN: ewaluacja na T (e9-evaluate-t)
+
+Plan zacommitowany przed kodem ewaluacji i przed odsłonięciem etykiet: commit `d817dff`
+(`openspec/changes/e9-evaluate-t/design.md`, E1–E10). Ewaluacja = czysta funkcja pliku predykcji
+i etykiet; lista metod, hipotez i α wyłącznie z `prereg.json` i aneksu.
+
+**Rozstrzygnięcia zapisane z góry:**
+- E4: H3 — test permutacyjny, ogon górny; H1-T — sparowany bootstrap, p dwustronne (ostrzejsze),
+  potwierdzona tylko przy ΔAUC > 0.
+- E5: W4 („AUC −LLR < 0,5”) — ogon dolny = test permutacyjny na wyniku z przeciwnym znakiem
+  (znak metody bez zmian); p = 0 z bootstrapu → dolna granica 1/liczba powtórzeń przed korektą
+  Holma; Holm po całej rodzinie wtórnej.
+- E6: obok testu permutacyjnego CI z bootstrapu po genach; gdy prowadzą do różnych wniosków —
+  jawna flaga, werdykt według testu z prerejestracji.
+- E8: tabela testu czasowego ma nazwę T7 (T3 z TECHNICAL §16 zajęta przez sondy łączone).
+- E9: próba na `S_main` tą samą funkcją; AUC seedów musi być równe wynikom walidacji krzyżowej.
+- E10: właściwe uruchomienie tylko po tagu z §13.4 i na wyraźną prośbę zespołu.
+
+Narzędzia AI: Claude Code (Fable 5.2).

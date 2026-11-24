@@ -2,7 +2,7 @@
 
 ## 1. Plan przed kodem
 
-- [ ] 1.1 Zacommitować plan (`proposal.md`, `design.md` E1–E10, spec) i wpis „PLAN — ewaluacja na T” w `docs/dziennik.md` z hashem commitu i rozstrzygnięciami E4–E6; weryfikacja: commit planu wcześniejszy niż `results/timetest/metrics.json`
+- [x] 1.1 Zacommitować plan (`proposal.md`, `design.md` E1–E10, spec) i wpis „PLAN — ewaluacja na T” w `docs/dziennik.md` z hashem commitu i rozstrzygnięciami E4–E6; weryfikacja: commit planu wcześniejszy niż `results/timetest/metrics.json`
 
 ## 2. Funkcja ewaluacji
 
