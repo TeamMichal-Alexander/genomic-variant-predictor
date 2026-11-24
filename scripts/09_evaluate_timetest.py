@@ -10,6 +10,9 @@ JEDYNY skrypt z odczytem `data/sealed/` (TECHNICAL §13.2). Dwa tryby:
                 etykiet) czyta etykiety 2026 i liczy wszystko, co zapisano w results/prereg.json
                 i w aneksie. Uruchamiać TYLKO na wyraźną prośbę zespołu (CLAUDE.md, zasada 1).
 
+  --select-mutagenesis   wybór 20 wariantów do mutagenezy (§15) według reguły z configu; te same
+                kontrole dostępu; zapisuje results/mutagenesis/selected.csv i nie nadpisuje go
+
 Ewaluacja niczego nie uczy i nie czyta cech modeli. Każde uruchomienie dopisuje wiersz do
 dziennika uruchomień.
 
@@ -23,6 +26,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -37,7 +41,7 @@ from wyrocznia import metrics as M  # noqa: E402
 from wyrocznia import plots as PL  # noqa: E402
 from wyrocznia import probe as P  # noqa: E402
 from wyrocznia import timetest as TT  # noqa: E402
-from wyrocznia.utils import REPO_ROOT, load_config, resolve_path, sha256_file, write_meta  # noqa: E402
+from wyrocznia.utils import REPO_ROOT, git_commit, load_config, resolve_path, sha256_file, write_meta  # noqa: E402
 
 PREDICTIONS_TAG = "predictions-sealed"
 LABELS_FILE = "T_labels_SEALED.parquet"
@@ -154,15 +158,64 @@ def run_unseal(cfg: dict) -> None:
     write_meta(out / "eval_meta", cfg, extra={"script": "09_evaluate_timetest.py", "mode": "unseal"})
 
 
+def run_select(cfg: dict) -> None:
+    """Wybór wariantów do mutagenezy (TECHNICAL §15; OpenSpec e10-mutagenesis-figures, design M1).
+
+    Te same kontrole dostępu co w trybie właściwym; reguła wyboru jest w `mutagenesis.select_variants`.
+    Istniejącej listy nie nadpisuje.
+    """
+    from wyrocznia import mutagenesis as MU
+
+    p, mp = EV.eval_params(cfg), MU.mut_params(cfg)
+    t, prereg, _ = plans(cfg)
+    out = REPO_ROOT / mp["selected"]
+    if out.exists():
+        sys.exit(f"BŁĄD: {out} już istnieje — listy wybranych wariantów nie nadpisuję")
+    labels_path = resolve_path(cfg, "sealed") / LABELS_FILE
+    data_manifest = json.loads(resolve_path(cfg, "manifest").read_text())
+    try:
+        EV.check_access(REPO_ROOT, PREDICTIONS_TAG,
+                        [(p["predictions"], PREDICTIONS_TAG), (t["prereg_json"], t["prereg_tag"]),
+                         (t["addendum_json"], t["addendum_tag"])],
+                        p["predictions"], p["manifest"], labels_path, data_manifest.get(LABELS_SHA_KEY))
+    except (PermissionError, FileNotFoundError, RuntimeError) as e:
+        sys.exit(f"BŁĄD (etykiety nieotwarte): {e}")
+    pred = pd.read_parquet(REPO_ROOT / p["predictions"])
+    y, _ = EV.align_labels(pred, pd.read_parquet(labels_path))
+    main = prereg["primary"]
+    t_ids = pd.read_parquet(resolve_path(cfg, "processed") / "T_ids.parquet")
+    if not np.array_equal(t_ids["variation_id"].to_numpy(), pred["variation_id"].to_numpy()):
+        sys.exit("BŁĄD: kolejność wariantów w pliku predykcji różni się od listy T")
+    table = t_ids.assign(**{f"pred_{main}": pred[f"pred_{main}"].to_numpy(),
+                            f"score_{main}": pred[f"score_{main}"].to_numpy()})
+    sel = MU.select_variants(table, y, pred[f"pred_{main}"].to_numpy(), list(mp["classes"]),
+                             int(mp["n_per_class"]), int(mp["seed"]))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    sel.to_csv(out, index=False)
+    run = {"date": datetime.now().isoformat(timespec="seconds"), "git_commit": git_commit(),
+           "mode": "select-mutagenesis (T)", "n_selected": int(len(sel)), "seed": int(mp["seed"])}
+    with open(REPO_ROOT / p["out_dir"] / p["run_log"], "a", encoding="utf-8") as f:
+        f.write(json.dumps(run, ensure_ascii=False) + "\n")
+    print(sel[["variation_id", "gene", "category", "label_2026", f"pred_{main}", f"score_{main}"]].to_string(index=False))
+    print(f"\nZapisano {out.relative_to(REPO_ROOT)}: {len(sel)} wariantów, {sel['gene'].nunique()} genów")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", default="configs/default.yaml", help="plik z parametrami (§18)")
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--rehearsal", action="store_true", help="próba na S_main (bez etykiet T)")
     g.add_argument("--unseal", action="store_true", help="tryb właściwy: odczyt etykiet T po kontrolach")
+    g.add_argument("--select-mutagenesis", action="store_true",
+                   help="wybór wariantów do mutagenezy (§15): odczyt etykiet T po tych samych kontrolach")
     args = ap.parse_args()
     cfg = load_config(args.config)
-    run_rehearsal(cfg) if args.rehearsal else run_unseal(cfg)
+    if args.rehearsal:
+        run_rehearsal(cfg)
+    elif args.unseal:
+        run_unseal(cfg)
+    else:
+        run_select(cfg)
 
 
 if __name__ == "__main__":

@@ -303,6 +303,26 @@ evaluate:
     - [abs_tri_pre, trinuc]
   roc_methods: [main, rand_same, trinuc, kmer, llr, abs_pre]   # krzywe na wykresie F3
 
+mutagenesis:
+  # OpenSpec e10-mutagenesis-figures (plan: design.md M1–M6). Analiza OPISOWA, bez hipotez.
+  out_dir: results/mutagenesis
+  selected: results/mutagenesis/selected.csv
+  classes: [TP, TN, FP, FN]          # kategorie metody głównej (pred_main vs etykieta 2026), w tej kolejności
+  n_per_class: 5
+  seed: 0                            # ziarno losowania: [seed, numer kategorii]
+  flank: 50                          # pozycje wariant ± flank, bez pozycji wariantu
+  base_tolerance: 0.005              # |wynik bazowy − wynik z pliku predykcji|
+  groups:                            # grupa → modele i sondy końcowe (współczynniki z results/timetest/models)
+    pre: {model: pre, probe: main}
+    rand: {model: rand, probe: rand_same}
+
+figures:
+  out_dir: results/figures
+  f5_data: results/tables/F5_learning_curve.csv
+  f5_models: [pre_s0, pre_s1, pre_s2]
+  f5_smooth: 200                     # okno średniej kroczącej straty treningowej (kroki)
+  f5_every: 50                       # co ile kroków zapisujemy punkt krzywej
+
 stats:
   n_boot: 1000
   n_perm: 10000

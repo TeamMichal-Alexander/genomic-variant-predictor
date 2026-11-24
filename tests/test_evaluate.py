@@ -295,7 +295,9 @@ def test_script_modes_are_separated():
     src = (REPO_ROOT / "scripts" / "09_evaluate_timetest.py").read_text()
     reh = src[src.index("def run_rehearsal"):src.index("def run_unseal")]
     assert "LABELS_FILE" not in reh and '"sealed"' not in reh and "check_access" not in reh
-    uns = src[src.index("def run_unseal"):src.index("def main")]
+    uns = src[src.index("def run_unseal"):src.index("def run_select")]
+    sel = src[src.index("def run_select"):src.index("def main")]
+    assert sel.index("check_access") < sel.index("read_parquet(labels_path)")   # wybór wariantów: te same kontrole
     assert uns.index("check_access") < uns.index("read_parquet(labels_path)")   # kontrole przed odczytem
     assert "rehearsal_dir" in reh and "rehearsal_dir" not in uns
 
