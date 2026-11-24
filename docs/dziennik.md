@@ -1609,3 +1609,58 @@ architekturze i sondzie; (4) metoda główna ma na T AUC 0,546 i nie różni si�
 losowego — mapy pokazują, na co reaguje słaba sonda.
 
 Poza zakresem: mutageneza dla odczytu bezwzględnego A3. Narzędzia AI: Claude Code (Fable 5.2).
+
+## 2026-11-24 — WYNIKI: mutageneza in silico i wykresy F2, F4–F6 (e10-mutagenesis-figures)
+
+Status: **analiza opisowa**, bez hipotez, testów i werdyktów. Nic nie zmienia w wynikach testu czasowego.
+
+**Wybór wariantów** (`scripts/09_evaluate_timetest.py --select-mutagenesis`, po kontrolach dostępu,
+reguła z planu, ziarno 0): 20 wariantów T w 20 różnych genach, po 5 na kategorię —
+TP: ACVRL1, PAH, MYH7, CHD8, COL6A1; TN: SLC6A8, COL1A1, COL5A1, DNAH11, KCNH1;
+FP: NF1, KMT2D, COPA, FOXP1, CXCR4; FN: LMNA, DNAH5, ERLIN2, COL7A1, RYR2.
+Lista: `results/mutagenesis/selected.csv` (zawiera etykiety 2026 tych 20 wariantów — wymóg §15).
+Etykiety T były czytane drugi raz wyłącznie do tego losowania; wiersz w `eval_runs.jsonl`.
+
+**Obliczenie** (`scripts/10_mutagenesis.py`, 4,9 min na MPS): 300 zamian na wariant (pozycje ±50,
+3 litery) jednocześnie w REF i ALT, 6 020 par okien na model, wynik z zapisanych współczynników
+sond końcowych. **Kontrola poprawności:** wynik bazowy policzony na nowo zgadza się z plikiem
+predykcji do 0,0004 (`pre`) i 0,0001 (`rand`) przy tolerancji 0,005.
+
+**Liczby zbiorcze** (`results/mutagenesis/summary.json`):
+
+| | model po pretrainingu | model losowy (kontrola) |
+|---|---|---|
+| SD wyników sondy na T (skala odniesienia) | 0,0761 | 0,0473 |
+| średnia |Δ wyniku| po wszystkich zamianach | 0,0066 | 0,0011 |
+| największa |Δ| | 0,0873 | 0,0047 |
+| średnia z największej |Δ| na wariant | 0,0475 (0,62 SD) | 0,0030 (0,06 SD) |
+| udział zamian z |Δ| > SD | 0,0002 | 0 |
+| średnia z max_b |Δ|: blisko (≤ 5 nt) / daleko (> 25 nt) | 0,0261 / 0,0058 | 0,0018 / 0,0015 |
+| średnia z max_b |Δ|: lewa / prawa strona | 0,0100 / 0,0103 | 0,0015 / 0,0018 |
+| największa |Δ| na wariant według kategorii (TP / TN / FP / FN) | 0,049 / 0,044 / 0,044 / 0,053 | 0,003 / 0,004 / 0,002 / 0,003 |
+
+**Obserwacje (według zasad M5 zapisanych z góry):**
+1. Sonda na modelu po pretrainingu reaguje na pojedynczą zamianę litery kilkanaście razy mocniej
+   niż sonda na modelu losowym (0,62 SD vs 0,06 SD wyniku na wariant). Tego wzorca nie ma
+   w kontroli, więc nie wynika z samej architektury i sondy.
+2. Wrażliwość `pre` jest skupiona przy wariancie: ok. 4,5 raza większa w odległości ≤ 5 nt niż
+   > 25 nt; u `rand` profil jest płaski.
+3. Oczekiwana z konstrukcji cechy asymetria lewo/prawo nie wystąpiła (0,0100 vs 0,0103) — nie
+   interpretujemy tego.
+4. Pojedyncza zamiana prawie nigdy nie przesuwa wyniku o więcej niż jedną SD (0,02% zamian) —
+   efekty są małe względem rozrzutu wyników.
+5. Kategorie trafności nie różnią się wyraźnie (po 5 wariantów — tylko opisowo).
+6. Zastrzeżenie: metoda główna ma na T AUC 0,546 i nie różni się istotnie od modelu losowego
+   (H1-T). Mapy pokazują, że reprezentacje po pretrainingu są wrażliwe na lokalną sekwencję,
+   a nie że ta wrażliwość przekłada się na trafne rozróżnianie wariantów.
+
+**Wykresy** (`scripts/11_figures.py`, `scripts/10_mutagenesis.py`):
+- F2 `F2_roc_S` — ROC na `S_main` (6 metod, AUC zgodne z wynikiem próby ewaluacji).
+- F4 `F4_confusion` — macierze pomyłek metody głównej: `S_main` (OOF) TN 16 349 / FP 14 943 /
+  FN 2 496 / TP 3 105; T: 2 741 / 2 412 / 1 023 / 1 127 (z zapisanych wyników, bez etykiet).
+- F5 `F5_learning_curve` — 3 seedy, końcowa strata walidacyjna 1,1531 / 1,1536 / 1,1556; dane
+  krzywych w `results/tables/F5_learning_curve.csv` (logi treningu nie są w repozytorium).
+- F6 — 20 map (`F6_mutagenesis_<id>`) i wykres zbiorczy (`F6_mutagenesis_summary`).
+
+Komplet wykresów z TECHNICAL §16: F1–F6. `pytest -q`: 504 passed, 4 skipped.
+Narzędzia AI: Claude Code (Fable 5.2) — plan, kod, testy, uruchomienie, zestawienie.

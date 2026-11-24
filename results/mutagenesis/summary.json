@@ -1,0 +1,56 @@
+{
+ "note": "analiza opisowa — bez reguły decyzyjnej, bez testów (design M5)",
+ "n_variants": 20,
+ "groups": {
+  "pre": {
+   "sd_reference": 0.0761077176283228,
+   "mean_abs_delta": 0.006603916723926626,
+   "max_abs_delta": 0.0873307644845378,
+   "share_abs_delta_above_sd": 0.00016666666666666666,
+   "mean_max_per_variant": 0.04748909815664852,
+   "mean_max_per_variant_in_sd": 0.6239721757071307,
+   "left_mean_of_max": 0.00996300078988953,
+   "right_mean_of_max": 0.010303205076396125,
+   "near_mean_of_max": 0.026117801029492887,
+   "far_mean_of_max": 0.005758847472473186,
+   "mean_max_per_variant_by_category": {
+    "FN": 0.05349555727644053,
+    "FP": 0.04354980244501901,
+    "TN": 0.04358467454699642,
+    "TP": 0.049326358358138145
+   }
+  },
+  "rand": {
+   "sd_reference": 0.047278282158023,
+   "mean_abs_delta": 0.0010832678453140691,
+   "max_abs_delta": 0.004671333186202498,
+   "share_abs_delta_above_sd": 0.0,
+   "mean_max_per_variant": 0.0030425577492258827,
+   "mean_max_per_variant_in_sd": 0.06435423645589392,
+   "left_mean_of_max": 0.0015302878732562732,
+   "right_mean_of_max": 0.0017723798012017353,
+   "near_mean_of_max": 0.0018333481590892206,
+   "far_mean_of_max": 0.0015244628224481721,
+   "mean_max_per_variant_by_category": {
+    "FN": 0.0029923037721250934,
+    "FP": 0.0022056021841806326,
+    "TN": 0.003739449903884995,
+    "TP": 0.0032328751367128095
+   }
+  }
+ },
+ "flank": 50,
+ "groups_info": {
+  "pre": {
+   "probe": "main",
+   "layer": 2,
+   "base_max_abs_diff": 0.00043325841969776846
+  },
+  "rand": {
+   "probe": "rand_same",
+   "layer": 2,
+   "base_max_abs_diff": 0.00014311009424994303
+  }
+ },
+ "seconds": 290.2
+}

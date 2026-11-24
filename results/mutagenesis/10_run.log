@@ -1,0 +1,9 @@
+20 wariantów, 6020 par okien na model (zakres ±50)
+  pre: sonda main L2, wynik bazowy zgodny z plikiem predykcji do 0.00043, SD wyników na T 0.0761  (200 s)
+  rand: sonda rand_same L2, wynik bazowy zgodny z plikiem predykcji do 0.00014, SD wyników na T 0.0473  (290 s)
+
+Podsumowanie (opisowe):
+  pre: średnia z max |Δ| na wariant 0.0475 = 0.62 SD; lewa 0.0100, prawa 0.0103; blisko (≤5) 0.0261, daleko (>25) 0.0058; udział |Δ| > SD 0.0002
+  rand: średnia z max |Δ| na wariant 0.0030 = 0.06 SD; lewa 0.0015, prawa 0.0018; blisko (≤5) 0.0018, daleko (>25) 0.0015; udział |Δ| > SD 0.0000
+Zapisano results/mutagenesis/ i 20 map + wykres zbiorczy w results/figures/ (290 s)
+caffeinate -i .venv/bin/python scripts/10_mutagenesis.py --config   6,61s user 1,25s system 2% cpu 4:55,18 total
