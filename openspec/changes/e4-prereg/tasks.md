@@ -20,7 +20,7 @@
 
 - [x] 4.1 Dopisek z datą w TECHNICAL §13.3 (wartości z reguły D3, hipotezy wtórne W1–W4, komparator `rand`) i §13.6 (analizy opisowe) bez zmiany §10; wpis WYNIK w `docs/dziennik.md`; „Stan projektu”, tabela modułów i lista testów w CLAUDE.md; weryfikacja: liczby w dokumentach równe `prereg.json`
 - [x] 4.2 Commit pliku prerejestracji, kodu i dokumentów (bez `data/`, `checkpoints/`, `features/`); weryfikacja: `git status` czysty
-- [ ] 4.3 Po akceptacji `results/prereg.md` przez zespół: tag `prereg` na commicie z plikiem; weryfikacja: `git tag` pokazuje `prereg`, `git show prereg:results/prereg.json` równe plikowi na dysku
+- [x] 4.3 Po akceptacji `results/prereg.md` przez zespół: tag `prereg` na commicie z plikiem; weryfikacja: `git tag` pokazuje `prereg`, `git show prereg:results/prereg.json` równe plikowi na dysku
 
 ## Workflow follow-up
 

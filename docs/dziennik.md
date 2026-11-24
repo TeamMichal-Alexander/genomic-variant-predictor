@@ -1363,3 +1363,11 @@ TECHNICAL §13.3 i §13.6 dostały dopiski z datą; §10 bez zmian.
 Potem osobna zmiana: ekstrakcja cech T dla A3, sondy końcowe, predykcje, tag z §13.4.
 
 `pytest -q`: 444 passed, 2 skipped. Narzędzia AI: Claude Code (Fable 5.2) — plan, kod, testy.
+
+## 2026-11-24 — Tag `prereg` (K3 zaliczony)
+
+Zespół przeczytał `results/prereg.md` i zaakceptował plan bez zmian (pytanie o „najlepsze modele”:
+trinuc + A3 zostaje analizą opisową, nie hipotezą — mniej hipotez, ta sama liczba w sprawozdaniu).
+Tag `prereg` wskazuje commit `8d97f44`; `git show prereg:results/prereg.json` równe plikowi na dysku.
+Od tej chwili `prereg.json` się nie zmienia. Tag i commity lokalne — wypchnięcie na prośbę zespołu.
+Narzędzia AI: Claude Code (Fable 5.2).
