@@ -20,9 +20,13 @@ ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "docs" / "teoria.html"
 
 CHAPTERS = ["dna", "klinika", "prawdopodobienstwo", "ml", "metryki", "model-jezykowy", "metoda",
-            "statystyka", "uczciwosc", "wyniki", "slowniczek", "pytania"]
-CONTENT_CHAPTERS = CHAPTERS[:10]
-FORBIDDEN_SOURCE = "results/timetest/"
+            "statystyka", "uczciwosc", "wyniki", "dalsze", "test-czasowy", "slowniczek", "pytania"]
+CONTENT_CHAPTERS = CHAPTERS[:12]
+# Wyniki testu czasowego są dozwolone od 2026-11-24 (OpenSpec e11-docs-release, design D2: po tagu
+# `predictions-sealed` i odsłonięciu etykiet). Zabronione pozostają liczby z PRÓBY ewaluacji na S_main —
+# to nie jest wynik testu czasowego.
+FORBIDDEN_SOURCE = "results/timetest/rehearsal_eval/"
+MAX_PAGE_BYTES = 1_200_000
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
 
@@ -134,7 +138,7 @@ def normalize_number(shown: str) -> str:
 def check_number(shown: str, src: str, digits: int | None = None, scale: float = 1.0, root: Path = ROOT) -> None:
     """AssertionError, jeśli liczba `shown` nie zgadza się ze źródłem `src` (z nazwą liczby i źródła)."""
     if src.startswith(FORBIDDEN_SOURCE):
-        raise AssertionError(f"liczba {shown!r}: źródło {src!r} z testu czasowego jest zabronione")
+        raise AssertionError(f"liczba {shown!r}: źródło {src!r} z próby ewaluacji na S_main jest zabronione")
     value = resolve_source(src, root)
     path = src.partition("#")[0]
     if not path.endswith((".json", ".csv")):
@@ -197,7 +201,8 @@ def test_check_number_text_source(fake_repo):
 
 def test_check_number_timetest_forbidden(fake_repo):
     with pytest.raises(AssertionError, match="zabronione"):
-        check_number("0,6", "results/timetest/m.json#auc", root=fake_repo)
+        check_number("0,6", "results/timetest/rehearsal_eval/m.json#auc", root=fake_repo)
+    check_number("0,6", "results/timetest/m.json#auc", root=fake_repo)   # wynik właściwy jest dozwolony
 
 
 def test_check_number_missing_key(fake_repo):
@@ -278,9 +283,72 @@ def test_numbers_match_sources(page):
     assert not errors, "\n".join(errors)
 
 
-def test_no_timetest_sources(page):
+def test_no_rehearsal_sources(page):
     srcs = [n.attrs["data-src"] for n in page.find_all(lambda n: "data-src" in n.attrs)]
     assert not [s for s in srcs if s.startswith(FORBIDDEN_SOURCE)]
+
+
+def check_hypotheses(page: Node, root: Path = ROOT) -> None:
+    """Każda hipoteza z prerejestracji ma na stronie wiersz `data-hyp` z werdyktem równym wynikowi ewaluacji."""
+    prereg = json.loads((root / "results" / "prereg.json").read_text(encoding="utf-8"))
+    metrics = json.loads((root / "results" / "timetest" / "metrics.json").read_text(encoding="utf-8"))
+    verdict = {h["id"]: h["verdict"] for h in metrics["hypotheses"]}
+    for h in prereg["hypotheses"]:
+        rows = page.find_all(lambda n, i=h["id"]: n.attrs.get("data-hyp") == i)
+        if len(rows) != 1:
+            raise AssertionError(f"hipoteza {h['id']}: {len(rows)} wierszy na stronie (potrzebny 1)")
+        shown = [n.text().strip() for n in rows[0].find_all(lambda n: "werdykt" in n.classes)]
+        if shown != [verdict[h["id"]]]:
+            raise AssertionError(f"hipoteza {h['id']}: werdykt na stronie {shown} ≠ {verdict[h['id']]!r} w metrics.json")
+
+
+def test_check_hypotheses_helper(tmp_path):
+    (tmp_path / "results" / "timetest").mkdir(parents=True)
+    (tmp_path / "results" / "prereg.json").write_text('{"hypotheses": [{"id": "H3"}, {"id": "W1"}]}', encoding="utf-8")
+    (tmp_path / "results" / "timetest" / "metrics.json").write_text(
+        '{"hypotheses": [{"id": "H3", "verdict": "potwierdzona"}, {"id": "W1", "verdict": "niepotwierdzona"}]}',
+        encoding="utf-8")
+    row = '<table><tr data-hyp="{i}"><td><span class="werdykt">{v}</span></td></tr></table>'
+    ok = row.format(i="H3", v="potwierdzona") + row.format(i="W1", v="niepotwierdzona")
+    check_hypotheses(parse_html(ok), tmp_path)
+    with pytest.raises(AssertionError, match="W1"):                       # werdykt upiększony
+        check_hypotheses(parse_html(row.format(i="H3", v="potwierdzona") + row.format(i="W1", v="potwierdzona")), tmp_path)
+    with pytest.raises(AssertionError, match="W1"):                       # hipoteza pominięta
+        check_hypotheses(parse_html(row.format(i="H3", v="potwierdzona")), tmp_path)
+
+
+def test_all_hypotheses_with_verdicts(page):
+    check_hypotheses(page)
+
+
+def test_timetest_numbers_have_sources(page):
+    """W rozdziale o teście czasowym liczby wyników pochodzą z plików wyników (nie z próby, nie z ręki)."""
+    srcs = [n.attrs["data-src"] for n in chapter(page, "test-czasowy").find_all(lambda n: "data-src" in n.attrs)]
+    assert len([s for s in srcs if s.startswith("results/timetest/metrics.json")]) >= 40
+    assert any(s.startswith("results/mutagenesis/summary.json") for s in srcs)
+
+
+def test_tags_on_page_exist(page):
+    import subprocess
+
+    tags = set(subprocess.run(["git", "tag"], cwd=ROOT, capture_output=True, text=True).stdout.split())
+    shown = {n.text().strip() for n in page.find_all(lambda n: n.tag == "code" and "tag" in n.classes)}
+    assert {"prereg", "prereg-a1", "predictions-sealed"} <= shown
+    assert shown <= tags, f"tagi na stronie, których nie ma w repozytorium: {shown - tags}"
+
+
+def test_no_variant_labels_and_size():
+    text = PAGE.read_text(encoding="utf-8")
+    assert "label_2026" not in text and "T_labels" not in text
+    assert len(text.encode("utf-8")) <= MAX_PAGE_BYTES
+
+
+def test_exploratory_status_marked(page):
+    """Rozdział o dalszych eksperymentach: każdy podrozdział z wynikiem ma plakietkę statusu."""
+    ch = chapter(page, "dalsze")
+    marks = [n.text() for n in ch.find_all(lambda n: "etyk" in n.classes)]
+    assert sum("eksploracyjne" in m for m in marks) >= 4
+    assert "potwierdzon" in ch.text() and "na T" in ch.text()
 
 
 def test_demos_have_static_description(page):

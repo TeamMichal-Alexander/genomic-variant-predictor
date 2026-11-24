@@ -35,7 +35,7 @@
 
 ## 7. Integracja
 
-- [ ] 7.1 Przegląd całości: kolejność wprowadzania pojęć (żaden termin przed definicją), czas czytania przy rozdziałach, wygląd w jasnym/ciemnym motywie i na szerokości telefonu; weryfikacja: ręczny przegląd w przeglądarce + `pytest -q` całego projektu zielony
+- [ ] 7.1 (rozszerzone 2026-11-24, `e11-docs-release`: obejmuje także nowe rozdziały 11 „Dalsze eksperymenty na S_main” i 12 „Test czasowy na T”, osadzone wykresy F3 i F6 oraz nowe pytania jury) Przegląd całości: kolejność wprowadzania pojęć (żaden termin przed definicją), czas czytania przy rozdziałach, wygląd w jasnym/ciemnym motywie i na szerokości telefonu; weryfikacja: ręczny przegląd w przeglądarce + `pytest -q` całego projektu zielony
 - [x] 7.2 Odnośnik do `docs/teoria.html` w README.md i w CLAUDE.md (tabela modułów / dokumenty), wpis w `docs/dziennik.md`; weryfikacja: linki prowadzą do istniejącego pliku
 
 ## Workflow follow-up

@@ -70,16 +70,23 @@ test znajduje pokazany tekst. Liczby z ilustracji (przykłady szkolne) nie są o
 - **WHEN** strona podaje stratę walidacyjną 1,1531 ze źródłem `checkpoints/README.md`
 - **THEN** test potwierdza, że tekst „1,1531” występuje w tym pliku
 
-### Requirement: Brak wyników testu czasowego
+### Requirement: Wyniki testu czasowego ze źródeł
 
-Strona MUST NOT zawierać żadnych etykiet ani wyników zbioru T (metryk, liczności klas T z 2026 roku)
-ani liczb ze źródeł w `results/timetest/`, dopóki zespół tego nie zleci osobną zmianą po tagu
-`predictions-sealed`. Opis procedury plomby i prerejestracji jest dozwolony.
+Zmienione 2026-11-24 zmianą `e11-docs-release` (wcześniej: „Brak wyników testu czasowego” — zakaz
+obowiązywał do zlecenia przez zespół osobną zmianą po tagu `predictions-sealed`; zlecenie nastąpiło
+po odsłonięciu etykiet). Strona MUST opisywać wyniki testu czasowego na T, a każda liczba o T MUST
+mieć źródło w `results/timetest/` (poza katalogiem próby) i zgadzać się z nim. Strona MUST NOT
+zawierać etykiet pojedynczych wariantów T ani liczb z próby ewaluacji na `S_main`.
 
-#### Scenario: Źródła liczb
+#### Scenario: Komplet hipotez z werdyktami
 
-- **WHEN** test zbiera źródła wszystkich oznaczonych liczb
-- **THEN** żadne nie wskazuje na `results/timetest/`
+- **WHEN** strona jest sprawdzana
+- **THEN** każda hipoteza z `results/prereg.json` ma wiersz z werdyktem równym `results/timetest/metrics.json`
+
+#### Scenario: Źródła z próby
+
+- **WHEN** zebrane zostaną wszystkie atrybuty `data-src`
+- **THEN** żaden nie wskazuje na `results/timetest/rehearsal_eval/`
 
 ### Requirement: Słowniczek
 

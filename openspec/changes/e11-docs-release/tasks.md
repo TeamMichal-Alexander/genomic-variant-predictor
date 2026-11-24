@@ -6,14 +6,14 @@
 
 ## 2. Test strony i specyfikacja `theory-guide`
 
-- [ ] 2.1 `tests/test_docs_teoria.py`: źródła z `results/timetest/` dozwolone (poza `rehearsal_eval/`), nowy test kompletu hipotez i werdyktów względem `metrics.json` i `prereg.json`, test istnienia tagów wymienionych na stronie; weryfikacja: testy jednostkowe funkcji sprawdzających na katalogu tymczasowym (liczba niezgodna → błąd ze źródłem, źródło z próby → błąd)
-- [ ] 2.2 `openspec/changes/docs-teoria/specs/theory-guide/spec.md`: wymaganie „Brak wyników testu czasowego” zastąpione wymaganiem o wynikach ze źródeł, z datą i odwołaniem do tej zmiany; w `docs-teoria/tasks.md` zadanie 7.1 rozszerzone o nowe rozdziały; weryfikacja: `openspec validate docs-teoria --strict`
+- [x] 2.1 `tests/test_docs_teoria.py`: źródła z `results/timetest/` dozwolone (poza `rehearsal_eval/`), nowy test kompletu hipotez i werdyktów względem `metrics.json` i `prereg.json`, test istnienia tagów wymienionych na stronie; weryfikacja: testy jednostkowe funkcji sprawdzających na katalogu tymczasowym (liczba niezgodna → błąd ze źródłem, źródło z próby → błąd)
+- [x] 2.2 `openspec/changes/docs-teoria/specs/theory-guide/spec.md`: wymaganie „Brak wyników testu czasowego” zastąpione wymaganiem o wynikach ze źródeł, z datą i odwołaniem do tej zmiany; w `docs-teoria/tasks.md` zadanie 7.1 rozszerzone o nowe rozdziały; weryfikacja: `openspec validate docs-teoria --strict`
 
 ## 3. Strona teorii
 
-- [ ] 3.1 Rozdział „Dalsze eksperymenty na S_main” (E4–E7, dlaczego trinuc wygrywa, dlaczego model losowy > 0,5) z plakietkami statusu i liczbami z `data-src`; weryfikacja: testy strony zielone (kolejność rozdziałów, układ rozdziału, zgodność liczb)
-- [ ] 3.2 Rozdział „Test czasowy na T” (hipotezy, metody, analizy wrażliwości, mutageneza opisowo, wykresy F3 i zbiorczy F6 osadzone w pliku); weryfikacja: wszystkie hipotezy z werdyktami, liczby zgodne z `metrics.json` i `summary.json`, brak zasobów zewnętrznych, rozmiar strony ≤ ok. 1 MB
-- [ ] 3.3 „Uczciwość badania” (oś czasu z tagami, aneks, zasada po odsłonięciu), nowe pytania jury, słowniczek; aktualizacja rozdziału „Nasze wyniki na S_main” o odsyłacze do nowych rozdziałów; weryfikacja: testy słowniczka, pytań jury i tagów zielone
+- [x] 3.1 Rozdział „Dalsze eksperymenty na S_main” (E4–E7, dlaczego trinuc wygrywa, dlaczego model losowy > 0,5) z plakietkami statusu i liczbami z `data-src`; weryfikacja: testy strony zielone (kolejność rozdziałów, układ rozdziału, zgodność liczb)
+- [x] 3.2 Rozdział „Test czasowy na T” (hipotezy, metody, analizy wrażliwości, mutageneza opisowo, wykresy F3 i zbiorczy F6 osadzone w pliku); weryfikacja: wszystkie hipotezy z werdyktami, liczby zgodne z `metrics.json` i `summary.json`, brak zasobów zewnętrznych, rozmiar strony ≤ ok. 1 MB
+- [x] 3.3 „Uczciwość badania” (oś czasu z tagami, aneks, zasada po odsłonięciu), nowe pytania jury, słowniczek; aktualizacja rozdziału „Nasze wyniki na S_main” o odsyłacze do nowych rozdziałów; weryfikacja: testy słowniczka, pytań jury i tagów zielone
 
 ## 4. README i porządki
 
