@@ -37,7 +37,7 @@ Układ treści o wynikach, ten sam na stronie i w szkicu:
 2. `S_main`: metoda główna działa słabo (0,558) i przegrywa z trinuc (0,582);
 3. eksploracja „dlaczego” (Δ odejmuje kontekst) → odczyt bezwzględny — **eksploracyjne**;
 4. prerejestracja: metoda główna bez zmian, nowy odczyt jako hipoteza wtórna;
-5. T: H3 potwierdzona (0,546), H1-T niepotwierdzona, W2 i W3 potwierdzone, W1 i W4 nie;
+5. T: H3 potwierdzona (0,545), H1-T niepotwierdzona, W2 i W3 potwierdzone, W1 i W4 nie;
 6. co z tego wynika i czego nie wolno twierdzić.
 Wyniki niepotwierdzone mają to samo miejsce i ten sam krój co potwierdzone. Zakazane sformułowania:
 „model przewiduje patogenność”, „przegoniliśmy baseline” bez kwalifikacji.

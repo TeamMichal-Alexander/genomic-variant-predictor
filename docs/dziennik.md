@@ -1563,7 +1563,7 @@ macierz pomyłek [[2741, 2412], [1023, 1127]] (wiersze: prawda B, P). Trinuc: 0,
 
 **Co z tego wynika wprost (bez wykraczania poza reguły):**
 1. H3 potwierdzona: metoda główna rozróżnia przyszłe reklasyfikacje VUS lepiej niż przypadek,
-   ale słabo (AUC 0,546) i wyraźnie gorzej niż trinuc.
+   ale słabo (AUC 0,545) i wyraźnie gorzej niż trinuc.
 2. H1-T niepotwierdzona: na T przewaga metody głównej nad modelem losowym (+0,007) nie odróżnia
    się od zera. Na `S_main` H1 było „istotne, ale małe” (+0,018) — na T tego nie odtworzono.
 3. Wkład pretrainingu widać w dwóch hipotezach wtórnych: W2 (odczyt bezwzględny, +0,024) i W3
@@ -1605,7 +1605,7 @@ musi zgadzać się z plikiem predykcji (tolerancja 0,005); zmiany odniesione do 
 **Zasady interpretacji zapisane z góry (M5):** (1) analiza opisowa, 20 wariantów, bez testów;
 (2) asymetria lewo/prawo wynika częściowo z konstrukcji cechy (model przyczynowy, pooling `down`)
 i nie jest interpretowana biologicznie; (3) wzorzec wspólny dla `pre` i `rand` przypisujemy
-architekturze i sondzie; (4) metoda główna ma na T AUC 0,546 i nie różni się istotnie od modelu
+architekturze i sondzie; (4) metoda główna ma na T AUC 0,545 i nie różni się istotnie od modelu
 losowego — mapy pokazują, na co reaguje słaba sonda.
 
 Poza zakresem: mutageneza dla odczytu bezwzględnego A3. Narzędzia AI: Claude Code (Fable 5.2).
@@ -1650,7 +1650,7 @@ predykcji do 0,0004 (`pre`) i 0,0001 (`rand`) przy tolerancji 0,005.
 4. Pojedyncza zamiana prawie nigdy nie przesuwa wyniku o więcej niż jedną SD (0,02% zamian) —
    efekty są małe względem rozrzutu wyników.
 5. Kategorie trafności nie różnią się wyraźnie (po 5 wariantów — tylko opisowo).
-6. Zastrzeżenie: metoda główna ma na T AUC 0,546 i nie różni się istotnie od modelu losowego
+6. Zastrzeżenie: metoda główna ma na T AUC 0,545 i nie różni się istotnie od modelu losowego
    (H1-T). Mapy pokazują, że reprezentacje po pretrainingu są wrażliwe na lokalną sekwencję,
    a nie że ta wrażliwość przekłada się na trafne rozróżnianie wariantów.
 
@@ -1682,3 +1682,48 @@ tu powstają tylko tabele z wyników i szkic oznaczony „SZKIC”; regulaminu k
 w repozytorium; (4) po zakończeniu: tag `v1.0`, archiwizacja i wypchnięcie bez dodatkowego pytania.
 Zasada narracji (D1): wyniki niepotwierdzone pokazujemy tak samo jak potwierdzone.
 Narzędzia AI: Claude Code (Fable 5.2).
+
+## 2026-11-24 — Materiały końcowe i wydanie v1.0 (e11-docs-release)
+
+**Strona teorii** (`docs/teoria.html`, 305 KB, nadal jeden samodzielny plik): nowe rozdziały
+11 „Dalsze eksperymenty na S_main” (sondy łączone, dostrajanie, etap 0, dlaczego trinuc wygrywa,
+odczyt bezwzględny, dlaczego model losowy > 0,5 — każdy wynik z plakietką „eksploracyjne”
+i informacją, czy potwierdził się na T) i 12 „Test czasowy na T” (oś czasu z tagami, 6 hipotez
+z werdyktami, 10 metod, analizy opisowe i wrażliwości, mutageneza, osadzone wykresy F3 i zbiorczy
+F6, lista „czego nie wolno nam twierdzić”); w rozdziale 9 dopisany aneks i jedno otwarcie plomby;
+10 nowych pytań jury (razem 31), 10 nowych haseł słowniczka; poprawione zdania w czasie przyszłym.
+Liczb ze źródłem jest teraz 208 (było 29); wszystkie nowe liczby wstawił generator czytający
+`results/`, nie ręka.
+
+**Test strony:** zakaz źródeł `results/timetest/` zniesiony (decyzja zespołu, po tagu
+`predictions-sealed` i odsłonięciu); w zamian: każda hipoteza z prerejestracji musi mieć na
+stronie wiersz z werdyktem równym `metrics.json`, tagi wymienione na stronie muszą istnieć, zakaz
+pozostaje dla próby ewaluacji na `S_main` i dla etykiet wariantów. Wymaganie w `docs-teoria`
+(`theory-guide`) zmienione jawnie, z datą.
+
+**README:** pełna procedura uruchomienia (kroki 0–12 z czasem i sprzętem), co da się powtórzyć,
+stan plomby, tagi, mapa wyników. **Tabele do sprawozdania:** `scripts/12_report_tables.py` →
+`docs/sprawozdanie_tabele.md` (z wyników; test pilnuje aktualności). **Szkic sprawozdania:**
+`docs/sprawozdanie_szkic.md` — oznaczony „SZKIC”, z miejscami do uzupełnienia przez zespół.
+Dopiski z datą w `PLAN_REALIZACJI.md` (stan faktyczny) i TECHNICAL §16, §18.
+
+**Errata:** w kilku dzisiejszych wpisach i w CLAUDE.md AUC metody głównej na T podano jako 0,546;
+dokładna wartość to 0,54547, czyli po zaokrągleniu **0,545**. Poprawiono w tekście; tabele
+i `metrics.json` były poprawne (0,5455). W zarchiwizowanym planie `e10-mutagenesis-figures`
+zostaje 0,546 (dokument historyczny). Błąd wyszedł przy generowaniu tabel z plików wyników.
+
+**Znalezione przez strażnika plomby:** nazwa taga predykcji trafiła do `src/wyrocznia/report.py`;
+test `test_sealed_access` to wykrył, lista tagów przeniesiona do `configs/default.yaml`.
+
+**Odstępstwa i rzeczy niezrobione przy wydaniu v1.0:**
+1. Brak `scripts/run_all.sh` — decyzja zespołu; procedura w README.
+2. Kontrola na „czystym” komputerze — niewykonana (zadanie dla człowieka).
+3. Przegląd `docs/teoria.html` w przeglądarce (jasny/ciemny motyw, telefon) i merytoryczny przez
+   członka zespołu — niewykonany; zadanie 7.1 w `docs-teoria` pozostaje otwarte i obejmuje nowe rozdziały.
+4. Sprawozdanie, poster, prezentacja — praca zespołu; regulaminu konkursu nie było w repozytorium.
+5. Domieszka 346 wariantów kodonu start i 39 nonsense w `S_main` — bez zmian, zastrzeżenie.
+6. Eksperymenty E4–E7 mają status eksploracyjny; mutageneza — opisowy.
+
+Tag `v1.0`, archiwizacja zmiany i wypchnięcie — bez dodatkowego pytania, zgodnie z poleceniem
+zespołu z 2026-11-24. `pytest -q`: 519 passed, 3 skipped.
+Narzędzia AI: Claude Code (Fable 5.2) — plan, treść strony, README, generator tabel, szkic, testy.

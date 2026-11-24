@@ -183,3 +183,29 @@ Weekendy (dni 1–2, 8–9, 15–16) traktujcie jako częściowy bufor.
 - *„Dodaj do `train_lm.py` wznawianie z checkpointu (stan modelu, optymalizatora, schedulera, krok, RNG). Napisz test: 20 kroków ciągiem = 10 + wznowienie + 10.”*
 
 Po każdej sesji: `pytest`, przegląd zmian przez drugą osobę, commit z opisem.
+
+---
+
+## Stan faktyczny (dopisek 2026-11-24, OpenSpec `e11-docs-release`)
+
+Harmonogram powyżej jest planem z października; faktyczny przebieg zapisuje `docs/dziennik.md`.
+
+| Punkt | Plan | Faktycznie | Znak w repozytorium |
+|---|---|---|---|
+| K1 dane | 15.10 | zaliczony | tag `data-v1` |
+| K2 model | 18.10 | 15.11 (3 modele `pre`, 3 `rand`) | `checkpoints/README.md` |
+| K3 prerejestracja | 23.10 | 24.11 | tagi `prereg`, `prereg-a1` |
+| K4 test czasowy | 26.10 | 24.11 | tag `predictions-sealed`, `results/timetest/metrics.json` |
+
+**Odstępstwa od planu:**
+- przesunięcie o ok. miesiąc; między E4 a E5 doszły eksperymenty eksploracyjne (sondy łączone,
+  dostrajanie, etap 0, odczyt bezwzględny) z osobnymi planami w `openspec/changes/archive/`;
+- prerejestracja ma aneks nr 1 (bez nowych hipotez) i cztery hipotezy wtórne;
+- tabela testu czasowego ma nazwę T7 (T3 zajęły sondy łączone);
+- **nie powstał `scripts/run_all.sh`** (decyzja zespołu 2026-11-24) — procedurę uruchomienia
+  opisuje `README.md`, sekcja 3;
+- kontrola na „czystym” komputerze i przegląd `docs/teoria.html` w przeglądarce — do zrobienia
+  przez członka zespołu;
+- sprawozdanie, poster i prezentacja — praca zespołu; w repozytorium są tabele
+  (`docs/sprawozdanie_tabele.md`) i szkic (`docs/sprawozdanie_szkic.md`).
+

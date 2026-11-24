@@ -602,6 +602,8 @@ T2 i F1 generuje `scripts/07b_layers_s.py` (pełne liczby: `results/probe/h1_h2.
 
 Wykresy: `matplotlib`, PNG 300 dpi + PDF, opisy osi po polsku, liczność w tytule lub podpisie.
 
+**Uzupełnienie 2026-11-24** (OpenSpec `e9-evaluate-t`, `e10-mutagenesis-figures`): tabela testu czasowego ma nazwę **T7** (`results/tables/T7_timetest.csv`), bo T3–T6 zajęły eksperymenty eksploracyjne E4–E7 (`T3_combined`, `T4_finetune`, `T5_stage0`, `T6_abs_readout`). Komplet wykresów F1–F6 jest w `results/figures/`; F6 obejmuje także wykres zbiorczy `F6_mutagenesis_summary` z kontrolą na modelu losowym.
+
 ---
 
 ## 17. Testy automatyczne (`tests/`)
@@ -680,6 +682,7 @@ Zasady:
 - żadnych „magicznych liczb” w kodzie — wszystko z configu;
 - tagi Git: `data-v1`, `prereg`, `predictions-sealed`, `v1.0`;
 - `scripts/run_all.sh` odtwarza cały potok od `data/raw/` (wymóg regulaminu: kod źródłowy + procedura uruchomienia).
+  **Uzupełnienie 2026-11-24** (decyzja zespołu, OpenSpec `e11-docs-release`): `run_all.sh` nie powstał. Pełny potok trwa ok. 32 h, a pliki prerejestracji i predykcji są celowo chronione przed nadpisaniem, więc procedurą uruchomienia jest tabela kroków w `README.md` (sekcja 3).
 
 ---
 

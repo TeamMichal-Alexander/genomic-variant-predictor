@@ -17,18 +17,18 @@
 
 ## 4. README i porządki
 
-- [ ] 4.1 `README.md`: pełny potok 00–11 (wejście, wyjście, czas, sprzęt), co da się powtórzyć, stan plomby i tagi, mapa wyników, odstępstwa; test `tests/test_report.py::test_readme_lists_all_scripts`; weryfikacja: test zielony
-- [ ] 4.2 Dopiski z datą w `PLAN_REALIZACJI.md` (stan faktyczny, odstępstwa) i TECHNICAL §16, §18 (T7, brak `run_all.sh`); weryfikacja: `git diff` pokazuje wyłącznie dopiski
+- [x] 4.1 `README.md`: pełny potok 00–11 (wejście, wyjście, czas, sprzęt), co da się powtórzyć, stan plomby i tagi, mapa wyników, odstępstwa; test `tests/test_report.py::test_readme_lists_all_scripts`; weryfikacja: test zielony
+- [x] 4.2 Dopiski z datą w `PLAN_REALIZACJI.md` (stan faktyczny, odstępstwa) i TECHNICAL §16, §18 (T7, brak `run_all.sh`); weryfikacja: `git diff` pokazuje wyłącznie dopiski
 
 ## 5. Materiały do sprawozdania
 
-- [ ] 5.1 `src/wyrocznia/report.py` + `scripts/12_report_tables.py` → `docs/sprawozdanie_tabele.md`; weryfikacja: testy — ponowna generacja identyczna z plikiem, każda hipoteza z prerejestracji w tabeli, format liczb polski
-- [ ] 5.2 `docs/sprawozdanie_szkic.md` (nagłówek „SZKIC”, rozdziały z D5, odwołania do tabel, puste miejsca na wkład zespołu); weryfikacja: test obecności nagłówka szkicu, rozdziału o ograniczeniach i o użyciu AI
+- [x] 5.1 `src/wyrocznia/report.py` + `scripts/12_report_tables.py` → `docs/sprawozdanie_tabele.md`; weryfikacja: testy — ponowna generacja identyczna z plikiem, każda hipoteza z prerejestracji w tabeli, format liczb polski
+- [x] 5.2 `docs/sprawozdanie_szkic.md` (nagłówek „SZKIC”, rozdziały z D5, odwołania do tabel, puste miejsca na wkład zespołu); weryfikacja: test obecności nagłówka szkicu, rozdziału o ograniczeniach i o użyciu AI
 
 ## 6. Wydanie
 
-- [ ] 6.1 Wpis w `docs/dziennik.md` (co zrobiono, lista odstępstw i rzeczy niezrobionych), „Stan projektu”, tabela modułów, lista testów i polecenia w CLAUDE.md; `pytest -q` całego projektu zielone; commit; weryfikacja: `git status` czysty
-- [ ] 6.2 Po akceptacji zespołu: tag `v1.0` (adnotowany) na commicie z materiałami; weryfikacja: `git tag` pokazuje `v1.0`
+- [x] 6.1 Wpis w `docs/dziennik.md` (co zrobiono, lista odstępstw i rzeczy niezrobionych), „Stan projektu”, tabela modułów, lista testów i polecenia w CLAUDE.md; `pytest -q` całego projektu zielone; commit; weryfikacja: `git status` czysty
+- [x] 6.2 Po akceptacji zespołu: tag `v1.0` (adnotowany) na commicie z materiałami; weryfikacja: `git tag` pokazuje `v1.0`
 
 ## Workflow follow-up
 

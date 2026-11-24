@@ -323,6 +323,14 @@ figures:
   f5_smooth: 200                     # okno średniej kroczącej straty treningowej (kroki)
   f5_every: 50                       # co ile kroków zapisujemy punkt krzywej
 
+release:
+  # OpenSpec e11-docs-release: tagi wyznaczające kolejność zdarzeń (do tabel sprawozdania).
+  tags:
+    - [data-v1, "zbiory S_main i T, okna; etykiety T pod plombą"]
+    - [prereg, "plan oceny na T: metoda główna, komparatory, hipotezy"]
+    - [prereg-a1, "aneks: parametry analiz wrażliwości, kontrole; bez hipotez"]
+    - [predictions-sealed, "predykcje dla T, przed odsłonięciem etykiet"]
+
 stats:
   n_boot: 1000
   n_perm: 10000
