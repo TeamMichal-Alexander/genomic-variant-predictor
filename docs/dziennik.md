@@ -1497,3 +1497,85 @@ w `manifest.json` (`e21ee387dd79b6d5…`). Od tej chwili plik predykcji się nie
 Etykiety T nadal nieotwarte; ewaluacja (`scripts/09_evaluate_timetest.py --unseal`) tylko na
 wyraźną prośbę zespołu. Tag i commit lokalne — wypchnięcie na prośbę zespołu.
 `e8-predict-t`: 16/16 zadań. Narzędzia AI: Claude Code (Fable 5.2).
+
+## 2026-11-24 — WYNIKI: test czasowy na zbiorze T (e9-evaluate-t) — K4
+
+Etykiety T odsłonięte **raz**, na wyraźną prośbę zespołu, po tagu `predictions-sealed` (wypchniętym
+wcześniej na GitHub). `scripts/09_evaluate_timetest.py --unseal`, kod z commitu `36cce31`
+(ewaluacja bez zmian od `a5aa82f`); kontrole dostępu przeszły (tag, plik predykcji = wersja pod
+tagiem i manifest, prerejestracja i aneks bez zmian, suma pliku etykiet). Wyniki:
+`results/timetest/metrics.json`, `results/tables/T7_timetest.csv`, `results/figures/F3_timetest.*`.
+Werdykty poniżej są dokładnie takie, jak dała reguła z prerejestracji — bez reinterpretacji.
+
+**Zbiór:** 7 303 historyczne VUS, 1 134 geny; w 2026: 5 153 łagodne (VUS→B), 2 150 chorobotwórczych (VUS→P).
+
+**Hipotezy** (α = 0,05; wtórne z korektą Holma po 4):
+
+| Id | Treść | Wynik | p | p_Holm | Werdykt |
+|---|---|---|---|---|---|
+| **H3** | AUC metody głównej > 0,5 | AUC 0,5455 [0,5276; 0,5656] | 0,0001 | — | **potwierdzona** |
+| **H1-T** | główna > `rand` (ta sama warstwa) | Δ +0,0070 [−0,0083; +0,0227] | 0,386 | — | **niepotwierdzona** |
+| W1 | A3(`pre`) > trinuc | Δ +0,0040 [−0,0154; +0,0229] | 0,678 | 1 | niepotwierdzona |
+| W2 | A3(`pre`) > A3(`rand`) | Δ +0,0237 [+0,0101; +0,0388] | < 0,001 | 0,004 | **potwierdzona** |
+| W3 | trinuc + `pre` > trinuc + `rand` | Δ +0,0078 [+0,0021; +0,0132] | 0,006 | 0,018 | **potwierdzona** |
+| W4 | AUC wyniku −LLR < 0,5 | AUC 0,5261 [0,5082; 0,5436] | ≈ 1 | 1 | niepotwierdzona |
+
+Flag rozbieżności testu permutacyjnego i CI po genach nie ma (H3: CI > 0,5; W4: CI nie leży poniżej 0,5).
+Żadne powtórzenie bootstrapu nie zostało pominięte.
+
+**Metody (AUC [CI 95%]; w nawiasie średnia ± SD pojedynczych seedów):**
+
+| Metoda | AUC na T | na `S_main` (CV) |
+|---|---|---|
+| główna: sonda Δ `down` | 0,5455 [0,5276; 0,5656] (0,543 ± 0,003) | 0,558 |
+| `rand`, ta sama warstwa | 0,5381 [0,5162; 0,5631] (0,538 ± 0,004) | 0,541 |
+| `rand`, własna warstwa | 0,5434 [0,5201; 0,5680] | 0,541 |
+| trinuc | 0,5940 [0,5793; 0,6098] | 0,582 |
+| k-mery | 0,5654 [0,5457; 0,5886] | 0,584 |
+| −LLR `seq` (zero-shot) | 0,5261 [0,5082; 0,5436] | 0,467 |
+| trinuc + `pre` Δ | 0,6034 [0,5881; 0,6185] | 0,610 |
+| trinuc + `rand` Δ | 0,5957 [0,5814; 0,6105] | 0,600 |
+| A3 `pre` | 0,5980 [0,5810; 0,6145] (0,595 ± 0,003) | 0,606 |
+| A3 `rand` | 0,5743 [0,5575; 0,5913] | 0,575 |
+| trinuc + A3 `pre` | **0,6222** [0,6074; 0,6367] | 0,620 |
+
+Metoda główna, metryki progowe: macro-F1 0,505, zrównoważona dokładność 0,528, PR-AUC 0,310,
+macierz pomyłek [[2741, 2412], [1023, 1127]] (wiersze: prawda B, P). Trinuc: 0,533 / 0,569 / 0,377.
+
+**Analizy opisowe (bez reguły decyzyjnej):**
+- główna − trinuc: **−0,0486** [−0,0721; −0,0233] — zgodne z oczekiwaniem zapisanym w prerejestracji
+  (główna < trinuc); główna − k-mery −0,0198 [−0,0453; +0,0068]; główna − (−LLR) +0,0199
+  [−0,0103; +0,0524]; główna − `rand` na własnej warstwie +0,0018 [−0,0143; +0,0188].
+- trinuc + A3 − trinuc: **+0,0283** [+0,0137; +0,0425].
+- AUC wewnątrz genów (303 geny z obiema klasami): główna 0,536, `rand` 0,522, trinuc 0,608,
+  A3 `pre` 0,590, A3 `rand` 0,569, trinuc + A3 0,621.
+- AUC wewnątrz klas trinukleotydu (187 klas z obiema klasami etykiet): główna 0,554, `rand` 0,541,
+  A3 `pre` 0,577, A3 `rand` 0,558, −LLR **0,449**.
+
+**Analizy wrażliwości (bez reguły decyzyjnej):**
+- Pooling `site`: `pre` 0,5535 [0,5329; 0,5775], `rand` 0,5341; `pre` − `rand` +0,0196
+  [+0,0077; +0,0311]; `site` − `down` dla `pre` +0,0084 [−0,0046; +0,0228].
+- Gwiazdki 2026 ≥ 2: 1 931 wariantów (978 B / 953 P); główna 0,549 [0,513; 0,584], `rand` 0,526,
+  trinuc 0,602, A3 `pre` 0,606, trinuc + A3 0,632 [0,608; 0,658].
+- Podział wariantowy (uczenie na `S_all`): główna 0,5691 (+0,0237 względem podziału genowego),
+  `rand` 0,5549 (+0,0166), trinuc 0,6291 (+0,0346), k-mery 0,6323 (+0,0671); główna − trinuc
+  w tym podziale −0,0595 [−0,0842; −0,0336]. Zastrzeżenie z aneksu: mierzy także pamiętanie okolicy.
+
+**Co z tego wynika wprost (bez wykraczania poza reguły):**
+1. H3 potwierdzona: metoda główna rozróżnia przyszłe reklasyfikacje VUS lepiej niż przypadek,
+   ale słabo (AUC 0,546) i wyraźnie gorzej niż trinuc.
+2. H1-T niepotwierdzona: na T przewaga metody głównej nad modelem losowym (+0,007) nie odróżnia
+   się od zera. Na `S_main` H1 było „istotne, ale małe” (+0,018) — na T tego nie odtworzono.
+3. Wkład pretrainingu widać w dwóch hipotezach wtórnych: W2 (odczyt bezwzględny, +0,024) i W3
+   (ponad trinuc, +0,008).
+4. W1 niepotwierdzona: odczyt bezwzględny nie przebija trinuc na T (+0,004), choć na `S_main`
+   przebijał (+0,023, eksploracyjnie).
+5. W4 niepotwierdzona: odwrócony znak LLR z `S_main` (0,467) nie powtarza się na T (0,526).
+   Obserwacja opisowa: wewnątrz klas trinukleotydu AUC −LLR na T to 0,449.
+
+**Odstępstwa i uwagi:** tabela ma nazwę T7 (T3 zajęta); nic nie liczono poza listą z prerejestracji
+i aneksu; etykiet pojedynczych wariantów T nie zapisano w repozytorium. Zgodnie z aneksem (zasada
+po odsłonięciu) wynik z otagowanych predykcji jest ostateczny; ewentualne poprawki kodu ewaluacji
+— z wpisem w `results/timetest/eval_runs.jsonl`.
+
+`pytest -q`: 491 passed, 3 skipped. Narzędzia AI: Claude Code (Fable 5.2) — uruchomienie, zestawienie.

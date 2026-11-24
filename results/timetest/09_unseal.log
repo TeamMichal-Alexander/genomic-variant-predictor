@@ -1,0 +1,25 @@
+
+N = 7303 (5153 B / 2150 P), genów 1134
+
+Metody (AUC [CI 95%]):
+  main         0.5455 [0.5276; 0.5656]
+  rand_same    0.5381 [0.5162; 0.5631]
+  rand_own     0.5434 [0.5201; 0.5680]
+  trinuc       0.5940 [0.5793; 0.6098]
+  kmer         0.5654 [0.5457; 0.5886]
+  llr          0.5261 [0.5082; 0.5436]
+  comb_pre     0.6034 [0.5881; 0.6185]
+  comb_rand    0.5957 [0.5814; 0.6105]
+  abs_pre      0.5980 [0.5810; 0.6145]
+  abs_rand     0.5743 [0.5575; 0.5913]
+  abs_tri_pre  0.6222 [0.6074; 0.6367]
+
+Hipotezy:
+  H3    AUC 0.5455 [+0.5276; +0.5656]  p 0.0001  → potwierdzona
+  H1-T  Δ +0.0070 [-0.0083; +0.0227]  p 0.386  → niepotwierdzona
+  W1    Δ +0.0040 [-0.0154; +0.0229]  p 0.678, p_Holm 1  → niepotwierdzona
+  W2    Δ +0.0237 [+0.0101; +0.0388]  p <0.001, p_Holm 0.004  → potwierdzona
+  W3    Δ +0.0078 [+0.0021; +0.0132]  p 0.006, p_Holm 0.018  → potwierdzona
+  W4    AUC 0.5261 [+0.5082; +0.5436]  p 1, p_Holm 1  → niepotwierdzona
+
+Zapisano: /Users/alexander/Desktop/Work/genomic-variant-predictor/results/timetest/metrics.json, /Users/alexander/Desktop/Work/genomic-variant-predictor/results/tables/T7_timetest.csv, /Users/alexander/Desktop/Work/genomic-variant-predictor/results/figures/F3_timetest.png

@@ -24,8 +24,8 @@
 
 ## 5. Odsłonięcie etykiet — tylko na wyraźną prośbę zespołu
 
-- [ ] 5.1 Po tagu z TECHNICAL §13.4 i wyraźnej prośbie zespołu: jedno uruchomienie `scripts/09_evaluate_timetest.py --unseal`; weryfikacja: `metrics.json`, `T7_timetest.csv`, `F3_timetest.*`, wiersz w `eval_runs.jsonl` z commitem kodu sprzed uruchomienia
-- [ ] 5.2 Wpis WYNIKI w `docs/dziennik.md`: H3, H1-T, W1–W4 z p przed i po korekcie, analizy opisowe i wrażliwości, flagi rozbieżności, porównanie z oczekiwaniami z prerejestracji — bez reinterpretacji werdyktów; „Stan projektu” w CLAUDE.md (K4); commit; weryfikacja: liczby w dzienniku równe `metrics.json`
+- [x] 5.1 Po tagu z TECHNICAL §13.4 i wyraźnej prośbie zespołu: jedno uruchomienie `scripts/09_evaluate_timetest.py --unseal`; weryfikacja: `metrics.json`, `T7_timetest.csv`, `F3_timetest.*`, wiersz w `eval_runs.jsonl` z commitem kodu sprzed uruchomienia
+- [x] 5.2 Wpis WYNIKI w `docs/dziennik.md`: H3, H1-T, W1–W4 z p przed i po korekcie, analizy opisowe i wrażliwości, flagi rozbieżności, porównanie z oczekiwaniami z prerejestracji — bez reinterpretacji werdyktów; „Stan projektu” w CLAUDE.md (K4); commit; weryfikacja: liczby w dzienniku równe `metrics.json`
 
 ## Workflow follow-up
 

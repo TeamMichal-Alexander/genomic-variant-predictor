@@ -1,0 +1,606 @@
+{
+  "date": "2026-11-24",
+  "git_commit": "36cce313dc81b97e2c11ece5e0a75e7b51d377c9",
+  "device": "mps",
+  "platform": "macOS-27.2-arm64-arm-64bit",
+  "libraries": {
+    "python": "3.11.15",
+    "numpy": "2.4.6",
+    "torch": "2.14.1",
+    "pandas": "3.0.6",
+    "sklearn": "1.9.1",
+    "pyarrow": "26.0.0"
+  },
+  "config": {
+    "paths": {
+      "raw": "data/raw",
+      "genome": "data/genome",
+      "processed": "data/processed",
+      "sealed": "data/sealed",
+      "manifest": "data/MANIFEST.json",
+      "checkpoints": "checkpoints",
+      "features": "features",
+      "results": "results"
+    },
+    "data": {
+      "chroms": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "X"
+      ],
+      "window": 512,
+      "var_index": 256,
+      "min_stars": 1,
+      "n_folds": 5,
+      "fold_seed": 0,
+      "clinvar_archive_year": 2023,
+      "min_t_size": 300,
+      "min_s_main_fraction": 0.3
+    },
+    "qc": {
+      "sample_size": 100,
+      "sample_seed": 0,
+      "clinvar_url": "https://www.ncbi.nlm.nih.gov/clinvar/variation/{variation_id}/"
+    },
+    "model": {
+      "vocab_size": 5,
+      "ctx_len": 512,
+      "n_layer": 6,
+      "n_head": 8,
+      "d_model": 256,
+      "d_ff": 1024,
+      "dropout": 0.0
+    },
+    "train": {
+      "batch_size": 64,
+      "micro_batch": 16,
+      "steps": 16000,
+      "smoke_steps": 800,
+      "lr": 0.0006,
+      "min_lr": 6e-05,
+      "warmup": 500,
+      "weight_decay": 0.1,
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "grad_clip": 1.0,
+      "eval_every": 500,
+      "ckpt_every": 1000,
+      "val_windows": 2000,
+      "val_seed": 12345,
+      "rc_prob": 0.5,
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "baselines": {
+      "local_flank": 10,
+      "delta_k": [
+        3,
+        6
+      ],
+      "comp_k": [
+        1,
+        4
+      ]
+    },
+    "extract": {
+      "batch_pairs": 32
+    },
+    "probe": {
+      "C_grid": [
+        1e-06,
+        1e-05,
+        0.0001,
+        0.001,
+        0.01,
+        0.1,
+        1.0
+      ],
+      "inner_folds": 3,
+      "max_iter": 2000
+    },
+    "combined": {
+      "layer_rule": "results/probe/layer_selection.json",
+      "out_dir": "results/probe/combined",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "sets": {
+        "A": [
+          "baseline_trinuc"
+        ],
+        "D0": [
+          "baseline_trinuc",
+          "baseline_kmer"
+        ],
+        "B": [
+          "baseline_trinuc",
+          "rand"
+        ],
+        "C": [
+          "baseline_trinuc",
+          "pre"
+        ],
+        "D": [
+          "baseline_trinuc",
+          "baseline_kmer",
+          "pre"
+        ]
+      },
+      "existing": {
+        "A": "baseline_trinuc"
+      },
+      "trinuc_features": "baseline_trinuc",
+      "within_extra": [
+        "baseline_kmer"
+      ]
+    },
+    "finetune": {
+      "models": [
+        "pre_s0",
+        "rand_s0"
+      ],
+      "n_blocks": 3,
+      "max_epochs": 3,
+      "pairs_per_batch": 32,
+      "micro_pairs": 8,
+      "eval_pairs": 64,
+      "lr_backbone": 0.0001,
+      "lr_head": 0.001,
+      "warmup_frac": 0.05,
+      "weight_decay": 0.01,
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "grad_clip": 1.0,
+      "seed": 0,
+      "budget_hours": 8,
+      "fallback_epochs": [
+        3,
+        2,
+        1
+      ],
+      "measure_steps": 30,
+      "out_dir": "results/finetune"
+    },
+    "stage0": {
+      "layer_rule": "results/probe/layer_selection.json",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "near_offsets": [
+        1,
+        2,
+        3
+      ],
+      "attempts": {
+        "Z1": [
+          "site",
+          "down"
+        ],
+        "Z2": [
+          "site",
+          "near",
+          "down"
+        ],
+        "Z3": [
+          "site",
+          "down",
+          "rc_site",
+          "rc_down"
+        ],
+        "Z4": [
+          "site",
+          "near",
+          "down",
+          "rc_site",
+          "rc_down"
+        ]
+      },
+      "min_gain": 0.01,
+      "alpha": 0.05,
+      "out_dir": "results/probe/stage0"
+    },
+    "abs_readout": {
+      "layer_rule": "results/probe/layer_selection.json",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "unseen_seeds": [
+        1,
+        2
+      ],
+      "offsets": [
+        -1,
+        0,
+        1
+      ],
+      "attempts": {
+        "A1": [
+          "ref_p1"
+        ],
+        "A2": [
+          "ref_p1",
+          "alt_p1"
+        ],
+        "A3": [
+          "ref_0",
+          "ref_p1",
+          "alt_0",
+          "alt_p1"
+        ]
+      },
+      "aux": {
+        "M": [
+          "ref_m1"
+        ],
+        "K": [
+          "trinuc",
+          "ref_0",
+          "ref_p1",
+          "alt_0",
+          "alt_p1"
+        ],
+        "W": [
+          "ref_0",
+          "ref_p1",
+          "alt_0",
+          "alt_p1"
+        ]
+      },
+      "wide_C_grid": [
+        1e-06,
+        1e-05,
+        0.0001,
+        0.001,
+        0.01,
+        0.1,
+        1.0,
+        10.0,
+        100.0
+      ],
+      "trinuc_features": "baseline_trinuc",
+      "min_gain": 0.01,
+      "alpha": 0.05,
+      "out_dir": "results/probe/abs"
+    },
+    "prereg": {
+      "out_json": "results/prereg.json",
+      "out_md": "results/prereg.md",
+      "meta_dir": "results/prereg_meta",
+      "layer_rule": "results/probe/layer_selection.json",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "sources": {
+        "summary": "results/probe/summary.csv",
+        "combined": "results/probe/combined/run_state.json",
+        "abs": "results/probe/abs/run_state.json"
+      },
+      "primary": "main",
+      "methods": {
+        "main": {
+          "label": "sonda Δ down, pre_s0..s2 (średnia wyników 3 sond)",
+          "source": "summary",
+          "model": "pre",
+          "layer": "pre"
+        },
+        "rand_same": {
+          "label": "sonda Δ down, rand_s0..s2, ta sama warstwa",
+          "source": "summary",
+          "model": "rand",
+          "layer": "pre"
+        },
+        "rand_own": {
+          "label": "sonda Δ down, rand_s0..s2, własna najlepsza warstwa",
+          "source": "summary",
+          "model": "rand",
+          "layer": "rand"
+        },
+        "trinuc": {
+          "label": "baseline_trinuc",
+          "source": "summary",
+          "features": "baseline_trinuc"
+        },
+        "kmer": {
+          "label": "baseline_kmer",
+          "source": "summary",
+          "features": "baseline_kmer"
+        },
+        "llr": {
+          "label": "zero-shot −LLR seq, pre_s0..s2 (średnia), bez sondy",
+          "source": "none"
+        },
+        "comb_pre": {
+          "label": "trinuc + pre Δ down (zestaw C)",
+          "source": "combined",
+          "key": "C"
+        },
+        "comb_rand": {
+          "label": "trinuc + rand Δ down (zestaw B)",
+          "source": "combined",
+          "key": "B"
+        },
+        "abs_pre": {
+          "label": "odczyt bezwzględny A3, pre_s0..s2",
+          "source": "abs",
+          "key": "A3",
+          "model": "pre"
+        },
+        "abs_rand": {
+          "label": "odczyt bezwzględny A3, rand_s0..s2",
+          "source": "abs",
+          "key": "A3",
+          "model": "rand"
+        },
+        "abs_tri_pre": {
+          "label": "trinuc + A3, pre_s0..s2",
+          "source": "abs",
+          "key": "K",
+          "model": "pre"
+        }
+      },
+      "comparators": [
+        "rand_same",
+        "trinuc",
+        "kmer",
+        "llr"
+      ],
+      "extra_comparators": [
+        "rand_own"
+      ],
+      "threshold": "średnie prawdopodobieństwo z 3 sond ≥ 0,5 (odpowiednik predict() przy class_weight=balanced)",
+      "primary_metric": "ROC-AUC na T",
+      "secondary_metrics": [
+        "macro-F1",
+        "PR-AUC",
+        "zrównoważona dokładność"
+      ],
+      "split": "gene-disjoint (S_main); sondy końcowe uczone na całym S_main",
+      "alpha": 0.05,
+      "hypotheses": [
+        {
+          "id": "H3",
+          "role": "confirmatory",
+          "statement": "AUC metody głównej na T > 0,5",
+          "method": "main",
+          "comparator": "chance",
+          "direction": "greater",
+          "test": "permutacyjny, 10 000 permutacji, jednostronny (§14.5)"
+        },
+        {
+          "id": "H1-T",
+          "role": "confirmatory",
+          "statement": "metoda główna > model losowy na tej samej warstwie",
+          "method": "main",
+          "comparator": "rand_same",
+          "direction": "greater",
+          "test": "sparowany bootstrap po genach, 1 000 powtórzeń (§14.3)"
+        },
+        {
+          "id": "W1",
+          "role": "secondary",
+          "statement": "odczyt bezwzględny A3(pre) > trinuc",
+          "method": "abs_pre",
+          "comparator": "trinuc",
+          "direction": "greater",
+          "test": "sparowany bootstrap po genach, 1 000 powtórzeń (§14.3)"
+        },
+        {
+          "id": "W2",
+          "role": "secondary",
+          "statement": "odczyt bezwzględny A3(pre) > A3(rand)",
+          "method": "abs_pre",
+          "comparator": "abs_rand",
+          "direction": "greater",
+          "test": "sparowany bootstrap po genach, 1 000 powtórzeń (§14.3)"
+        },
+        {
+          "id": "W3",
+          "role": "secondary",
+          "statement": "trinuc + pre > trinuc + rand",
+          "method": "comb_pre",
+          "comparator": "comb_rand",
+          "direction": "greater",
+          "test": "sparowany bootstrap po genach, 1 000 powtórzeń (§14.3)"
+        },
+        {
+          "id": "W4",
+          "role": "secondary",
+          "statement": "AUC wyniku −LLR seq na T < 0,5 (znak z §11.3 bez zmian)",
+          "method": "llr",
+          "comparator": "chance",
+          "direction": "less",
+          "test": "permutacyjny, 10 000 permutacji, jednostronny w zadeklarowanym kierunku"
+        }
+      ],
+      "correction": "potwierdzające: bez korekty (dwie hipotezy z TECHNICAL §1, obie p raportowane); wtórne: Holm po całej rodzinie W",
+      "decision": "potwierdzona = kierunek zgodny z zadeklarowanym i p < alpha (wtórne: p po korekcie Holma); wszystkie hipotezy raportowane niezależnie od wyniku",
+      "expectations": [
+        "metoda główna < trinuc na T (na S_main 0,558 vs 0,582) — porównanie opisowe, bez reguły decyzyjnej"
+      ],
+      "descriptive": [
+        "metoda główna vs trinuc, k-mery, −LLR, rand na własnej najlepszej warstwie: ΔAUC, CI 95%, p, etykieta efektu",
+        "trinuc + A3 (abs_tri_pre) vs trinuc",
+        "AUC wewnątrz genów i wewnątrz klas trinukleotydu dla każdej metody, z liczbą grup mających obie klasy",
+        "wyniki pojedynczych seedów: średnia ± SD (§14.6)",
+        "liczności VUS→B i VUS→P, macierz pomyłek (§13.5)"
+      ],
+      "sensitivity": [
+        "podział wariantowy zamiast genowego (§13.6)",
+        "pooling site zamiast down (§13.6)",
+        "tylko warianty ze stars ≥ 2 (§13.6)"
+      ],
+      "limitations": [
+        "W S_main jest 346 wariantów kodonu start (79% P) i 39 nonsense, które przeszły filtr F4; dane bez zmian (tag data-v1); ich usunięcie obniżało AUC wszystkich metod o ok. 0,007 (eksploracja 2026-11-22).",
+        "Hipotezy wtórne W1–W4 oparto na wynikach eksploracyjnych z S_main (E4, E7, eksploracja LLR); rejestr odczytów A1–A3 powstał po obejrzeniu seeda 0.",
+        "Część sygnału odczytu bezwzględnego to położenie, nie zamiana: stan REF przed wariantem daje AUC 0,571 na S_main.",
+        "S_main jest niezrównoważone 5,6 : 1 (B : P); skład klas T jest nieznany do chwili ewaluacji.",
+        "Próbki 100 wariantów (K1) nie sprawdził ręcznie człowiek: 100 automatycznie wobec ClinVar, 10 wzrokowo.",
+        "C sond końcowych jest stałe (moda z foldów S_main), nie wybierane ponownie na całym S_main."
+      ],
+      "deviations": [
+        {
+          "date": "2026-11-24",
+          "what": "data prerejestracji późniejsza niż w planie (2026-10-23)",
+          "why": "przesunięcie harmonogramu, eksperymenty E4–E7"
+        },
+        {
+          "date": "2026-11-15",
+          "what": "warstwa i C z reguły D3 zamiast wartości przykładowych z §13.3",
+          "why": "§13.3 podaje tylko format; wartości z walidacji krzyżowej na S_main"
+        },
+        {
+          "date": "2026-11-15",
+          "what": "siatka C rozszerzona w dół do 1e-6 dla wszystkich metod",
+          "why": "metody wybierały C na dolnej krawędzi starej siatki"
+        },
+        {
+          "date": "2026-11-24",
+          "what": "dodane hipotezy wtórne W1–W4 i analizy opisowe",
+          "why": "wyniki eksploracyjne E4, E7 i LLR; zapisane przed predykcjami dla T"
+        },
+        {
+          "date": "2026-11-24",
+          "what": "komparator rand: ta sama warstwa (hipoteza H1-T) oraz dodatkowo własna najlepsza warstwa (opisowo)",
+          "why": "zgodność z §13.3 i z planem analizy S_main"
+        }
+      ]
+    },
+    "timetest": {
+      "addendum_json": "results/prereg_addendum.json",
+      "addendum_md": "results/prereg_addendum.md",
+      "addendum_tag": "prereg-a1",
+      "prereg_json": "results/prereg.json",
+      "prereg_tag": "prereg",
+      "summary": "results/probe/summary.csv",
+      "out_dir": "results/timetest",
+      "extra_set": "X",
+      "sensitivity": {
+        "site": {
+          "statement": "pooling site zamiast down (§13.6): ta sama warstwa co metoda główna, C z reguły prerejestracji; sondy pre_s0..s2 i rand_s0..s2",
+          "pool": "site",
+          "models": [
+            "pre",
+            "rand"
+          ]
+        },
+        "stars": {
+          "statement": "tylko stars ≥ 2 (§13.6): podzbiór T przy ewaluacji — warianty z gwiazdkami 2026 ≥ 2; te same predykcje, AUC wszystkich metod; bez dodatkowych predykcji",
+          "min_stars": 2
+        },
+        "varsplit": {
+          "statement": "podział wariantowy (§13.6): sondy uczone na całym S_all (geny T dozwolone, warianty T nie); C z prereg.json; zmienia się tylko zbiór uczący",
+          "methods": [
+            "main",
+            "rand_same",
+            "trinuc",
+            "kmer"
+          ],
+          "caveat": "wynik mierzy także pamiętanie okolicy — okna wariantów z tego samego genu nachodzą na siebie; nie zastępuje wyniku głównego"
+        }
+      },
+      "rehearsal": {
+        "tolerance": 0.01,
+        "statement": "próba generalna: ten sam kod co dla T przewiduje każdy fold S_main z sond uczonych na pozostałych foldach ze stałym C z prerejestracji; AUC każdej metody (średnia seedów) porównane z AUC walidacji krzyżowej; przekroczenie progu = stop i wyjaśnienie w dzienniku, bez zmiany metody, parametrów i progu"
+      },
+      "scores": [
+        "sonda końcowa: ten sam potok co w walidacji krzyżowej (standaryzacja dopasowana tylko na zbiorze uczącym, regresja logistyczna class_weight=balanced), uczona na całym S_main ze stałym C z prereg.json",
+        "wynik sondy = prawdopodobieństwo klasy P; wynik metody = średnia prawdopodobieństw seedów; predykcja binarna = średnia ≥ 0,5",
+        "zestawy łączone i odczyt bezwzględny: seed k modelu z seedem k; trinuc i k-mery: jedna sonda",
+        "zero-shot: −LLR seq, średnia po pre_s0..s2; bez progu i bez predykcji binarnej"
+      ],
+      "predictions_content": [
+        "variation_id, gene — jeden wiersz na wariant T, w kolejności listy wariantów T",
+        "score_<metoda> — wynik średni każdej z 11 metod z prereg.json",
+        "score_<metoda>_s<k> — wynik każdego seeda dla metod opartych na modelach",
+        "pred_<metoda> — predykcja binarna dla metod z sondą",
+        "sens_site_* i sens_varsplit_* — wyniki analiz wrażliwości"
+      ],
+      "errors": [
+        "wartości puste w cechach lub wynikach",
+        "wynik sondy poza przedziałem (0, 1)",
+        "kolejność variation_id w bloku cech inna niż lista wariantów T",
+        "wspólne warianty zbioru uczącego i T; w podziale genowym także wspólne geny",
+        "results/prereg.json na dysku inny niż pod tagiem prereg; brak aneksu",
+        "niezaliczona próba generalna",
+        "cechy bezwzględne T: ALT − REF w pozycji wariantu różne od zapisanego site albo naruszona przyczynowość",
+        "ponowne uruchomienie etapu predykcji daje inną sumę SHA-256 pliku"
+      ],
+      "observations": [
+        "średni wynik i udział predykcji P na T wobec S_main",
+        "korelacje wyników między seedami i między metodami",
+        "rozkład klas trinukleotydu T wobec S_main",
+        "liczba ostrzeżeń o zbieżności"
+      ],
+      "post_unblinding": [
+        "wynik z predykcji pod tagiem z TECHNICAL §13.4 jest publikowany zawsze",
+        "błąd w kodzie ewaluacji: poprawka i ponowne liczenie (predykcje zamrożone), wpis w dzienniku",
+        "błąd w predykcjach: poprawka, nowe predykcje pod nowym tagiem, w sprawozdaniu oba wyniki z opisem błędu"
+      ]
+    },
+    "evaluate": {
+      "predictions": "results/timetest/predictions.parquet",
+      "manifest": "results/timetest/manifest.json",
+      "out_dir": "results/timetest",
+      "rehearsal_dir": "results/timetest/rehearsal_eval",
+      "table": "T7_timetest.csv",
+      "figure": "F3_timetest",
+      "run_log": "eval_runs.jsonl",
+      "descriptive_pairs": [
+        [
+          "abs_tri_pre",
+          "trinuc"
+        ]
+      ],
+      "roc_methods": [
+        "main",
+        "rand_same",
+        "trinuc",
+        "kmer",
+        "llr",
+        "abs_pre"
+      ]
+    },
+    "stats": {
+      "n_boot": 1000,
+      "n_perm": 10000,
+      "boot_seed": 0
+    }
+  },
+  "script": "09_evaluate_timetest.py",
+  "mode": "unseal"
+}
