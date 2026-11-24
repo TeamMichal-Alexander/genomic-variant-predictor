@@ -248,7 +248,8 @@ def paired_bootstrap(
 # --- test permutacyjny (§14.5) -------------------------------------------------------
 
 
-def permutation_test(y: Any, score: Any, n_perm: int = N_PERM, seed: int = BOOT_SEED) -> dict[str, Any]:
+def permutation_test(y: Any, score: Any, n_perm: int = N_PERM, seed: int = BOOT_SEED,
+                     return_dist: bool = False) -> dict[str, Any]:
     """p = (1 + #{AUC_perm ≥ AUC_obs}) / (1 + n_perm) dla permutacji etykiet wariantów (§14.5).
 
     Generator jest inny niż w bootstrapie (ziarno rozszerzone o 1), więc permutacje i próby genów
@@ -259,12 +260,18 @@ def permutation_test(y: Any, score: Any, n_perm: int = N_PERM, seed: int = BOOT_
     n_all = np.bincount(dense, minlength=k)
     observed = _auc_sample(dense, k, y)
     rng = np.random.default_rng([seed, 1])
-    hits = 0
-    for _ in range(n_perm):
+    hits, dist = 0, np.empty(n_perm if return_dist else 0)
+    for i in range(n_perm):
         n_pos = np.bincount(dense, weights=rng.permutation(y), minlength=k)
-        if _auc_from_counts(n_pos, n_all - n_pos) >= observed - 1e-12:  # tolerancja na błąd zaokrągleń
+        a = _auc_from_counts(n_pos, n_all - n_pos)
+        if a >= observed - 1e-12:  # tolerancja na błąd zaokrągleń
             hits += 1
-    return {"auc": observed, "p": (1 + hits) / (1 + n_perm), "n_perm": int(n_perm), "seed": int(seed)}
+        if return_dist:
+            dist[i] = a
+    out = {"auc": observed, "p": (1 + hits) / (1 + n_perm), "n_perm": int(n_perm), "seed": int(seed)}
+    if return_dist:  # rozkład AUC z permutacji — do wykresu F3; wynik domyślny bez zmian
+        out["perm_aucs"] = dist
+    return out
 
 
 # --- agregacja seedów (§14.6) ---------------------------------------------------------

@@ -1430,3 +1430,24 @@ i etykiet; lista metod, hipotez i α wyłącznie z `prereg.json` i aneksu.
 - E10: właściwe uruchomienie tylko po tagu z §13.4 i na wyraźną prośbę zespołu.
 
 Narzędzia AI: Claude Code (Fable 5.2).
+
+## 2026-11-24 — Kod ewaluacji gotowy, próba na `S_main` zaliczona (e9-evaluate-t)
+
+Napisano `src/wyrocznia/evaluate.py` i `scripts/09_evaluate_timetest.py` (tryby `--rehearsal`
+i `--unseal`). **Trybu `--unseal` nie uruchamiano; etykiety T pozostają nieotwarte.**
+
+**Próba na `S_main`** (ta sama funkcja ewaluacji na zapisanych OOF, wynik w
+`results/timetest/rehearsal_eval/`): AUC każdego seeda 32 sond równe wynikom walidacji krzyżowej
+(maks. różnica 1e-16); ogon dolny dla W4 działa (AUC −LLR 0,467, p = 0,0001); trzy uruchomienia
+dały identyczne liczby. To próba kodu, nie wynik: liczby `S_main` były znane wcześniej.
+
+Zgodnie z przewidywaniem z planu (E3) AUC wyniku uśrednionego po seedach jest nieco wyższe niż
+średnia AUC seedów: metoda główna 0,561 (średnia seedów 0,558), A3 0,610 (0,606). Werdykty na T
+opierają się na wyniku uśrednionym — tak metoda jest zapisana w prerejestracji.
+
+**Znaleziony i poprawiony błąd:** podpisy na wykresie F3 zamieniały każdą kropkę na przecinek
+(„pre_s0,,s2”); teraz przecinek dziesiętny dotyczy tylko liczb.
+
+`metrics.permutation_test` dostał opcjonalny zwrot rozkładu AUC z permutacji (do F3); wynik
+domyślny bez zmian (test). `pytest -q`: 491 passed, 3 skipped.
+Narzędzia AI: Claude Code (Fable 5.2) — plan, kod, testy, próba.

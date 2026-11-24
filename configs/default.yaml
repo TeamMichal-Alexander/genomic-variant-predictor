@@ -289,6 +289,20 @@ timetest:
     - "błąd w kodzie ewaluacji: poprawka i ponowne liczenie (predykcje zamrożone), wpis w dzienniku"
     - "błąd w predykcjach: poprawka, nowe predykcje pod nowym tagiem, w sprawozdaniu oba wyniki z opisem błędu"
 
+evaluate:
+  # OpenSpec e9-evaluate-t (plan: design.md E1–E10). Ewaluacja zamrożonych predykcji dla T.
+  # Lista metod, hipotez i α pochodzi z results/prereg.json i aneksu — tutaj tylko ścieżki.
+  predictions: results/timetest/predictions.parquet
+  manifest: results/timetest/manifest.json
+  out_dir: results/timetest
+  rehearsal_dir: results/timetest/rehearsal_eval
+  table: T7_timetest.csv
+  figure: F3_timetest
+  run_log: eval_runs.jsonl
+  descriptive_pairs:                 # porównania opisowe spoza „główna vs komparatory” (prereg, analizy opisowe)
+    - [abs_tri_pre, trinuc]
+  roc_methods: [main, rand_same, trinuc, kmer, llr, abs_pre]   # krzywe na wykresie F3
+
 stats:
   n_boot: 1000
   n_perm: 10000
