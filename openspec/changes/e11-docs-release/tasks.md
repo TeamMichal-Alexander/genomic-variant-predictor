@@ -2,7 +2,7 @@
 
 ## 1. Plan
 
-- [ ] 1.1 Zacommitować plan (`proposal.md`, `design.md` D1–D7, spec) i wpis „PLAN — materiały końcowe” w `docs/dziennik.md` z decyzjami zespołu (bez `run_all.sh`; zniesienie zakazu wyników T na stronie; szkic zamiast sprawozdania); weryfikacja: commit planu przed zmianą `docs/teoria.html`
+- [x] 1.1 Zacommitować plan (`proposal.md`, `design.md` D1–D7, spec) i wpis „PLAN — materiały końcowe” w `docs/dziennik.md` z decyzjami zespołu (bez `run_all.sh`; zniesienie zakazu wyników T na stronie; szkic zamiast sprawozdania); weryfikacja: commit planu przed zmianą `docs/teoria.html`
 
 ## 2. Test strony i specyfikacja `theory-guide`
 

@@ -1670,3 +1670,15 @@ Narzędzia AI: Claude Code (Fable 5.2) — plan, kod, testy, uruchomienie, zesta
 `e10-mutagenesis-figures` zarchiwizowana (`openspec/changes/archive/2026-11-24-e10-mutagenesis-figures`);
 nowa specyfikacja `in-silico-mutagenesis`, a `result-figures` uzupełniona o wykresy F2, F4, F5, F6.
 Aktywna pozostaje `docs-teoria` (16/17). Narzędzia AI: Claude Code (Fable 5.2).
+
+## 2026-11-24 — PLAN: materiały końcowe (e11-docs-release)
+
+Plan zacommitowany przed zmianą strony: commit `2315b2a` (`openspec/changes/e11-docs-release/design.md`, D1–D7).
+**Decyzje zespołu (2026-11-24):** (1) nie robimy `scripts/run_all.sh` — procedurę uruchomienia
+opisuje README (odstępstwo od PLAN_REALIZACJI i TECHNICAL §18); (2) zakaz wyników T na stronie
+teorii zostaje zniesiony tą zmianą (po tagu `predictions-sealed` i odsłonięciu) i zastąpiony
+wymogiem źródeł dla każdej liczby o T; (3) sprawozdanie, poster i prezentacja to praca zespołu —
+tu powstają tylko tabele z wyników i szkic oznaczony „SZKIC”; regulaminu konkursu nie ma
+w repozytorium; (4) po zakończeniu: tag `v1.0`, archiwizacja i wypchnięcie bez dodatkowego pytania.
+Zasada narracji (D1): wyniki niepotwierdzone pokazujemy tak samo jak potwierdzone.
+Narzędzia AI: Claude Code (Fable 5.2).
