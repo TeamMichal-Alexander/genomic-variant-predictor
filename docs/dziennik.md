@@ -1371,3 +1371,10 @@ trinuc + A3 zostaje analizą opisową, nie hipotezą — mniej hipotez, ta sama 
 Tag `prereg` wskazuje commit `8d97f44`; `git show prereg:results/prereg.json` równe plikowi na dysku.
 Od tej chwili `prereg.json` się nie zmienia. Tag i commity lokalne — wypchnięcie na prośbę zespołu.
 Narzędzia AI: Claude Code (Fable 5.2).
+
+## 2026-11-24 — Archiwizacja zmiany OpenSpec e4-prereg
+
+`e4-prereg` zarchiwizowana (`openspec/changes/archive/2026-11-24-e4-prereg`); specyfikacja
+`preregistration` przeniesiona do `openspec/specs/`. Pole `plan` w `results/prereg.json` wskazuje
+ścieżkę sprzed archiwizacji — poprawną dla commitu z tagiem `prereg`; pliku nie zmieniamy.
+Aktywna pozostaje `docs-teoria` (16/17). Narzędzia AI: Claude Code (Fable 5.2).
