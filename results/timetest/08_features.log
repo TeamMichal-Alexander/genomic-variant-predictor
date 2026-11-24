@@ -1,0 +1,16 @@
+X: okna (44686, 512) zapisane (21.9 MB)
+X: baseline_trinuc (44686, 192)
+X: baseline_kmer (44686, 5780)
+pre_s0: T stany L2, 33 s, causal_max 0, maks. różnica site 0.00097
+pre_s0: X Δ down L2 (44686, 256), 222 s, causal_max 0
+pre_s1: T stany L2, 37 s, causal_max 0, maks. różnica site 0.00049
+pre_s1: X Δ down L2 (44686, 256), 255 s, causal_max 0
+pre_s2: T stany L2, 46 s, causal_max 0, maks. różnica site 0.00097
+pre_s2: X Δ down L2 (44686, 256), 306 s, causal_max 0
+rand_s0: T stany L1, 54 s, causal_max 0, maks. różnica site 6.1e-05
+rand_s0: X Δ down L2 (44686, 256), 345 s, causal_max 0
+rand_s1: T stany L1, 49 s, causal_max 0, maks. różnica site 6.1e-05
+rand_s1: X Δ down L2 (44686, 256), 332 s, causal_max 0
+rand_s2: T stany L1, 63 s, causal_max 0, maks. różnica site 6.1e-05
+rand_s2: X Δ down L2 (44686, 256), 369 s, causal_max 0
+Cechy gotowe.

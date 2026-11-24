@@ -1451,3 +1451,40 @@ opierają się na wyniku uśrednionym — tak metoda jest zapisana w prerejestra
 `metrics.permutation_test` dostał opcjonalny zwrot rozkładu AUC z permutacji (do F3); wynik
 domyślny bez zmian (test). `pytest -q`: 491 passed, 3 skipped.
 Narzędzia AI: Claude Code (Fable 5.2) — plan, kod, testy, próba.
+
+## 2026-11-24 — WYNIK: predykcje dla T zapisane (e8-predict-t), czekają na tag
+
+Kolejność zdarzeń: tagi `prereg` i `prereg-a1` wypchnięte na GitHub → kod ewaluacji wypchnięty
+(`a5aa82f`) → dopiero potem powstał plik predykcji. Etykiety T nieotwarte.
+
+**Cechy** (`--stage features`, ok. 39 min, 305 MB poza repozytorium): stany bezwzględne T dla
+6 modeli (7 303 wiersze; `causal_max` 0; maks. różnica względem `T_site` ≤ 0,001); zbiór dodatkowy
+X = `S_all` minus `S_main` (44 686): okna z kontrolą REF, Δ `down` L2 dla 6 modeli, trinuc, k-mery.
+
+**Próba generalna na `S_main`** (ten sam kod, stałe C z prerejestracji, 6,5 min) — **zaliczona**,
+próg 0,010, największa różnica względem walidacji krzyżowej +0,0036:
+
+| Sonda | C | Próba | CV | Różnica |
+|---|---|---|---|---|
+| główna (`main`) | 1 | 0,5606 | 0,5582 | +0,0023 |
+| `rand_same` / `rand_own` | 0,1 / 0,01 | 0,5422 / 0,5398 | 0,5411 / 0,5405 | +0,0011 / −0,0007 |
+| trinuc / k-mery | 1 / 1e-5 | 0,5856 / 0,5874 | 0,5822 / 0,5837 | +0,0034 / +0,0036 |
+| trinuc + `pre` / trinuc + `rand` | 0,01 / 0,1 | 0,6110 / 0,6004 | 0,6098 / 0,6005 | +0,0012 / −0,0000 |
+| A3 `pre` / A3 `rand` / trinuc + A3 | 0,1 / 1 / 0,01 | 0,6073 / 0,5767 / 0,6200 | 0,6056 / 0,5752 / 0,6195 | +0,0018 / +0,0015 / +0,0005 |
+| `site` `pre` / `rand` | 0,001 / 0,1 | 0,5461 / 0,5381 | 0,5450 / 0,5366 | +0,0011 / +0,0016 |
+
+Sond podziału wariantowego nie da się sprawdzić tą próbą (brak odniesienia z walidacji krzyżowej).
+
+**Predykcje** (`--stage predict`, 2,4 min): `results/timetest/predictions.parquet`, 7 303 wiersze
+× 74 kolumny, bez wartości pustych, SHA-256 `e21ee387dd79b6d5…`; 40 sond końcowych (współczynniki
+w `results/timetest/models/`); 0 ostrzeżeń o zbieżności. Drugie uruchomienie dało plik identyczny.
+Manifest: sumy 110 plików wejściowych, parametry sond, commit kodu `a5aa82f`.
+
+**Obserwacje** (`checks.json`; tylko do raportu, nie zmieniają metody): średni wynik na T bliski
+średniemu na zbiorze uczącym (np. główna 0,493 vs 0,490); korelacja wyników między seedami na T:
+główna 0,85–0,87, A3 0,88–0,90, `rand` 0,95–0,96; rozkład klas trinukleotydu T różni się od
+`S_main` (odległość całkowitej wariacji 0,115). Żadna z tych liczb nie mówi nic o trafności.
+
+**Do zrobienia przez zespół:** akceptacja → tag z TECHNICAL §13.4 na commicie z plikiem predykcji
+(ręcznie), wypchnięcie; ewaluacja (`e9-evaluate-t`, zadania 5.x) tylko na wyraźną prośbę.
+`pytest -q`: 492 passed, 2 skipped. Narzędzia AI: Claude Code (Fable 5.2).
