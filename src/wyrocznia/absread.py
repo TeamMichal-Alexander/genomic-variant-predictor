@@ -36,7 +36,7 @@ STATE_BLOCKS = {"ref_m1": ("ref", -1), "ref_0": ("ref", 0), "ref_p1": ("ref", 1)
                 "alt_0": ("alt", 0), "alt_p1": ("alt", 1)}
 TRINUC = "trinuc"
 WIDE = "W"                      # sonda pomocnicza liczona siatką `wide_C_grid`
-PREFIX = "S_main_abs"
+PREFIX = "S_main_abs"   # zgodność wstecz: prefiks plików dla S_main
 
 
 # --- konfiguracja (R1, R3, R4) -------------------------------------------------------------------
@@ -115,14 +115,16 @@ def site_delta(res: dict[str, Any], offsets: Sequence[int]) -> np.ndarray:
     return res["alt"][:, i] - res["ref"][:, i]
 
 
-def abs_paths(feat_dir: str | Path) -> dict[str, Path]:
-    d = Path(feat_dir)
-    return {k: d / f"{PREFIX}_{k}.npy" for k in ("ref", "alt", "ids")} | {"meta": d / f"{PREFIX}_meta.json"}
+def abs_paths(feat_dir: str | Path, set_name: str = "S_main") -> dict[str, Path]:
+    """Ścieżki plików stanów dla zbioru `set_name` (domyślnie `S_main` — jak w E7)."""
+    d, prefix = Path(feat_dir), f"{set_name}_abs"
+    return {k: d / f"{prefix}_{k}.npy" for k in ("ref", "alt", "ids")} | {"meta": d / f"{prefix}_meta.json"}
 
 
-def save_abs(feat_dir: str | Path, res: dict[str, Any], ids: Any, meta: dict[str, Any]) -> None:
-    """Zapis stanów (float16) + ids w kolejności `S_main` + meta (m.in. `offsets`)."""
-    paths, ids = abs_paths(feat_dir), np.asarray(ids)
+def save_abs(feat_dir: str | Path, res: dict[str, Any], ids: Any, meta: dict[str, Any],
+             set_name: str = "S_main") -> None:
+    """Zapis stanów (float16) + ids w kolejności zbioru + meta (m.in. `offsets`)."""
+    paths, ids = abs_paths(feat_dir, set_name), np.asarray(ids)
     if not (len(ids) == len(res["ref"]) == len(res["alt"])):
         raise ValueError(f"{len(ids)} identyfikatorów, a {len(res['ref'])} wierszy stanów")
     np.save(paths["ref"], res["ref"].astype(np.float16))
@@ -131,31 +133,32 @@ def save_abs(feat_dir: str | Path, res: dict[str, Any], ids: Any, meta: dict[str
     paths["meta"].write_text(json.dumps(meta, indent=1, ensure_ascii=False))
 
 
-def abs_done(feat_dir: str | Path) -> bool:
-    return all(f.exists() for f in abs_paths(feat_dir).values())
+def abs_done(feat_dir: str | Path, set_name: str = "S_main") -> bool:
+    return all(f.exists() for f in abs_paths(feat_dir, set_name).values())
 
 
 # --- macierze prób (R3, R4) ---------------------------------------------------------------------------
 
 
-def load_block(feat_dir: str | Path, block: str, ids: Any, offsets: Sequence[int]) -> np.ndarray:
+def load_block(feat_dir: str | Path, block: str, ids: Any, offsets: Sequence[int],
+               set_name: str = "S_main") -> np.ndarray:
     """Jeden blok stanów (N, d) z kontrolą kolejności wariantów."""
-    paths = abs_paths(feat_dir)
+    paths = abs_paths(feat_dir, set_name)
     if not np.array_equal(np.load(paths["ids"]), np.asarray(ids)):
-        raise ValueError(f"{paths['ids']}: inna kolejność wariantów niż w S_main")
+        raise ValueError(f"{paths['ids']}: inna kolejność wariantów niż w zbiorze {set_name}")
     which, off = STATE_BLOCKS[block]
     return np.asarray(np.load(paths[which], mmap_mode="r")[:, [int(o) for o in offsets].index(off)], dtype=np.float32)
 
 
 def build_matrix(feat_root: str | Path, model: str, blocks: Sequence[str], ids: Any, offsets: Sequence[int],
-                 trinuc_features: str) -> np.ndarray:
+                 trinuc_features: str, set_name: str = "S_main") -> np.ndarray:
     """Macierz sondy: bloki obok siebie w kolejności z configu (float32); `trinuc` z katalogu baseline'u."""
     parts = []
     for b in blocks:
         if b == TRINUC:
-            parts.append(np.asarray(P.load_features(Path(feat_root) / trinuc_features, "S_main", ids), dtype=np.float32))
+            parts.append(np.asarray(P.load_features(Path(feat_root) / trinuc_features, set_name, ids), dtype=np.float32))
         else:
-            parts.append(load_block(Path(feat_root) / model, b, ids, offsets))
+            parts.append(load_block(Path(feat_root) / model, b, ids, offsets, set_name))
     return np.hstack(parts)
 
 
