@@ -529,6 +529,12 @@ Decyzje podjęte **wyłącznie** na podstawie walidacji krzyżowej na `S_main`:
 2. Sondy wg `prereg.json` trenowane na **całym** `S_main`; predykcje dla T dla modelu głównego i wszystkich komparatorów.
 3. Zapis `results/timetest/predictions.parquet` (`variation_id, score_<metoda>…`) → **commit + tag `predictions-sealed`**.
 
+**Uzupełnienie 2026-11-24** (OpenSpec `e8-predict-t`; aneks: `results/prereg_addendum.json`, wersja czytelna `results/prereg_addendum.md`, tag `prereg-a1`). Aneks nie dodaje ani nie zmienia hipotez i nie zmienia `results/prereg.json`.
+- C sond końcowych jest stałe — z `prereg.json`, bez ponownego wyboru; standaryzacja dopasowana tylko na zbiorze uczącym.
+- Plik predykcji zawiera wyniki średnie i dla każdego seeda, predykcje binarne oraz kolumny analiz wrażliwości — ewaluacja (§13.5) niczego nie uczy i nie czyta cech.
+- Przed predykcjami: próba generalna na `S_main` (ten sam kod przewiduje każdy fold ze stałym C; próg zgodności z walidacją krzyżową 0,010) i kontrole bez etykiet T z listą błędów zatrzymujących pracę.
+- Błąd wykryty po odsłonięciu etykiet: wynik z otagowanych predykcji publikowany zawsze; poprawione predykcje — pod nowym tagiem, w sprawozdaniu oba wyniki.
+
 ### 13.5 Ewaluacja (`09_evaluate_timetest.py`)
 Uruchamiany dopiero po tagu `predictions-sealed` (skrypt to sprawdza przez `git tag`). Liczy: AUC + CI (bootstrap po genach), test permutacyjny, ΔAUC główny vs każdy komparator (sparowany bootstrap), liczności VUS→B i VUS→P, macierz pomyłek. Zapis `results/timetest/metrics.json`, wykres F3.
 
@@ -540,6 +546,8 @@ Uruchamiany dopiero po tagu `predictions-sealed` (skrypt to sprawdza przez `git 
 Nie zastępują wyniku głównego — raportujemy je obok.
 
 **Uzupełnienie 2026-11-24** (`results/prereg.json`): analizy opisowe na T bez reguły decyzyjnej — trinuc + A3 vs trinuc; AUC wewnątrz genów i wewnątrz klas trinukleotydu (z liczbą grup mających obie klasy); wyniki pojedynczych seedów. Wszystko poza listą z prerejestracji ma w sprawozdaniu etykietę „eksploracyjne”.
+
+**Uzupełnienie 2026-11-24, aneks nr 1** (`results/prereg_addendum.json`) — parametry trzech analiz powyżej: pooling `site` na warstwie 2 z C z reguły prerejestracji (`pre` 0,001, `rand` 0,1); „`stars ≥ 2`” = podzbiór T przy ewaluacji (gwiazdki 2026), bez dodatkowych predykcji; podział wariantowy = sondy uczone na całym `S_all` (81 579) z C z prerejestracji, dla metody głównej, `rand` na tej samej warstwie, trinuc i k-merów.
 
 ---
 

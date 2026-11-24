@@ -1397,3 +1397,16 @@ na pliku predykcji i etykietach — bez uczenia modeli po odsłonięciu.
 
 Uzupełnienia trafiają do aneksu `results/prereg_addendum.json` (tag `prereg-a1`), bez hipotez
 i bez zmiany `prereg.json`. Narzędzia AI: Claude Code (Fable 5.2).
+
+## 2026-11-24 — Aneks nr 1 do prerejestracji zapisany (e8-predict-t), czeka na akceptację
+
+`scripts/08_predict_timetest.py --stage addendum` zbudował `results/prereg_addendum.json` i `.md`.
+Aneks ma pustą listę hipotez i sumę SHA-256 niezmienionego `results/prereg.json`
+(`git diff prereg -- results/prereg.json` puste). Wartości wyprowadzone przez kod:
+pooling `site` na warstwie 2 — C `pre` 0,001 (8 z 15 głosów foldów), `rand` 0,1 (11 z 15);
+podział wariantowy — `S_all` 81 579 = `S_main` 36 893 + 44 686 (wszystkie w genach T), 0 wspólnych
+wariantów z T; próg próby generalnej 0,010. TECHNICAL §13.4 i §13.6 dostały dopiski z datą.
+Do tej chwili nie powstały żadne cechy odczytu bezwzględnego dla T ani żadne predykcje.
+
+**Do zrobienia przez zespół:** przeczytać `results/prereg_addendum.md` → tag `prereg-a1`.
+`pytest -q`: 455 passed, 2 skipped. Narzędzia AI: Claude Code (Fable 5.2).

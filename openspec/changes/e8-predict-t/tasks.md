@@ -6,9 +6,9 @@
 
 ## 2. Aneks do prerejestracji
 
-- [ ] 2.1 Sekcja `timetest` w `configs/default.yaml` (analizy wrażliwości, metody podziału wariantowego, próg próby generalnej, lista błędów i obserwacji, zasada T8, ścieżki) + odczyt z kontrolą kluczy; weryfikacja: testy na domyślnym configu i brakującym kluczu
-- [ ] 2.2 Budowa aneksu w `src/wyrocznia/timetest.py`: C dla poolingu `site` regułą prerejestracji, pusta lista hipotez, suma SHA-256 `prereg.json`, wersja czytelna, odmowa nadpisania; weryfikacja: testy — reguła C na danych syntetycznych, aneks bez hipotez, drugie uruchomienie nie zmienia pliku
-- [ ] 2.3 Etap `--stage addendum` w `scripts/08_predict_timetest.py`; zbudować `results/prereg_addendum.json` i `.md`; dopisek z datą w TECHNICAL §13.4 i §13.6; weryfikacja: `pytest -q` zielone, `tests/test_sealed_access.py` zielony, `results/prereg.json` bez zmian (`git diff prereg -- results/prereg.json` puste)
+- [x] 2.1 Sekcja `timetest` w `configs/default.yaml` (analizy wrażliwości, metody podziału wariantowego, próg próby generalnej, lista błędów i obserwacji, zasada T8, ścieżki) + odczyt z kontrolą kluczy; weryfikacja: testy na domyślnym configu i brakującym kluczu
+- [x] 2.2 Budowa aneksu w `src/wyrocznia/timetest.py`: C dla poolingu `site` regułą prerejestracji, pusta lista hipotez, suma SHA-256 `prereg.json`, wersja czytelna, odmowa nadpisania; weryfikacja: testy — reguła C na danych syntetycznych, aneks bez hipotez, drugie uruchomienie nie zmienia pliku
+- [x] 2.3 Etap `--stage addendum` w `scripts/08_predict_timetest.py`; zbudować `results/prereg_addendum.json` i `.md`; dopisek z datą w TECHNICAL §13.4 i §13.6; weryfikacja: `pytest -q` zielone, `tests/test_sealed_access.py` zielony, `results/prereg.json` bez zmian (`git diff prereg -- results/prereg.json` puste)
 - [ ] 2.4 Po akceptacji `results/prereg_addendum.md` przez zespół: commit + tag `prereg-a1`; weryfikacja: `git tag` pokazuje `prereg-a1`, tag wcześniejszy niż jakikolwiek plik w `results/timetest/`
 
 ## 3. Cechy
