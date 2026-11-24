@@ -1314,3 +1314,21 @@ zamknięty rejestr prób, korekta Holma, reguła decyzyjna z góry.
 niewypchnięty; wypchnięcie na prośbę zespołu.
 
 Narzędzia AI: Claude Code (Fable 5.2).
+
+## 2026-11-24 — PLAN: prerejestracja oceny na T (e4-prereg)
+
+Plan zacommitowany przed zbudowaniem `results/prereg.json`: commit `1a8dc7d`
+(`openspec/changes/e4-prereg/design.md`, G1–G8). **Decyzje zespołu z 2026-11-24:**
+(1) metoda główna bez zmian — sonda Δ `down`, warstwa 2, C = 1 (TECHNICAL §10, reguła D3);
+odczyt bezwzględny A3 tylko jako hipoteza wtórna; (2) domieszka 346 wariantów kodonu start
+i 39 nonsense zostaje w danych (`data-v1`), zastrzeżenie w prerejestracji i sprawozdaniu;
+(3) zakres: tylko prerejestracja, predykcje dla T osobno; (4) dobór hipotez wtórnych powierzony
+asystentowi („żeby nie było do nas pytań”) — do akceptacji zespołu przed tagiem `prereg`.
+
+Hipotezy na T: potwierdzające H3 (AUC > 0,5, test permutacyjny) i H1-T (główna > `rand` na tej
+samej warstwie); wtórne z korektą Holma po 4: W1 A3(`pre`) > trinuc, W2 A3(`pre`) > A3(`rand`),
+W3 trinuc + `pre` > trinuc + `rand`, W4 AUC wyniku −LLR `seq` < 0,5 (znak z §11.3 bez zmian).
+Opisowo: trinuc + A3, AUC wewnątrz genów i klas trinuc. Prior genu odrzucony (geny T rozłączne
+z `S_main`). C każdej metody: moda z foldów i seedów, remis → mniejsze.
+
+Narzędzia AI: Claude Code (Fable 5.2).

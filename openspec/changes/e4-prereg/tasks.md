@@ -2,7 +2,7 @@
 
 ## 1. Plan przed budową pliku
 
-- [ ] 1.1 Zacommitować ten plan (`proposal.md`, `design.md` G1–G8, spec) przed powstaniem `results/prereg.json`; wpis „PLAN — prerejestracja” w `docs/dziennik.md` z hashem commitu i decyzjami zespołu z 2026-11-24 (metoda główna bez zmian, domieszka zostaje, zakres, dobór hipotez wtórnych); weryfikacja: commit planu wcześniejszy niż commit z `results/prereg.json`
+- [x] 1.1 Zacommitować ten plan (`proposal.md`, `design.md` G1–G8, spec) przed powstaniem `results/prereg.json`; wpis „PLAN — prerejestracja” w `docs/dziennik.md` z hashem commitu i decyzjami zespołu z 2026-11-24 (metoda główna bez zmian, domieszka zostaje, zakres, dobór hipotez wtórnych); weryfikacja: commit planu wcześniejszy niż commit z `results/prereg.json`
 
 ## 2. Konfiguracja i moduł
 
