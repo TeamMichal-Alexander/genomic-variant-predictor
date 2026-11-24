@@ -1579,3 +1579,11 @@ po odsłonięciu) wynik z otagowanych predykcji jest ostateczny; ewentualne popr
 — z wpisem w `results/timetest/eval_runs.jsonl`.
 
 `pytest -q`: 491 passed, 3 skipped. Narzędzia AI: Claude Code (Fable 5.2) — uruchomienie, zestawienie.
+
+## 2026-11-24 — Archiwizacja zmian OpenSpec e8-predict-t i e9-evaluate-t
+
+Zarchiwizowano `e8-predict-t` i `e9-evaluate-t` (`openspec/changes/archive/2026-11-24-*`);
+specyfikacje `timetest-predictions` i `timetest-evaluation` przeniesione do `openspec/specs/`.
+Pola `plan` w `results/prereg_addendum.json` i w docstringach modułów wskazują ścieżki sprzed
+archiwizacji — poprawne dla commitów pod tagami; plików pod tagami nie zmieniamy.
+Aktywna pozostaje `docs-teoria` (16/17). Narzędzia AI: Claude Code (Fable 5.2).
