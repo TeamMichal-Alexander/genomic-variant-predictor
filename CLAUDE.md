@@ -75,6 +75,7 @@ python scripts/07c_combined.py --config configs/default.yaml                    
 python scripts/07d_finetune.py --config configs/default.yaml [--measure]         # dostrajanie pre_s0/rand_s0 (~5 h MPS), F1–F3, T4
 python scripts/07e_stage0.py --config configs/default.yaml [--extract-only]     # etap 0: near + RC, Z1–Z4 × 6 modeli (~3 h MPS), G1–G3, S5, T5
 python scripts/07f_abs_readout.py --config configs/default.yaml [--extract-only] # odczyt bezwzględny: A1–A3 + M/K/W × 6 modeli (~2,5 h MPS), P1–P3, R5, T6
+python scripts/07g_prereg.py --config configs/default.yaml [--dry-run]           # prerejestracja: results/prereg.json + prereg.md z wyników S_main (nie nadpisuje)
 ```
 
 ## Konwencje

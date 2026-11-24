@@ -160,6 +160,79 @@ abs_readout:
   alpha: 0.05
   out_dir: results/probe/abs
 
+prereg:
+  # OpenSpec e4-prereg (plan: design.md G1–G8). Deklaracje planu oceny na T; liczby (warstwa, C)
+  # wyprowadza prereg.py z wyników S_main. Zmiana tej sekcji po tagu `prereg` = odstępstwo do dziennika.
+  out_json: results/prereg.json
+  out_md: results/prereg.md
+  meta_dir: results/prereg_meta
+  layer_rule: results/probe/layer_selection.json
+  seeds: [0, 1, 2]
+  sources:                       # tylko wyniki walidacji krzyżowej na S_main
+    summary: results/probe/summary.csv
+    combined: results/probe/combined/run_state.json
+    abs: results/probe/abs/run_state.json
+  primary: main
+  methods:
+    main:        {label: "sonda Δ down, pre_s0..s2 (średnia wyników 3 sond)", source: summary, model: pre, layer: pre}
+    rand_same:   {label: "sonda Δ down, rand_s0..s2, ta sama warstwa", source: summary, model: rand, layer: pre}
+    rand_own:    {label: "sonda Δ down, rand_s0..s2, własna najlepsza warstwa", source: summary, model: rand, layer: rand}
+    trinuc:      {label: "baseline_trinuc", source: summary, features: baseline_trinuc}
+    kmer:        {label: "baseline_kmer", source: summary, features: baseline_kmer}
+    llr:         {label: "zero-shot −LLR seq, pre_s0..s2 (średnia), bez sondy", source: none}
+    comb_pre:    {label: "trinuc + pre Δ down (zestaw C)", source: combined, key: C}
+    comb_rand:   {label: "trinuc + rand Δ down (zestaw B)", source: combined, key: B}
+    abs_pre:     {label: "odczyt bezwzględny A3, pre_s0..s2", source: abs, key: A3, model: pre}
+    abs_rand:    {label: "odczyt bezwzględny A3, rand_s0..s2", source: abs, key: A3, model: rand}
+    abs_tri_pre: {label: "trinuc + A3, pre_s0..s2", source: abs, key: K, model: pre}
+  comparators: [rand_same, trinuc, kmer, llr]
+  extra_comparators: [rand_own]
+  threshold: "średnie prawdopodobieństwo z 3 sond ≥ 0,5 (odpowiednik predict() przy class_weight=balanced)"
+  primary_metric: "ROC-AUC na T"
+  secondary_metrics: ["macro-F1", "PR-AUC", "zrównoważona dokładność"]
+  split: "gene-disjoint (S_main); sondy końcowe uczone na całym S_main"
+  alpha: 0.05
+  hypotheses:
+    - {id: H3, role: confirmatory, statement: "AUC metody głównej na T > 0,5", method: main, comparator: chance,
+       direction: greater, test: "permutacyjny, 10 000 permutacji, jednostronny (§14.5)"}
+    - {id: H1-T, role: confirmatory, statement: "metoda główna > model losowy na tej samej warstwie", method: main,
+       comparator: rand_same, direction: greater, test: "sparowany bootstrap po genach, 1 000 powtórzeń (§14.3)"}
+    - {id: W1, role: secondary, statement: "odczyt bezwzględny A3(pre) > trinuc", method: abs_pre, comparator: trinuc,
+       direction: greater, test: "sparowany bootstrap po genach, 1 000 powtórzeń (§14.3)"}
+    - {id: W2, role: secondary, statement: "odczyt bezwzględny A3(pre) > A3(rand)", method: abs_pre, comparator: abs_rand,
+       direction: greater, test: "sparowany bootstrap po genach, 1 000 powtórzeń (§14.3)"}
+    - {id: W3, role: secondary, statement: "trinuc + pre > trinuc + rand", method: comb_pre, comparator: comb_rand,
+       direction: greater, test: "sparowany bootstrap po genach, 1 000 powtórzeń (§14.3)"}
+    - {id: W4, role: secondary, statement: "AUC wyniku −LLR seq na T < 0,5 (znak z §11.3 bez zmian)", method: llr,
+       comparator: chance, direction: less, test: "permutacyjny, 10 000 permutacji, jednostronny w zadeklarowanym kierunku"}
+  correction: "potwierdzające: bez korekty (dwie hipotezy z TECHNICAL §1, obie p raportowane); wtórne: Holm po całej rodzinie W"
+  decision: "potwierdzona = kierunek zgodny z zadeklarowanym i p < alpha (wtórne: p po korekcie Holma); wszystkie hipotezy raportowane niezależnie od wyniku"
+  expectations:
+    - "metoda główna < trinuc na T (na S_main 0,558 vs 0,582) — porównanie opisowe, bez reguły decyzyjnej"
+  descriptive:
+    - "metoda główna vs trinuc, k-mery, −LLR, rand na własnej najlepszej warstwie: ΔAUC, CI 95%, p, etykieta efektu"
+    - "trinuc + A3 (abs_tri_pre) vs trinuc"
+    - "AUC wewnątrz genów i wewnątrz klas trinukleotydu dla każdej metody, z liczbą grup mających obie klasy"
+    - "wyniki pojedynczych seedów: średnia ± SD (§14.6)"
+    - "liczności VUS→B i VUS→P, macierz pomyłek (§13.5)"
+  sensitivity:
+    - "podział wariantowy zamiast genowego (§13.6)"
+    - "pooling site zamiast down (§13.6)"
+    - "tylko warianty ze stars ≥ 2 (§13.6)"
+  limitations:
+    - "W S_main jest 346 wariantów kodonu start (79% P) i 39 nonsense, które przeszły filtr F4; dane bez zmian (tag data-v1); ich usunięcie obniżało AUC wszystkich metod o ok. 0,007 (eksploracja 2026-11-22)."
+    - "Hipotezy wtórne W1–W4 oparto na wynikach eksploracyjnych z S_main (E4, E7, eksploracja LLR); rejestr odczytów A1–A3 powstał po obejrzeniu seeda 0."
+    - "Część sygnału odczytu bezwzględnego to położenie, nie zamiana: stan REF przed wariantem daje AUC 0,571 na S_main."
+    - "S_main jest niezrównoważone 5,6 : 1 (B : P); skład klas T jest nieznany do chwili ewaluacji."
+    - "Próbki 100 wariantów (K1) nie sprawdził ręcznie człowiek: 100 automatycznie wobec ClinVar, 10 wzrokowo."
+    - "C sond końcowych jest stałe (moda z foldów S_main), nie wybierane ponownie na całym S_main."
+  deviations:
+    - {date: "2026-11-24", what: "data prerejestracji późniejsza niż w planie (2026-10-23)", why: "przesunięcie harmonogramu, eksperymenty E4–E7"}
+    - {date: "2026-11-15", what: "warstwa i C z reguły D3 zamiast wartości przykładowych z §13.3", why: "§13.3 podaje tylko format; wartości z walidacji krzyżowej na S_main"}
+    - {date: "2026-11-15", what: "siatka C rozszerzona w dół do 1e-6 dla wszystkich metod", why: "metody wybierały C na dolnej krawędzi starej siatki"}
+    - {date: "2026-11-24", what: "dodane hipotezy wtórne W1–W4 i analizy opisowe", why: "wyniki eksploracyjne E4, E7 i LLR; zapisane przed predykcjami dla T"}
+    - {date: "2026-11-24", what: "komparator rand: ta sama warstwa (hipoteza H1-T) oraz dodatkowo własna najlepsza warstwa (opisowo)", why: "zgodność z §13.3 i z planem analizy S_main"}
+
 stats:
   n_boot: 1000
   n_perm: 10000

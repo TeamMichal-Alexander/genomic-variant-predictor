@@ -6,14 +6,14 @@
 
 ## 2. Konfiguracja i moduł
 
-- [ ] 2.1 Sekcja `prereg` w `configs/default.yaml`: metoda główna, komparatory, hipotezy H3, H1-T, W1–W4, analizy opisowe i wrażliwości, ograniczenia, odstępstwa, pliki źródłowe; odczyt z kontrolą kluczy; weryfikacja: testy na domyślnym configu, brakującym kluczu, hipotezie bez kierunku/komparatora/testu, powtórzonym identyfikatorze
-- [ ] 2.2 `src/wyrocznia/prereg.py`: reguła C (moda, remis → mniejsze), odczyt C z `summary.csv` i plików `run_state.json`, kontrola zgodności z `layer_selection.json`, sumy SHA-256 źródeł, odrzucenie źródeł spoza wyników `S_main`; weryfikacja: testy na danych syntetycznych — moda, remis, seedy łączone, niezgodność z regułą warstwy → błąd, źródło z katalogu testu czasowego → błąd
-- [ ] 2.3 Budowa i walidacja słownika prerejestracji (metoda główna = sonda Δ `down` na `pre`, każda metoda z hipotezy ma parametry) + wersja czytelna po polsku; weryfikacja: testy — komplet pól z TECHNICAL §13.3, podmiana metody głównej → błąd, każda hipoteza i komparator obecne w tekście; `tests/test_sealed_access.py` zielony
+- [x] 2.1 Sekcja `prereg` w `configs/default.yaml`: metoda główna, komparatory, hipotezy H3, H1-T, W1–W4, analizy opisowe i wrażliwości, ograniczenia, odstępstwa, pliki źródłowe; odczyt z kontrolą kluczy; weryfikacja: testy na domyślnym configu, brakującym kluczu, hipotezie bez kierunku/komparatora/testu, powtórzonym identyfikatorze
+- [x] 2.2 `src/wyrocznia/prereg.py`: reguła C (moda, remis → mniejsze), odczyt C z `summary.csv` i plików `run_state.json`, kontrola zgodności z `layer_selection.json`, sumy SHA-256 źródeł, odrzucenie źródeł spoza wyników `S_main`; weryfikacja: testy na danych syntetycznych — moda, remis, seedy łączone, niezgodność z regułą warstwy → błąd, źródło z katalogu testu czasowego → błąd
+- [x] 2.3 Budowa i walidacja słownika prerejestracji (metoda główna = sonda Δ `down` na `pre`, każda metoda z hipotezy ma parametry) + wersja czytelna po polsku; weryfikacja: testy — komplet pól z TECHNICAL §13.3, podmiana metody głównej → błąd, każda hipoteza i komparator obecne w tekście; `tests/test_sealed_access.py` zielony
 
 ## 3. Skrypt i plik
 
-- [ ] 3.1 `scripts/07g_prereg.py --config [--dry-run]`: podgląd bez zapisu, zapis `results/prereg.json`, `results/prereg.md`, `meta.json`, odmowa przy istniejącym pliku; weryfikacja: testy — tryb podglądu nie tworzy plików, drugie uruchomienie nie zmienia pliku i kończy się błędem; polecenie dopisane w CLAUDE.md
-- [ ] 3.2 Uruchomić `--dry-run` i pokazać zespołowi plan (parametry każdej metody, lista hipotez); weryfikacja: metoda główna L2 `down` C = 1, wydruk bez błędów walidacji
+- [x] 3.1 `scripts/07g_prereg.py --config [--dry-run]`: podgląd bez zapisu, zapis `results/prereg.json`, `results/prereg.md`, `meta.json`, odmowa przy istniejącym pliku; weryfikacja: testy — tryb podglądu nie tworzy plików, drugie uruchomienie nie zmienia pliku i kończy się błędem; polecenie dopisane w CLAUDE.md
+- [x] 3.2 Uruchomić `--dry-run` i pokazać zespołowi plan (parametry każdej metody, lista hipotez); weryfikacja: metoda główna L2 `down` C = 1, wydruk bez błędów walidacji
 - [ ] 3.3 Zbudować `results/prereg.json` i `results/prereg.md`; test stały: istniejący plik przechodzi walidację, zgadza się z `layer_selection.json` i z sumami SHA-256 źródeł; weryfikacja: `pytest -q` całego projektu zielone, celowa zmiana jednej wartości w kopii pliku daje czerwony test
 
 ## 4. Dokumenty, commit, tag
