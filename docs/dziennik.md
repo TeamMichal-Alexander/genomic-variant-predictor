@@ -1587,3 +1587,25 @@ specyfikacje `timetest-predictions` i `timetest-evaluation` przeniesione do `ope
 Pola `plan` w `results/prereg_addendum.json` i w docstringach modułów wskazują ścieżki sprzed
 archiwizacji — poprawne dla commitów pod tagami; plików pod tagami nie zmieniamy.
 Aktywna pozostaje `docs-teoria` (16/17). Narzędzia AI: Claude Code (Fable 5.2).
+
+## 2026-11-24 — PLAN: mutageneza in silico i wykresy (e10-mutagenesis-figures)
+
+Plan zacommitowany przed losowaniem wariantów: commit `2ef4d96`
+(`openspec/changes/e10-mutagenesis-figures/design.md`, M1–M6). Status: **opisowy**, bez hipotez.
+
+**Reguła wyboru (M1):** po 5 wariantów T z kategorii TP, TN, FP, FN metody głównej (`pred_main`
+vs etykieta 2026); w kategorii tasowanie generatorem o ziarnie [0, numer kategorii]; brane kolejno
+warianty, których gen nie został jeszcze wybrany. Wybór wykonuje tryb `--select-mutagenesis`
+skryptu 09 (jedyny z dostępem do etykiet), po tych samych kontrolach co ewaluacja. Dobierania
+z `S_main` (§15) nie implementujemy — każda kategoria T ma ponad 1 000 wariantów.
+
+**Kontrola i skala (M3–M4):** te same mapy dla modelu losowego (sondy `rand_same`); wynik bazowy
+musi zgadzać się z plikiem predykcji (tolerancja 0,005); zmiany odniesione do SD wyników na T.
+
+**Zasady interpretacji zapisane z góry (M5):** (1) analiza opisowa, 20 wariantów, bez testów;
+(2) asymetria lewo/prawo wynika częściowo z konstrukcji cechy (model przyczynowy, pooling `down`)
+i nie jest interpretowana biologicznie; (3) wzorzec wspólny dla `pre` i `rand` przypisujemy
+architekturze i sondzie; (4) metoda główna ma na T AUC 0,546 i nie różni się istotnie od modelu
+losowego — mapy pokazują, na co reaguje słaba sonda.
+
+Poza zakresem: mutageneza dla odczytu bezwzględnego A3. Narzędzia AI: Claude Code (Fable 5.2).

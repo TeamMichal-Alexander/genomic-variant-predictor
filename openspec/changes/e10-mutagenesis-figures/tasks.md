@@ -2,7 +2,7 @@
 
 ## 1. Plan przed losowaniem
 
-- [ ] 1.1 Zacommitować plan (`proposal.md`, `design.md` M1–M6, specyfikacje) i wpis „PLAN — mutageneza i wykresy” w `docs/dziennik.md` z hashem commitu, regułą wyboru i zasadami interpretacji M5; weryfikacja: commit planu wcześniejszy niż `results/mutagenesis/selected.csv`
+- [x] 1.1 Zacommitować plan (`proposal.md`, `design.md` M1–M6, specyfikacje) i wpis „PLAN — mutageneza i wykresy” w `docs/dziennik.md` z hashem commitu, regułą wyboru i zasadami interpretacji M5; weryfikacja: commit planu wcześniejszy niż `results/mutagenesis/selected.csv`
 
 ## 2. Wybór wariantów
 
