@@ -1378,3 +1378,22 @@ Narzędzia AI: Claude Code (Fable 5.2).
 `preregistration` przeniesiona do `openspec/specs/`. Pole `plan` w `results/prereg.json` wskazuje
 ścieżkę sprzed archiwizacji — poprawną dla commitu z tagiem `prereg`; pliku nie zmieniamy.
 Aktywna pozostaje `docs-teoria` (16/17). Narzędzia AI: Claude Code (Fable 5.2).
+
+## 2026-11-24 — PLAN: predykcje dla T (e8-predict-t)
+
+Plan zacommitowany przed jakąkolwiek ekstrakcją cech T i przed predykcjami: commit `4209712`
+(`openspec/changes/e8-predict-t/design.md`, T1–T9). Zasada: ewaluacja ma być czystą arytmetyką
+na pliku predykcji i etykietach — bez uczenia modeli po odsłonięciu.
+
+**Decyzje (asystent, na prośbę zespołu „żeby nie było pytań”; do akceptacji w aneksie):**
+- T2 pooling `site`: warstwa 2 (jak metoda główna), C z reguły prerejestracji.
+- T3 „`stars ≥ 2`”: podzbiór T przy ewaluacji (gwiazdki 2026 są w pliku etykiet), bez nowych predykcji.
+- T4 podział wariantowy: uczenie na całym `S_all` (81 579; dodatkowe 44 686 wariantów, wszystkie
+  w genach T), metody: główna, `rand` L2, trinuc, k-mery; C z `prereg.json`.
+- T6 próba generalna: ten sam kod przewiduje każdy fold `S_main` ze stałym C; próg zgodności
+  z walidacją krzyżową 0,010; przekroczenie = stop i wyjaśnienie, bez zmiany metody.
+- T8 błąd po odsłonięciu: wynik z otagowanych predykcji publikowany zawsze; błąd ewaluacji —
+  poprawka i ponowne liczenie; błąd predykcji — nowe predykcje pod nowym tagiem, oba wyniki.
+
+Uzupełnienia trafiają do aneksu `results/prereg_addendum.json` (tag `prereg-a1`), bez hipotez
+i bez zmiany `prereg.json`. Narzędzia AI: Claude Code (Fable 5.2).

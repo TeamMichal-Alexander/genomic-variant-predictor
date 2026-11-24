@@ -2,7 +2,7 @@
 
 ## 1. Plan przed uruchomieniem
 
-- [ ] 1.1 Zacommitować plan (`proposal.md`, `design.md` T1–T9, spec) przed jakąkolwiek ekstrakcją cech T i przed predykcjami; wpis „PLAN — predykcje dla T” w `docs/dziennik.md` z hashem commitu i decyzjami T2–T4, T6, T8; weryfikacja: commit planu wcześniejszy niż pliki w `results/timetest/` i `features/*/T_abs_*`
+- [x] 1.1 Zacommitować plan (`proposal.md`, `design.md` T1–T9, spec) przed jakąkolwiek ekstrakcją cech T i przed predykcjami; wpis „PLAN — predykcje dla T” w `docs/dziennik.md` z hashem commitu i decyzjami T2–T4, T6, T8; weryfikacja: commit planu wcześniejszy niż pliki w `results/timetest/` i `features/*/T_abs_*`
 
 ## 2. Aneks do prerejestracji
 
