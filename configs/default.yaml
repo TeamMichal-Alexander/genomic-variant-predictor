@@ -233,6 +233,62 @@ prereg:
     - {date: "2026-11-24", what: "dodane hipotezy wtórne W1–W4 i analizy opisowe", why: "wyniki eksploracyjne E4, E7 i LLR; zapisane przed predykcjami dla T"}
     - {date: "2026-11-24", what: "komparator rand: ta sama warstwa (hipoteza H1-T) oraz dodatkowo własna najlepsza warstwa (opisowo)", why: "zgodność z §13.3 i z planem analizy S_main"}
 
+timetest:
+  # OpenSpec e8-predict-t (plan: design.md T1–T9). Aneks do prerejestracji + predykcje dla T.
+  # Aneks NIE dodaje hipotez i NIE zmienia results/prereg.json.
+  addendum_json: results/prereg_addendum.json
+  addendum_md: results/prereg_addendum.md
+  addendum_tag: prereg-a1
+  prereg_json: results/prereg.json
+  prereg_tag: prereg
+  summary: results/probe/summary.csv
+  out_dir: results/timetest
+  extra_set: X                       # S_all minus S_main (warianty w genach T, etykiety z 2023)
+  sensitivity:
+    site:
+      statement: "pooling site zamiast down (§13.6): ta sama warstwa co metoda główna, C z reguły prerejestracji; sondy pre_s0..s2 i rand_s0..s2"
+      pool: site
+      models: [pre, rand]
+    stars:
+      statement: "tylko stars ≥ 2 (§13.6): podzbiór T przy ewaluacji — warianty z gwiazdkami 2026 ≥ 2; te same predykcje, AUC wszystkich metod; bez dodatkowych predykcji"
+      min_stars: 2
+    varsplit:
+      statement: "podział wariantowy (§13.6): sondy uczone na całym S_all (geny T dozwolone, warianty T nie); C z prereg.json; zmienia się tylko zbiór uczący"
+      methods: [main, rand_same, trinuc, kmer]
+      caveat: "wynik mierzy także pamiętanie okolicy — okna wariantów z tego samego genu nachodzą na siebie; nie zastępuje wyniku głównego"
+  rehearsal:
+    tolerance: 0.010
+    statement: "próba generalna: ten sam kod co dla T przewiduje każdy fold S_main z sond uczonych na pozostałych foldach ze stałym C z prerejestracji; AUC każdej metody (średnia seedów) porównane z AUC walidacji krzyżowej; przekroczenie progu = stop i wyjaśnienie w dzienniku, bez zmiany metody, parametrów i progu"
+  scores:
+    - "sonda końcowa: ten sam potok co w walidacji krzyżowej (standaryzacja dopasowana tylko na zbiorze uczącym, regresja logistyczna class_weight=balanced), uczona na całym S_main ze stałym C z prereg.json"
+    - "wynik sondy = prawdopodobieństwo klasy P; wynik metody = średnia prawdopodobieństw seedów; predykcja binarna = średnia ≥ 0,5"
+    - "zestawy łączone i odczyt bezwzględny: seed k modelu z seedem k; trinuc i k-mery: jedna sonda"
+    - "zero-shot: −LLR seq, średnia po pre_s0..s2; bez progu i bez predykcji binarnej"
+  predictions_content:
+    - "variation_id, gene — jeden wiersz na wariant T, w kolejności listy wariantów T"
+    - "score_<metoda> — wynik średni każdej z 11 metod z prereg.json"
+    - "score_<metoda>_s<k> — wynik każdego seeda dla metod opartych na modelach"
+    - "pred_<metoda> — predykcja binarna dla metod z sondą"
+    - "sens_site_* i sens_varsplit_* — wyniki analiz wrażliwości"
+  errors:
+    - "wartości puste w cechach lub wynikach"
+    - "wynik sondy poza przedziałem (0, 1)"
+    - "kolejność variation_id w bloku cech inna niż lista wariantów T"
+    - "wspólne warianty zbioru uczącego i T; w podziale genowym także wspólne geny"
+    - "results/prereg.json na dysku inny niż pod tagiem prereg; brak aneksu"
+    - "niezaliczona próba generalna"
+    - "cechy bezwzględne T: ALT − REF w pozycji wariantu różne od zapisanego site albo naruszona przyczynowość"
+    - "ponowne uruchomienie etapu predykcji daje inną sumę SHA-256 pliku"
+  observations:
+    - "średni wynik i udział predykcji P na T wobec S_main"
+    - "korelacje wyników między seedami i między metodami"
+    - "rozkład klas trinukleotydu T wobec S_main"
+    - "liczba ostrzeżeń o zbieżności"
+  post_unblinding:
+    - "wynik z predykcji pod tagiem z TECHNICAL §13.4 jest publikowany zawsze"
+    - "błąd w kodzie ewaluacji: poprawka i ponowne liczenie (predykcje zamrożone), wpis w dzienniku"
+    - "błąd w predykcjach: poprawka, nowe predykcje pod nowym tagiem, w sprawozdaniu oba wyniki z opisem błędu"
+
 stats:
   n_boot: 1000
   n_perm: 10000
