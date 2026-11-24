@@ -1727,3 +1727,10 @@ test `test_sealed_access` to wykrył, lista tagów przeniesiona do `configs/defa
 Tag `v1.0`, archiwizacja zmiany i wypchnięcie — bez dodatkowego pytania, zgodnie z poleceniem
 zespołu z 2026-11-24. `pytest -q`: 519 passed, 3 skipped.
 Narzędzia AI: Claude Code (Fable 5.2) — plan, treść strony, README, generator tabel, szkic, testy.
+
+## 2026-11-24 — Archiwizacja e11-docs-release i tag `v1.0`
+
+`e11-docs-release` zarchiwizowana (`openspec/changes/archive/2026-11-24-e11-docs-release`), nowa
+specyfikacja `project-release` w `openspec/specs/`. Tag `v1.0` postawiony na commicie z tym wpisem
+i wypchnięty razem z gałęzią `main`. Aktywna pozostaje tylko `docs-teoria` (zadanie 7.1: przegląd
+strony przez człowieka). Narzędzia AI: Claude Code (Fable 5.2).
