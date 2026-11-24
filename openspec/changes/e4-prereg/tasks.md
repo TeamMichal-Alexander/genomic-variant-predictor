@@ -14,12 +14,12 @@
 
 - [x] 3.1 `scripts/07g_prereg.py --config [--dry-run]`: podgląd bez zapisu, zapis `results/prereg.json`, `results/prereg.md`, `meta.json`, odmowa przy istniejącym pliku; weryfikacja: testy — tryb podglądu nie tworzy plików, drugie uruchomienie nie zmienia pliku i kończy się błędem; polecenie dopisane w CLAUDE.md
 - [x] 3.2 Uruchomić `--dry-run` i pokazać zespołowi plan (parametry każdej metody, lista hipotez); weryfikacja: metoda główna L2 `down` C = 1, wydruk bez błędów walidacji
-- [ ] 3.3 Zbudować `results/prereg.json` i `results/prereg.md`; test stały: istniejący plik przechodzi walidację, zgadza się z `layer_selection.json` i z sumami SHA-256 źródeł; weryfikacja: `pytest -q` całego projektu zielone, celowa zmiana jednej wartości w kopii pliku daje czerwony test
+- [x] 3.3 Zbudować `results/prereg.json` i `results/prereg.md`; test stały: istniejący plik przechodzi walidację, zgadza się z `layer_selection.json` i z sumami SHA-256 źródeł; weryfikacja: `pytest -q` całego projektu zielone, celowa zmiana jednej wartości w kopii pliku daje czerwony test
 
 ## 4. Dokumenty, commit, tag
 
-- [ ] 4.1 Dopisek z datą w TECHNICAL §13.3 (wartości z reguły D3, hipotezy wtórne W1–W4, komparator `rand`) i §13.6 (analizy opisowe) bez zmiany §10; wpis WYNIK w `docs/dziennik.md`; „Stan projektu”, tabela modułów i lista testów w CLAUDE.md; weryfikacja: liczby w dokumentach równe `prereg.json`
-- [ ] 4.2 Commit pliku prerejestracji, kodu i dokumentów (bez `data/`, `checkpoints/`, `features/`); weryfikacja: `git status` czysty
+- [x] 4.1 Dopisek z datą w TECHNICAL §13.3 (wartości z reguły D3, hipotezy wtórne W1–W4, komparator `rand`) i §13.6 (analizy opisowe) bez zmiany §10; wpis WYNIK w `docs/dziennik.md`; „Stan projektu”, tabela modułów i lista testów w CLAUDE.md; weryfikacja: liczby w dokumentach równe `prereg.json`
+- [x] 4.2 Commit pliku prerejestracji, kodu i dokumentów (bez `data/`, `checkpoints/`, `features/`); weryfikacja: `git status` czysty
 - [ ] 4.3 Po akceptacji `results/prereg.md` przez zespół: tag `prereg` na commicie z plikiem; weryfikacja: `git tag` pokazuje `prereg`, `git show prereg:results/prereg.json` równe plikowi na dysku
 
 ## Workflow follow-up

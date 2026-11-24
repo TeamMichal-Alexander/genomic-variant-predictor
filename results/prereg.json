@@ -1,0 +1,375 @@
+{
+ "primary_model": "sonda Δ down, pre_s0..s2 (średnia wyników 3 sond)",
+ "layer": 2,
+ "pooling": "down",
+ "C": 1.0,
+ "threshold": "średnie prawdopodobieństwo z 3 sond ≥ 0,5 (odpowiednik predict() przy class_weight=balanced)",
+ "primary_metric": "ROC-AUC na T",
+ "secondary": [
+  "macro-F1",
+  "PR-AUC",
+  "zrównoważona dokładność"
+ ],
+ "comparators": [
+  "sonda Δ down, rand_s0..s2, ta sama warstwa",
+  "baseline_trinuc",
+  "baseline_kmer",
+  "zero-shot −LLR seq, pre_s0..s2 (średnia), bez sondy"
+ ],
+ "split": "gene-disjoint (S_main); sondy końcowe uczone na całym S_main",
+ "git_commit": "4eea7bc8bcd3f82cd17b93c450e44314cb3fd8ab",
+ "date": "2026-11-24",
+ "primary": "main",
+ "comparator_ids": [
+  "rand_same",
+  "trinuc",
+  "kmer",
+  "llr"
+ ],
+ "extra_comparator_ids": [
+  "rand_own"
+ ],
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "methods": {
+  "main": {
+   "label": "sonda Δ down, pre_s0..s2 (średnia wyników 3 sond)",
+   "source": "summary",
+   "model": "pre",
+   "layer": 2,
+   "pooling": "down",
+   "readout": "delta",
+   "probe": true,
+   "C": 1.0,
+   "n_votes": 15,
+   "C_votes": {
+    "0.001": 5,
+    "0.01": 3,
+    "0.1": 1,
+    "1": 6
+   },
+   "C_edge_share": 0.4
+  },
+  "rand_same": {
+   "label": "sonda Δ down, rand_s0..s2, ta sama warstwa",
+   "source": "summary",
+   "model": "rand",
+   "layer": 2,
+   "pooling": "down",
+   "readout": "delta",
+   "probe": true,
+   "C": 0.1,
+   "n_votes": 15,
+   "C_votes": {
+    "0.001": 2,
+    "0.01": 1,
+    "0.1": 9,
+    "1": 3
+   },
+   "C_edge_share": 0.2
+  },
+  "rand_own": {
+   "label": "sonda Δ down, rand_s0..s2, własna najlepsza warstwa",
+   "source": "summary",
+   "model": "rand",
+   "layer": 1,
+   "pooling": "down",
+   "readout": "delta",
+   "probe": true,
+   "C": 0.01,
+   "n_votes": 15,
+   "C_votes": {
+    "0.001": 2,
+    "0.01": 7,
+    "0.1": 5,
+    "1": 1
+   },
+   "C_edge_share": 0.067
+  },
+  "trinuc": {
+   "label": "baseline_trinuc",
+   "source": "summary",
+   "features": "baseline_trinuc",
+   "probe": true,
+   "C": 1.0,
+   "n_votes": 5,
+   "C_votes": {
+    "1e-06": 1,
+    "0.01": 1,
+    "1": 3
+   },
+   "C_edge_share": 0.8
+  },
+  "kmer": {
+   "label": "baseline_kmer",
+   "source": "summary",
+   "features": "baseline_kmer",
+   "probe": true,
+   "C": 1e-05,
+   "n_votes": 5,
+   "C_votes": {
+    "1e-05": 4,
+    "0.0001": 1
+   },
+   "C_edge_share": 0.0
+  },
+  "llr": {
+   "label": "zero-shot −LLR seq, pre_s0..s2 (średnia), bez sondy",
+   "source": "none",
+   "probe": false
+  },
+  "comb_pre": {
+   "label": "trinuc + pre Δ down (zestaw C)",
+   "source": "combined",
+   "set": "C",
+   "model": "pre",
+   "layer": 2,
+   "pooling": "down",
+   "readout": "trinuc + delta",
+   "n_features": 448,
+   "probe": true,
+   "C": 0.01,
+   "n_votes": 15,
+   "C_votes": {
+    "0.001": 5,
+    "0.01": 7,
+    "0.1": 2,
+    "1": 1
+   },
+   "C_edge_share": 0.067
+  },
+  "comb_rand": {
+   "label": "trinuc + rand Δ down (zestaw B)",
+   "source": "combined",
+   "set": "B",
+   "model": "rand",
+   "layer": 1,
+   "pooling": "down",
+   "readout": "trinuc + delta",
+   "n_features": 448,
+   "probe": true,
+   "C": 0.1,
+   "n_votes": 15,
+   "C_votes": {
+    "0.01": 2,
+    "0.1": 8,
+    "1": 5
+   },
+   "C_edge_share": 0.333
+  },
+  "abs_pre": {
+   "label": "odczyt bezwzględny A3, pre_s0..s2",
+   "source": "abs",
+   "set": "A3",
+   "model": "pre",
+   "layer": 2,
+   "blocks": [
+    "ref_0",
+    "ref_p1",
+    "alt_0",
+    "alt_p1"
+   ],
+   "readout": "absolute",
+   "n_features": 1024,
+   "probe": true,
+   "C": 0.1,
+   "n_votes": 15,
+   "C_votes": {
+    "0.001": 1,
+    "0.01": 6,
+    "0.1": 8
+   },
+   "C_edge_share": 0.0
+  },
+  "abs_rand": {
+   "label": "odczyt bezwzględny A3, rand_s0..s2",
+   "source": "abs",
+   "set": "A3",
+   "model": "rand",
+   "layer": 1,
+   "blocks": [
+    "ref_0",
+    "ref_p1",
+    "alt_0",
+    "alt_p1"
+   ],
+   "readout": "absolute",
+   "n_features": 1024,
+   "probe": true,
+   "C": 1.0,
+   "n_votes": 15,
+   "C_votes": {
+    "0.1": 6,
+    "1": 9
+   },
+   "C_edge_share": 0.6
+  },
+  "abs_tri_pre": {
+   "label": "trinuc + A3, pre_s0..s2",
+   "source": "abs",
+   "set": "K",
+   "model": "pre",
+   "layer": 2,
+   "blocks": [
+    "trinuc",
+    "ref_0",
+    "ref_p1",
+    "alt_0",
+    "alt_p1"
+   ],
+   "readout": "absolute",
+   "n_features": 1216,
+   "probe": true,
+   "C": 0.01,
+   "n_votes": 15,
+   "C_votes": {
+    "0.001": 4,
+    "0.01": 9,
+    "0.1": 2
+   },
+   "C_edge_share": 0.0
+  }
+ },
+ "alpha": 0.05,
+ "hypotheses": [
+  {
+   "id": "H3",
+   "role": "confirmatory",
+   "statement": "AUC metody głównej na T > 0,5",
+   "method": "main",
+   "comparator": "chance",
+   "direction": "greater",
+   "test": "permutacyjny, 10 000 permutacji, jednostronny (§14.5)"
+  },
+  {
+   "id": "H1-T",
+   "role": "confirmatory",
+   "statement": "metoda główna > model losowy na tej samej warstwie",
+   "method": "main",
+   "comparator": "rand_same",
+   "direction": "greater",
+   "test": "sparowany bootstrap po genach, 1 000 powtórzeń (§14.3)"
+  },
+  {
+   "id": "W1",
+   "role": "secondary",
+   "statement": "odczyt bezwzględny A3(pre) > trinuc",
+   "method": "abs_pre",
+   "comparator": "trinuc",
+   "direction": "greater",
+   "test": "sparowany bootstrap po genach, 1 000 powtórzeń (§14.3)"
+  },
+  {
+   "id": "W2",
+   "role": "secondary",
+   "statement": "odczyt bezwzględny A3(pre) > A3(rand)",
+   "method": "abs_pre",
+   "comparator": "abs_rand",
+   "direction": "greater",
+   "test": "sparowany bootstrap po genach, 1 000 powtórzeń (§14.3)"
+  },
+  {
+   "id": "W3",
+   "role": "secondary",
+   "statement": "trinuc + pre > trinuc + rand",
+   "method": "comb_pre",
+   "comparator": "comb_rand",
+   "direction": "greater",
+   "test": "sparowany bootstrap po genach, 1 000 powtórzeń (§14.3)"
+  },
+  {
+   "id": "W4",
+   "role": "secondary",
+   "statement": "AUC wyniku −LLR seq na T < 0,5 (znak z §11.3 bez zmian)",
+   "method": "llr",
+   "comparator": "chance",
+   "direction": "less",
+   "test": "permutacyjny, 10 000 permutacji, jednostronny w zadeklarowanym kierunku"
+  }
+ ],
+ "correction": "potwierdzające: bez korekty (dwie hipotezy z TECHNICAL §1, obie p raportowane); wtórne: Holm po całej rodzinie W",
+ "decision": "potwierdzona = kierunek zgodny z zadeklarowanym i p < alpha (wtórne: p po korekcie Holma); wszystkie hipotezy raportowane niezależnie od wyniku",
+ "expectations": [
+  "metoda główna < trinuc na T (na S_main 0,558 vs 0,582) — porównanie opisowe, bez reguły decyzyjnej"
+ ],
+ "descriptive": [
+  "metoda główna vs trinuc, k-mery, −LLR, rand na własnej najlepszej warstwie: ΔAUC, CI 95%, p, etykieta efektu",
+  "trinuc + A3 (abs_tri_pre) vs trinuc",
+  "AUC wewnątrz genów i wewnątrz klas trinukleotydu dla każdej metody, z liczbą grup mających obie klasy",
+  "wyniki pojedynczych seedów: średnia ± SD (§14.6)",
+  "liczności VUS→B i VUS→P, macierz pomyłek (§13.5)"
+ ],
+ "sensitivity": [
+  "podział wariantowy zamiast genowego (§13.6)",
+  "pooling site zamiast down (§13.6)",
+  "tylko warianty ze stars ≥ 2 (§13.6)"
+ ],
+ "limitations": [
+  "W S_main jest 346 wariantów kodonu start (79% P) i 39 nonsense, które przeszły filtr F4; dane bez zmian (tag data-v1); ich usunięcie obniżało AUC wszystkich metod o ok. 0,007 (eksploracja 2026-11-22).",
+  "Hipotezy wtórne W1–W4 oparto na wynikach eksploracyjnych z S_main (E4, E7, eksploracja LLR); rejestr odczytów A1–A3 powstał po obejrzeniu seeda 0.",
+  "Część sygnału odczytu bezwzględnego to położenie, nie zamiana: stan REF przed wariantem daje AUC 0,571 na S_main.",
+  "S_main jest niezrównoważone 5,6 : 1 (B : P); skład klas T jest nieznany do chwili ewaluacji.",
+  "Próbki 100 wariantów (K1) nie sprawdził ręcznie człowiek: 100 automatycznie wobec ClinVar, 10 wzrokowo.",
+  "C sond końcowych jest stałe (moda z foldów S_main), nie wybierane ponownie na całym S_main."
+ ],
+ "deviations": [
+  {
+   "date": "2026-11-24",
+   "what": "data prerejestracji późniejsza niż w planie (2026-10-23)",
+   "why": "przesunięcie harmonogramu, eksperymenty E4–E7"
+  },
+  {
+   "date": "2026-11-15",
+   "what": "warstwa i C z reguły D3 zamiast wartości przykładowych z §13.3",
+   "why": "§13.3 podaje tylko format; wartości z walidacji krzyżowej na S_main"
+  },
+  {
+   "date": "2026-11-15",
+   "what": "siatka C rozszerzona w dół do 1e-6 dla wszystkich metod",
+   "why": "metody wybierały C na dolnej krawędzi starej siatki"
+  },
+  {
+   "date": "2026-11-24",
+   "what": "dodane hipotezy wtórne W1–W4 i analizy opisowe",
+   "why": "wyniki eksploracyjne E4, E7 i LLR; zapisane przed predykcjami dla T"
+  },
+  {
+   "date": "2026-11-24",
+   "what": "komparator rand: ta sama warstwa (hipoteza H1-T) oraz dodatkowo własna najlepsza warstwa (opisowo)",
+   "why": "zgodność z §13.3 i z planem analizy S_main"
+  }
+ ],
+ "C_rule": "moda C z foldów zewnętrznych i seedów na S_main; remis → mniejsze C (reguła D3)",
+ "C_grid": [
+  1e-06,
+  1e-05,
+  0.0001,
+  0.001,
+  0.01,
+  0.1,
+  1.0
+ ],
+ "layer_rule": {
+  "pre": {
+   "layer": 2,
+   "pool": "down",
+   "C": 1.0
+  },
+  "rand": {
+   "layer": 1,
+   "pool": "down",
+   "C": 0.01
+  }
+ },
+ "sources": {
+  "results/probe/summary.csv": "e96bd6fdc23b003f159a80d1c05cee5afa07c863eafa84cfd4b7f4218b7a3385",
+  "results/probe/combined/run_state.json": "442e088dca5b0a2917b9d1d34796d33c4106b78117e658cf840f5e0199c36a3e",
+  "results/probe/abs/run_state.json": "b12d17e1fcb76f4ba4dda0208694c9a5b698381b6d8ab2f2e3caacb0af6736d4",
+  "results/probe/layer_selection.json": "d0bf4e52eb225dae8af2d4153062c5668eb7cf59fef3c3c37c1010c708e518ed"
+ },
+ "plan": "openspec/changes/e4-prereg/design.md (G1–G8)",
+ "status": "prerejestracja — przed predykcjami dla T"
+}

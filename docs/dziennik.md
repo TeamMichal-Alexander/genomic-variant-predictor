@@ -1332,3 +1332,34 @@ Opisowo: trinuc + A3, AUC wewnątrz genów i klas trinuc. Prior genu odrzucony (
 z `S_main`). C każdej metody: moda z foldów i seedów, remis → mniejsze.
 
 Narzędzia AI: Claude Code (Fable 5.2).
+
+## 2026-11-24 — WYNIK: prerejestracja zapisana (e4-prereg)
+
+`scripts/07g_prereg.py` (kod: commit `4eea7bc`) zbudował `results/prereg.json` i `results/prereg.md`
+z deklaracji w sekcji `prereg` konfiguracji i z wyników `S_main`. Nic ze zbioru T nie było czytane.
+
+**Parametry sond końcowych** (C = moda z foldów i seedów, remis → mniejsze):
+
+| Metoda | Warstwa | C |
+|---|---|---|
+| główna: sonda Δ `down`, `pre` | 2 | 1 |
+| `rand`, ta sama warstwa | 2 | 0,1 |
+| `rand`, własna najlepsza warstwa | 1 | 0,01 |
+| trinuc | — | 1 |
+| k-mery | — | 1e-5 |
+| trinuc + `pre` (C) / trinuc + `rand` (B) | 2 / 1 | 0,01 / 0,1 |
+| A3 `pre` / A3 `rand` | 2 / 1 | 0,1 / 1 |
+| trinuc + A3 `pre` | 2 | 0,01 |
+
+Metoda główna zgodna z `layer_selection.json` (kontrola w kodzie). Uwaga: głosy foldów dla metody
+głównej są rozproszone (C = 1: 6 z 15, C = 0,001: 5 z 15) — reguła była ustalona 2026-11-15, nie zmieniamy.
+
+**Ochrona:** skrypt odmawia nadpisania istniejącego pliku; `tests/test_prereg.py` sprawdza przy
+każdym `pytest`, że zapisany plik przechodzi walidację i że sumy SHA-256 czterech plików źródłowych
+się zgadzają (sprawdzone: zmiana C metody głównej w kopii → niezgodność z regułą D3).
+TECHNICAL §13.3 i §13.6 dostały dopiski z datą; §10 bez zmian.
+
+**Do zrobienia przez zespół:** przeczytać `results/prereg.md` i zaakceptować → tag `prereg`.
+Potem osobna zmiana: ekstrakcja cech T dla A3, sondy końcowe, predykcje, tag z §13.4.
+
+`pytest -q`: 444 passed, 2 skipped. Narzędzia AI: Claude Code (Fable 5.2) — plan, kod, testy.

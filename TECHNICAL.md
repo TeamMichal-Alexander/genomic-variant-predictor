@@ -518,6 +518,12 @@ Decyzje podjęte **wyłącznie** na podstawie walidacji krzyżowej na `S_main`:
 ```
 (wartości `layer`, `C` powyżej to tylko przykład formatu.) Commit + tag `prereg`.
 
+**Uzupełnienie 2026-11-24** (OpenSpec `e4-prereg`; plik: `results/prereg.json`, wersja czytelna `results/prereg.md`):
+- Wartości z reguły D3 na `S_main`: warstwa **2**, pooling `down`, **C = 1**. C każdej metody = moda z foldów i seedów, remis → mniejsze.
+- Komparator `rand` w hipotezie H1-T: ta sama warstwa (2); dodatkowo raportowany `rand` na własnej najlepszej warstwie (1).
+- Hipotezy potwierdzające na T: **H3** (AUC > 0,5) i **H1-T** (główna > `rand`). Hipotezy **wtórne** z korektą Holma po 4: **W1** odczyt bezwzględny A3(`pre`) > trinuc, **W2** A3(`pre`) > A3(`rand`), **W3** trinuc + `pre` > trinuc + `rand`, **W4** AUC wyniku −LLR `seq` < 0,5 (znak z §11.3 bez zmian).
+- Metoda główna z §10 (Δ, pooling `down`) pozostaje bez zmian; odczyt bezwzględny jest wyłącznie hipotezą wtórną.
+
 ### 13.4 Predykcje (`08_predict_timetest.py`)
 1. Asercje przecieku (§17): brak wspólnych `variation_id` i genów między `S_main` a T.
 2. Sondy wg `prereg.json` trenowane na **całym** `S_main`; predykcje dla T dla modelu głównego i wszystkich komparatorów.
@@ -532,6 +538,8 @@ Uruchamiany dopiero po tagu `predictions-sealed` (skrypt to sprawdza przez `git 
 - tylko warianty z `stars ≥ 2`.
 
 Nie zastępują wyniku głównego — raportujemy je obok.
+
+**Uzupełnienie 2026-11-24** (`results/prereg.json`): analizy opisowe na T bez reguły decyzyjnej — trinuc + A3 vs trinuc; AUC wewnątrz genów i wewnątrz klas trinukleotydu (z liczbą grup mających obie klasy); wyniki pojedynczych seedów. Wszystko poza listą z prerejestracji ma w sprawozdaniu etykietę „eksploracyjne”.
 
 ---
 
