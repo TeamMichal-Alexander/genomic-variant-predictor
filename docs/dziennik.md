@@ -1664,3 +1664,9 @@ predykcji do 0,0004 (`pre`) i 0,0001 (`rand`) przy tolerancji 0,005.
 
 Komplet wykresów z TECHNICAL §16: F1–F6. `pytest -q`: 504 passed, 4 skipped.
 Narzędzia AI: Claude Code (Fable 5.2) — plan, kod, testy, uruchomienie, zestawienie.
+
+## 2026-11-24 — Archiwizacja zmiany OpenSpec e10-mutagenesis-figures
+
+`e10-mutagenesis-figures` zarchiwizowana (`openspec/changes/archive/2026-11-24-e10-mutagenesis-figures`);
+nowa specyfikacja `in-silico-mutagenesis`, a `result-figures` uzupełniona o wykresy F2, F4, F5, F6.
+Aktywna pozostaje `docs-teoria` (16/17). Narzędzia AI: Claude Code (Fable 5.2).
