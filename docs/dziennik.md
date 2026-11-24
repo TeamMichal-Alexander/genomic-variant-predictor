@@ -1488,3 +1488,12 @@ główna 0,85–0,87, A3 0,88–0,90, `rand` 0,95–0,96; rozkład klas trinukle
 **Do zrobienia przez zespół:** akceptacja → tag z TECHNICAL §13.4 na commicie z plikiem predykcji
 (ręcznie), wypchnięcie; ewaluacja (`e9-evaluate-t`, zadania 5.x) tylko na wyraźną prośbę.
 `pytest -q`: 492 passed, 2 skipped. Narzędzia AI: Claude Code (Fable 5.2).
+
+## 2026-11-24 — Tag `predictions-sealed` (predykcje zamrożone)
+
+Zespół zaakceptował predykcje. Tag `predictions-sealed` postawiony ręcznie (`git tag`) na commicie
+`ea2666f`; suma SHA-256 pliku `results/timetest/predictions.parquet` pod tagiem równa sumie
+w `manifest.json` (`e21ee387dd79b6d5…`). Od tej chwili plik predykcji się nie zmienia.
+Etykiety T nadal nieotwarte; ewaluacja (`scripts/09_evaluate_timetest.py --unseal`) tylko na
+wyraźną prośbę zespołu. Tag i commit lokalne — wypchnięcie na prośbę zespołu.
+`e8-predict-t`: 16/16 zadań. Narzędzia AI: Claude Code (Fable 5.2).

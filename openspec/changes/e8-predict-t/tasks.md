@@ -29,7 +29,7 @@
 - [x] 5.2 Manifest, współczynniki, `checks.json`, `meta.json`; kontrola manifestu; weryfikacja: testy — zmiana pliku predykcji wykrywana, dwa uruchomienia dają tę samą sumę SHA-256
 - [x] 5.3 Pełne uruchomienie dwa razy; weryfikacja: `predictions.parquet` 7 303 wiersze bez pustych wartości, identyczna suma w obu uruchomieniach, `pytest -q` całego projektu zielone
 - [x] 5.4 Wpis WYNIK w `docs/dziennik.md` (próba generalna, obserwacje z `checks.json` bez interpretowania ich jako wyniku, czasy), „Stan projektu”, tabela modułów, lista testów i polecenie `08` w CLAUDE.md; commit `results/timetest/`, kodu i dokumentów (bez `data/`, `checkpoints/`, `features/`); weryfikacja: `git status` czysty
-- [ ] 5.5 Po akceptacji zespołu: tag z TECHNICAL §13.4 na commicie z plikiem predykcji, postawiony ręcznie poleceniem `git tag`; weryfikacja: `git show <tag>:results/timetest/predictions.parquet` ma sumę z manifestu
+- [x] 5.5 Po akceptacji zespołu: tag z TECHNICAL §13.4 na commicie z plikiem predykcji, postawiony ręcznie poleceniem `git tag`; weryfikacja: `git show <tag>:results/timetest/predictions.parquet` ma sumę z manifestu
 
 ## Workflow follow-up
 
