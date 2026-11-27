@@ -1868,3 +1868,14 @@ w stylu pitch-decków (cienka linia nad liczbą), notki boczne bez tła · **kod
 jako data-URI). Układ: 12 + przerywnik + 4 zapasowe = 17 stron.
 
 **Narzędzia AI:** Claude Code (Opus 5); uwagi do designu i treści — Michał.
+
+## 2026-11-27 — Checkpointy modeli od Alexandra: zweryfikowane i dołączone do oddania
+
+Alexander przekazał `checkpoints-v1.0.zip` (218 MB): `pre_s0..s2` (krok 16 000) i `rand_s0..s2`
+(krok 0) z `meta.json` i `log.csv`. **Weryfikacja na maszynie Michała:** SHA-256 całego archiwum
+zgodny (`610c8e63…aebc`), wszystkie 18 plików zgodne z `checkpoints/SHA256SUMS`, kontrolne
+załadowanie `pre_s0` kodem projektu — 4 871 424 parametry, krok 16 000. Rozpakowane do
+`checkpoints/` (poza Git, jak zawsze). **Oddanie:** wagi jako OSOBNE archiwum obok paczki ZIP
+(żeby nie rozdąć jej z 18 do 237 MB); w `CZYTAJ_MNIE` sekcja „WAGI WYTRENOWANYCH MODELI”
+z hashem i instrukcją kontroli. Jeśli limit rozmiaru zgłoszenia pozwala, archiwum można po prostu
+włożyć do środka paczki — decyzja zespołu przy wysyłce. Narzędzia AI: Claude Code (Opus 5).
