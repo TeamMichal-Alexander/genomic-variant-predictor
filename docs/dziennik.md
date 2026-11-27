@@ -1831,3 +1831,23 @@ sprawdzić w regulaminie formalną drogę złożenia (portal/e-mail/wersja papie
 
 **Narzędzia AI:** Claude Code (Opus 5) — wykaz utworów, skrypt paczki, CZYTAJ_MNIE, aktualizacja
 sprawozdania; zawartość zaakceptował Michał.
+
+## 2026-11-27 — Prezentacja finałowa (PDF) i commit materiałów
+
+**Zrobiono:** `docs/prezentacja_final.html` → **`docs/Prezentacja_final_Wyrocznia_DNA.pdf`**
+(19 stron 16:9: 14 slajdów głównych + przerywnik + 4 zapasowe Z1–Z4 do pytań). Układ według
+wniosku: problem (VUS) → pytanie i H1–H3 → znaczenie → dane (lejek) → model → sondowanie →
+uczciwość (oś czasu tagów) → wynik 1 (warstwy, S_main) → eksperymenty dodatkowe (eksploracja:
+dostrajanie, sondy łączone, odczyt bez odejmowania) → wynik 2 (test czasowy, wykres z CI) →
+werdykty 6 hipotez → wnioski (w tym mutageneza ≈16×) → podziękowania. Zapasowe: Z1 szczegóły
+modelu/treningu, Z2 pełna tabela hipotez z p, Z3 „dlaczego odejmowanie szkodzi”, Z4 ograniczenia
+i analizy wrażliwości. **Design na prośbę zespołu:** minimalistyczny, biel + granat/niebieski
+(skojarzenie z DNA), bez drobnych tekstów; terminy tłumaczone w nawiasach albo w słowniczku na
+dole slajdu; wykresy rysowane od nowa (SVG) z **kompletnymi osiami i legendami** (uwaga zespołu
+do wcześniejszych). Liczby przepisane z `results/` (źródła w komentarzu pliku); bez testu
+zgodności — jak `prezentacja.html`, migawka (po zmianie wyników eksport ponowić:
+Chrome `--headless --print-to-pdf`). Alexander dorzuci swoje poprawki do HTML. `pytest -q`:
+526 passed, 3 skipped.
+
+**Narzędzia AI:** Claude Code (Opus 5) — treść i skład slajdów, wykresy, eksport PDF;
+wytyczne designu i zakresu od Michała.
