@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VUS-Forecaster — prezentacja dla opiekuna</title>
+<!--
+  Wyrocznia DNA / VUS-Forecaster — 5 slajdów na konsultacje z opiekunem.
+  Jeden samodzielny plik: bez internetu, bez bibliotek.
+  Źródła liczb (stan 2026-11-18):
+    results/tables/T1_data.csv, results/qc/data_report.md  — dane i lejek filtrów
+    results/tables/T2_probe.csv, results/probe/h1_h2.json  — AUC, H1, H2, LLR
+    results/probe/layer_selection.json                     — wybór warstwy
+    checkpoints/README.md                                  — przebiegi pretreningu
+    docs/dziennik.md                                       — planka „gen”, decyzje
+  Nawigacja: strzałki / spacja / kliknięcie. Wydruk do PDF: Cmd+P, poziomo, tła włączone.
+-->
+<style>
+:root {
+  --bg: #0f1a1f;
+  --slide: #ffffff;
+  --fg: #16222b;
+  --muted: #5d6b78;
+  --line: #dde4e9;
+  --accent: #0d7480;
+  --accent-soft: #e2f1f2;
+  --P: #c2410c;
+  --P-soft: #fbe5d9;
+  --B: #2563a8;
+  --B-soft: #dde9f6;
+  --ok: #2b8a3e;
+  --ok-soft: #e9f4ee;
+  --warn: #c27c0e;
+  --warn-soft: #fff4dc;
+  --nA: #2b8a3e; --nC: #1971c2; --nG: #c27c0e; --nT: #c92a2a;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: "Avenir Next", "Segoe UI Variable Display", "Segoe UI", -apple-system, Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.5 var(--sans);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 24px 16px 96px;
+}
+
+/* ---- slajd: proporcje 16:9, skala przez font-size ---- */
+.slajd {
+  position: relative;
+  width: min(1180px, 100%);
+  aspect-ratio: 16 / 9;
+  min-height: 460px;
+  background: var(--slide);
+  border-radius: 14px;
+  box-shadow: 0 18px 50px rgba(0,0,0,.35);
+  padding: 3.2% 4%;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  container-type: inline-size;
+  font-size: clamp(11px, 1.28cqw, 17px);
+}
+.slajd.aktywny { display: flex; }
+
+.naglowek { display: flex; align-items: baseline; gap: .9em; border-bottom: 2px solid var(--accent); padding-bottom: .55em; margin-bottom: 1.1em; }
+.naglowek .nr { font-family: var(--mono); font-size: .78em; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.naglowek h2 { font-family: var(--display); font-size: 1.95em; line-height: 1.1; margin: 0; letter-spacing: -.01em; }
+.naglowek .pod { margin-left: auto; font-size: .82em; color: var(--muted); text-align: right; }
+
+.tresc { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .9em; }
+.kolumny { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4em; flex: 1; min-height: 0; }
+.kolumny.waska-prawa { grid-template-columns: 1.25fr 1fr; }
+h3 { font-family: var(--display); font-size: 1.02em; margin: 0 0 .4em; letter-spacing: .01em; }
+p { margin: 0 0 .55em; font-size: .95em; }
+ul { margin: 0 0 .6em; padding-left: 1.15em; font-size: .95em; }
+li { margin-bottom: .32em; }
+li::marker { color: var(--accent); }
+b, strong { font-weight: 650; }
+.n { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+.muted { color: var(--muted); }
+code { font-family: var(--mono); font-size: .88em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+
+/* kafelki z liczbami */
+.liczby { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr)); gap: .7em; }
+.kafel { background: var(--accent-soft); border-radius: 9px; padding: .7em .8em; line-height: 1.25; }
+.kafel .duza { display: block; font-family: var(--display); font-size: 1.65em; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.kafel .opis { display: block; font-size: .78em; color: var(--muted); }
+.kafel.p { background: var(--P-soft); } .kafel.p .duza { color: var(--P); }
+.kafel.b { background: var(--B-soft); } .kafel.b .duza { color: var(--B); }
+.kafel.ok { background: var(--ok-soft); } .kafel.ok .duza { color: var(--ok); }
+.kafel.warn { background: var(--warn-soft); } .kafel.warn .duza { color: var(--warn); }
+
+/* ramki */
+.ramka { border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; padding: .7em .9em; font-size: .92em; }
+.ramka.ok { border-color: var(--ok); background: var(--ok-soft); }
+.ramka.warn { border-color: var(--warn); background: var(--warn-soft); }
+.ramka h3 { margin-bottom: .25em; }
+
+/* tabelki */
+table { width: 100%; border-collapse: collapse; font-size: .88em; }
+th, td { text-align: left; padding: .34em .5em; border-bottom: 1px solid var(--line); }
+th { font-size: .82em; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; border-bottom: 1.5px solid var(--line); }
+td.liczba, th.liczba { text-align: right; font-variant-numeric: tabular-nums; }
+tr.wyroznione td { background: var(--accent-soft); font-weight: 650; }
+
+/* lejek danych */
+.lejek { display: flex; flex-direction: column; gap: .26em; font-size: .86em; }
+.lejek .krok { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .6em; }
+.lejek .pas { height: 1.5em; background: var(--B-soft); border-radius: 3px; display: flex; align-items: center; padding-left: .5em; color: var(--B); font-weight: 600; font-variant-numeric: tabular-nums; }
+.lejek .krok .etykieta { font-size: .95em; color: var(--muted); white-space: nowrap; }
+
+/* pasek warstw (slajd 4) */
+.warstwy { display: grid; grid-template-columns: repeat(7, 1fr); gap: .3em; align-items: end; height: 7.5em; margin: .3em 0 .2em; }
+.warstwy .slup { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; gap: .2em; }
+.warstwy .pre { background: var(--accent); border-radius: 3px 3px 0 0; }
+.warstwy .rand { background: #c3ccd3; border-radius: 3px 3px 0 0; }
+.warstwy .para { display: flex; gap: .14em; align-items: flex-end; height: 100%; }
+.warstwy .para > div { flex: 1; }
+.warstwy .etyk { text-align: center; font-family: var(--mono); font-size: .72em; color: var(--muted); }
+.warstwy .slup.max .etyk { color: var(--accent); font-weight: 700; }
+.legenda { display: flex; gap: 1.1em; font-size: .8em; color: var(--muted); flex-wrap: wrap; }
+.legenda span::before { content: ""; display: inline-block; width: .75em; height: .75em; border-radius: 2px; margin-right: .35em; vertical-align: baseline; }
+.legenda .l-pre::before { background: var(--accent); }
+.legenda .l-rand::before { background: #c3ccd3; }
+
+/* stopka slajdu */
+.stopka { margin-top: auto; padding-top: .7em; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 1em; font-size: .76em; color: var(--muted); }
+.stopka .zrodlo { font-family: var(--mono); }
+
+/* slajd tytułowy */
+.dna-pasek { font-family: var(--mono); font-weight: 700; letter-spacing: .3em; font-size: 1.1em; }
+.A { color: var(--nA); } .C { color: var(--nC); } .G { color: var(--nG); } .T { color: var(--nT); }
+.tytul-glowny { font-family: var(--display); font-size: 2.5em; line-height: 1.08; letter-spacing: -.02em; margin: .1em 0 .25em; }
+.lead { font-size: 1.05em; max-width: 34em; }
+
+/* sterowanie */
+.pasek { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15,26,31,.92); backdrop-filter: blur(8px); color: #cfd9e0; display: flex; align-items: center; justify-content: center; gap: 1em; padding: 10px 16px; font-size: 14px; }
+.pasek button { font: inherit; background: #1e2e37; color: #e4eaef; border: 1px solid #31444f; border-radius: 7px; padding: 5px 12px; cursor: pointer; }
+.pasek button:hover { background: #283c47; }
+.pasek button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.kropki { display: flex; gap: 7px; }
+.kropki button { width: 11px; height: 11px; padding: 0; border-radius: 50%; background: #3b4c57; border: 0; }
+.kropki button[aria-current="true"] { background: #3fb8c4; }
+.pasek .licznik { font-family: var(--mono); min-width: 4em; text-align: center; }
+.pasek .podp { color: #8899a4; font-size: 12.5px; }
+
+@media print {
+  @page { size: A4 landscape; margin: 8mm; }
+  body { background: #fff; padding: 0; display: block; }
+  .pasek { display: none; }
+  .slajd { display: flex !important; width: 100%; aspect-ratio: auto; height: auto; min-height: 0; padding: 6mm 4mm; box-shadow: none; border-radius: 0; break-after: page; font-size: 11.6px; }
+  .slajd:last-of-type { break-after: auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ SLAJD 1 — co robimy ============ -->
+<section class="slajd aktywny" id="s1" aria-label="Slajd 1">
+  <div class="naglowek">
+    <span class="nr">01 · Co robimy</span>
+    <h2>VUS-Forecaster</h2>
+    <span class="pod">NAUKOLATEK 2026 · konsultacja 18.11.2026</span>
+  </div>
+  <div class="tresc">
+    <div class="dna-pasek"><span class="A">A</span><span class="C">C</span><span class="G">G</span><span class="T">T</span><span class="G">G</span><span class="A">A</span><span class="T">T</span><span class="C">C</span><span class="A">A</span><span class="G">G</span><span class="T">T</span><span class="C">C</span></div>
+    <p class="lead"><b>Pytanie badawcze:</b> czy sama sekwencja DNA wokół mutacji — bez wiedzy o białku, pacjencie i badaniach laboratoryjnych — zawiera informację o tym, czy mutacja jest łagodna, czy chorobotwórcza? I czy mały model AI, zbudowany i wytrenowany od zera, potrafi ją wydobyć?</p>
+    <div class="kolumny">
+      <div>
+        <h3>Problem, który dotyka ludzi</h3>
+        <ul>
+          <li>Badanie DNA jest dziś tanie i częste — ale odczytać zapis to nie to samo, co go zrozumieć.</li>
+          <li>Zamiana jednej „litery” (SNV) bywa nieszkodliwa, bywa groźna — a bardzo często <b>nie wiadomo</b>: w bazie ClinVar wariant ma status <b>VUS</b> (o niepewnym znaczeniu) i pacjent nie dostaje odpowiedzi.</li>
+          <li>Z czasem część VUS zostaje <b>przeklasyfikowana</b> — i to jest nasz test „podróży w czasie”.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Trzy hipotezy, które sprawdzamy</h3>
+        <table>
+          <tr><td><b>H1</b></td><td>Model po pretreningu niesie <b>więcej</b> informacji benign/pathogenic niż ta sama sieć z losowymi wagami.</td></tr>
+          <tr><td><b>H2</b></td><td>Ta informacja <b>nie jest równo</b> rozłożona po warstwach sieci.</td></tr>
+          <tr><td><b>H3</b></td><td>Dla historycznych VUS (ClinVar 2023) wynik modelu zgadza się z dzisiejszą klasyfikacją (ClinVar 2026) <b>lepiej niż losowo</b>.</td></tr>
+        </table>
+        <div class="ramka warn" style="margin-top:.7em">
+          <b>To eksperyment naukowy, nie narzędzie diagnostyczne.</b> Uczciwy wynik negatywny też jest wynikiem — mówi, ile informacji <i>naprawdę</i> jest w samej sekwencji przy tej skali modelu.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="stopka"><span>Wyrocznia DNA · mały model językowy DNA + sondowanie warstw + test czasowy</span><span class="zrodlo">wniosek NAUKOLATEK, sekcje C.1–C.2</span></div>
+</section>
+
+<!-- ============ SLAJD 2 — dane ============ -->
+<section class="slajd" id="s2" aria-label="Slajd 2">
+  <div class="naglowek">
+    <span class="nr">02 · Dane</span>
+    <h2>Skąd i ile — wszystko publiczne i bezpłatne</h2>
+    <span class="pod">zamrożone tagiem <code>data-v1</code></span>
+  </div>
+  <div class="tresc">
+    <div class="liczby">
+      <div class="kafel"><span class="duza">3 031 042 417</span><span class="opis">nukleotydów genomu GRCh38 (23 chromosomy, NCBI)</span></div>
+      <div class="kafel b"><span class="duza">36 893</span><span class="opis">warianty zbioru <code>S_main</code> — nauka i sondowanie</span></div>
+      <div class="kafel p"><span class="duza">7 303</span><span class="opis">historyczne VUS zbioru <code>T</code> — test „podróży w czasie”</span></div>
+      <div class="kafel ok"><span class="duza">100,00 %</span><span class="opis">zgodność litery REF z genomem (kontrola jakości)</span></div>
+    </div>
+    <div class="kolumny waska-prawa">
+      <div>
+        <h3>Z 4,6 mln rekordów ClinVar zostaje 2,1 mln — 10 filtrów</h3>
+        <div class="lejek">
+          <div class="krok"><div class="pas" style="width:100%">4 588 517</div><span class="etykieta">wejście: ClinVar 2026</span></div>
+          <div class="krok"><div class="pas" style="width:92.8%">4 260 447</div><span class="etykieta">tylko SNV (jedna litera)</span></div>
+          <div class="krok"><div class="pas" style="width:86.6%">3 973 936</div><span class="etykieta">tylko germline (dziedziczne)</span></div>
+          <div class="krok"><div class="pas" style="width:54.3%">2 490 771</div><span class="etykieta">tylko missense</span></div>
+          <div class="krok"><div class="pas" style="width:45.9%">2 105 545</div><span class="etykieta">jasna klasyfikacja B/P, jeden gen</span></div>
+          <div class="krok"><div class="pas" style="width:45.2%">2 075 953</div><span class="etykieta">wiarygodność ≥ 1 gwiazdka</span></div>
+        </div>
+        <p class="muted" style="font-size:.84em;margin-top:.5em">Ten sam lejek na archiwum <b>ClinVar ze stycznia 2023</b>: 1 577 987 → <b>525 883</b>. Z porównania obu wydań powstaje zbiór <code>T</code>: warianty, które w 2023 były VUS, a dziś mają klasyfikację.</p>
+        <div class="ramka ok" style="font-size:.86em">
+          <h3>Uczciwość danych</h3>
+          <ul style="margin:0">
+            <li><b>Podział po genach</b> — żaden gen nie trafia naraz do treningu i do testu.</li>
+            <li>Geny zbioru <code>T</code> <b>wycięte</b> z <code>S_main</code> (stąd nierównowaga 5,6 : 1).</li>
+            <li><b>Plomba</b> na etykietach <code>T</code> — nikt z zespołu ich nie widział.</li>
+            <li>Kontrola 100 wariantów: <b>100/100</b>, trzy niezależne drogi + 10 ręcznie.</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <h3>Zbiory</h3>
+        <table>
+          <tr><th>zbiór</th><th class="liczba">warianty</th><th class="liczba">geny</th></tr>
+          <tr><td><code>S_all</code></td><td class="liczba">81 579</td><td class="liczba">7 602</td></tr>
+          <tr class="wyroznione"><td><code>S_main</code></td><td class="liczba">36 893</td><td class="liczba">6 478</td></tr>
+          <tr><td class="muted" style="padding-left:1.2em">łagodne (B)</td><td class="liczba">31 292</td><td class="liczba">—</td></tr>
+          <tr><td class="muted" style="padding-left:1.2em">chorobotwórcze (P)</td><td class="liczba">5 601</td><td class="liczba">—</td></tr>
+          <tr><td><code>T</code> (dawne VUS)</td><td class="liczba">7 303</td><td class="liczba">1 124</td></tr>
+        </table>
+        <p class="muted" style="font-size:.86em;margin-top:.7em">Zbiór <code>T</code> jest <b>testem końcowym</b>: model zobaczy go dopiero raz, po prerejestracji metody (slajd 5).</p>
+      </div>
+    </div>
+  </div>
+  <div class="stopka"><span>Dane bezpłatne i publiczne (NCBI) · brak jakichkolwiek danych osobowych pacjentów</span><span class="zrodlo">results/tables/T1_data.csv · results/qc/data_report.md</span></div>
+</section>
+
+<!-- ============ SLAJD 3 — technologie ============ -->
+<section class="slajd" id="s3" aria-label="Slajd 3">
+  <div class="naglowek">
+    <span class="nr">03 · Technologie</span>
+    <h2>Własny Transformer + prosty klasyfikator</h2>
+    <span class="pod">wszystko napisane przez zespół, kod w Git</span>
+  </div>
+  <div class="tresc">
+    <div class="kolumny">
+      <div>
+        <h3>Model: DNA-GPT (PyTorch, od zera)</h3>
+        <table>
+          <tr><td>architektura</td><td class="liczba">GPT (Transformer, dekoder)</td></tr>
+          <tr><td>warstwy / wymiar / głowy</td><td class="liczba">6 · 256 · 8</td></tr>
+          <tr><td>kontekst (okno DNA)</td><td class="liczba">512 nt</td></tr>
+          <tr class="wyroznione"><td>parametry</td><td class="liczba">4 871 424</td></tr>
+          <tr><td>zadanie pretreningu</td><td class="liczba">przewidzieć następną literę</td></tr>
+          <tr><td>kroki / partia</td><td class="liczba">16 000 · 64 (akumulacja 4 × 16)</td></tr>
+          <tr><td>przebiegi</td><td class="liczba">3 × pretrenowany + 3 × losowy</td></tr>
+          <tr class="wyroznione"><td>strata walidacyjna</td><td class="liczba">1,154 ± 0,001</td></tr>
+        </table>
+        <p class="muted" style="font-size:.85em">Losowe zgadywanie litery to <span class="n">ln 4 = 1,386</span>. Nasze <span class="n">1,154</span> znaczy, że model <b>naprawdę nauczył się „języka” DNA</b>. Trzy ziarna losowości dały 1,1531 / 1,1536 / 1,1556 — wynik jest powtarzalny.</p>
+        <div class="ramka">
+          <b>Trenujemy lokalnie, na własnym sprzęcie z akceleratorem GPU — bez serwerowni i bez płatnej chmury.</b> Jeden pełny pretraining to ok. 6,5 godziny (uruchamiany nocą); na mocniejszym sprzęcie te same przebiegi byłyby po prostu szybsze. Lokalnie mamy pełną kontrolę nad wersjami bibliotek i ziarnami losowości — czyli powtarzalność.
+        </div>
+      </div>
+      <div>
+        <h3>Pomiar: sonda warstw (layer probing)</h3>
+        <ul>
+          <li>Po pretreningu <b>zamrażamy wagi</b>. Dla każdej pary REF/ALT liczymy Δ = h(ALT) − h(REF) z każdej z 7 warstw (0 = osadzenia … 6).</li>
+          <li>Na każdej Δ trenujemy <b>regresję logistyczną</b> (scikit-learn) — najprostszy możliwy klasyfikator. Prostota gwarantuje, że wykryta informacja pochodzi z Transformera, a nie z klasyfikatora.</li>
+          <li><b>Modele kontrolne:</b> ta sama sieć z losowymi wagami, trinukleotyd (192 cechy) i k-mery (5 780 cech), oraz planka „liczba wariantów genu”.</li>
+        </ul>
+        <h3>Statystyka i inżynieria</h3>
+        <ul>
+          <li>Metryki: <b>AUC</b> (główna), PR-AUC, macro-F1, macierz pomyłek.</li>
+          <li>Niepewność: <b>bootstrap po genach</b> (1 000 powtórzeń), test permutacyjny, poprawka Holma na wielokrotne testy, 3 powtórzenia treningu.</li>
+          <li>Python 3.11 · PyTorch · NumPy · pandas · scikit-learn · pytest — <b>365 testów automatycznych</b>.</li>
+          <li>Każdy skrypt zapisuje <code>meta.json</code> (config + commit Git), dane mają sumy SHA-256 i tag <code>data-v1</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="stopka"><span>Zero zewnętrznych serwerów · zero płatnych usług · pełna powtarzalność przebiegów</span><span class="zrodlo">checkpoints/README.md · TECHNICAL.md §8–14</span></div>
+</section>
+
+<!-- ============ SLAJD 4 — wyniki ============ -->
+<section class="slajd" id="s4" aria-label="Slajd 4">
+  <div class="naglowek">
+    <span class="nr">04 · Wyniki</span>
+    <h2>Pretraining pomaga, ale efekt jest mały</h2>
+    <span class="pod">na <code>S_main</code> (36 893 warianty, 6 478 genów)</span>
+  </div>
+  <div class="tresc">
+    <div class="kolumny waska-prawa">
+      <div>
+        <h3>AUC sondy, warstwa po warstwie (średnia z 3 ziaren)</h3>
+        <div class="warstwy">
+          <div class="slup"><div class="para"><div class="pre" style="height:11.8%"></div><div class="rand" style="height:11.8%"></div></div><div class="etyk">L0</div></div>
+          <div class="slup"><div class="para"><div class="pre" style="height:74.8%"></div><div class="rand" style="height:67.5%"></div></div><div class="etyk">L1</div></div>
+          <div class="slup max"><div class="para"><div class="pre" style="height:97.0%"></div><div class="rand" style="height:68.5%"></div></div><div class="etyk">L2 ★</div></div>
+          <div class="slup"><div class="para"><div class="pre" style="height:99.0%"></div><div class="rand" style="height:70.0%"></div></div><div class="etyk">L3</div></div>
+          <div class="slup"><div class="para"><div class="pre" style="height:97.2%"></div><div class="rand" style="height:67.2%"></div></div><div class="etyk">L4</div></div>
+          <div class="slup"><div class="para"><div class="pre" style="height:90.8%"></div><div class="rand" style="height:68.7%"></div></div><div class="etyk">L5</div></div>
+          <div class="slup"><div class="para"><div class="pre" style="height:86.2%"></div><div class="rand" style="height:66.7%"></div></div><div class="etyk">L6</div></div>
+        </div>
+        <div class="legenda"><span class="l-pre">model po pretreningu</span><span class="l-rand">model o losowych wagach</span><span class="muted">(skala słupków: 0,500 – 0,560)</span></div>
+        <table style="margin-top:.7em">
+          <tr><th>metoda</th><th class="liczba">AUC</th><th class="liczba">95% CI</th></tr>
+          <tr><td>k-mery + regresja</td><td class="liczba">0,584</td><td class="liczba">0,572 – 0,596</td></tr>
+          <tr><td>trinukleotyd</td><td class="liczba">0,582</td><td class="liczba">0,573 – 0,593</td></tr>
+          <tr><td>planka „liczba wariantów genu”</td><td class="liczba">0,564</td><td class="liczba">0,526 – 0,598</td></tr>
+          <tr class="wyroznione"><td>DNA-GPT, warstwa 2</td><td class="liczba">0,558</td><td class="liczba">0,548 – 0,566 <span class="muted">(s0)</span></td></tr>
+          <tr><td>ta sama sieć, losowe wagi</td><td class="liczba">0,541</td><td class="liczba">—</td></tr>
+          <tr><td>zero-shot (zaskoczenie modelu, LLR)</td><td class="liczba">0,465</td><td class="liczba">0,456 – 0,474</td></tr>
+        </table>
+        <p style="font-size:.9em;margin-top:.7em"><b>Jak to czytamy:</b> sygnał w lokalnej sekwencji <i>jest</i>, ale słaby — przy tej skali modelu prosta statystyka wystarcza, żeby go opisać. To zmierzona odpowiedź, nie porażka eksperymentu.</p>
+      </div>
+      <div>
+        <div class="ramka ok">
+          <h3>H1 — potwierdzona, ale efekt jest mały</h3>
+          Pretraining daje <span class="n">ΔAUC = +0,017</span> [0,010; 0,024], <span class="n">p &lt; 0,001</span> (warstwa 2; na warstwach 2–4 ok. +0,017…+0,018). Wszystkie 3 ziarna zgodne. <b>Kontrola:</b> na warstwie 0 (same osadzenia liter) różnica wynosi <span class="n">0,000</span> — tak, jak być powinno: mierzymy efekt uczenia, a nie błąd metody.
+        </div>
+        <div class="ramka ok">
+          <h3>H2 — potwierdzona</h3>
+          Informacja <b>nie jest równo</b> rozłożona: rośnie do środka sieci (L2–L4) i opada w ostatnich warstwach. L2 i L3 są praktycznie równe (różnica &lt; 0,005), więc ustalona z góry reguła wybiera wcześniejszą — <b>L2</b>.
+        </div>
+        <div class="ramka warn">
+          <h3>Czego model na razie nie potrafi</h3>
+          DNA-GPT <b>nie przebija</b> prostego liczenia k-merów: różnica wobec trinukleotydu to <span class="n">−0,025</span> [−0,038; −0,012]. Nie przekracza też planki „gen” (0,564). Zero-shot LLR daje <span class="n">0,465</span> — poniżej 0,5, czyli samo „zaskoczenie” modelu nie przewiduje szkodliwości.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="stopka"><span>AUC: 0,5 = losowo, 1,0 = idealnie · przedziały ufności z bootstrapu po genach (1 000 powtórzeń)</span><span class="zrodlo">results/probe/h1_h2.json · results/tables/T2_probe.csv</span></div>
+</section>
+
+<!-- ============ SLAJD 5 — stan projektu ============ -->
+<section class="slajd" id="s5" aria-label="Slajd 5">
+  <div class="naglowek">
+    <span class="nr">05 · Stan projektu</span>
+    <h2>Gdzie jesteśmy i co zostało</h2>
+    <span class="pod">termin: zakończenie przed 1 grudnia 2026</span>
+  </div>
+  <div class="tresc">
+    <div class="kolumny waska-prawa">
+      <div>
+        <table>
+          <tr><th>etap (wg wniosku)</th><th>stan</th></tr>
+          <tr><td><b>Zadanie 1</b> — dane i kontrola jakości</td><td><b style="color:var(--ok)">✔ gotowe</b> · 36 893 + 7 303 wariantów, zgodność REF 100%, kontrola K1 zaliczona, dane zamrożone tagiem <code>data-v1</code></td></tr>
+          <tr><td><b>Zadanie 2</b> — budowa i pretraining modelu</td><td><b style="color:var(--ok)">✔ gotowe</b> · 6 przebiegów (3 pretrenowane + 3 losowe), strata 1,154 ± 0,001</td></tr>
+          <tr><td><b>Zadanie 3</b> — klasyfikacja i sondowanie warstw</td><td><b style="color:var(--ok)">✔ gotowe</b> · 44 sondy, wykres warstwa-po-warstwie, odpowiedzi na H1 i H2</td></tr>
+          <tr><td><b>Zadanie 4</b> — kontrole i test „podróży w czasie”</td><td><b style="color:var(--warn)">◐ w toku</b> · modele kontrolne gotowe (k-mery, trinukleotyd, sieć losowa); przed nami test na zbiorze <code>T</code> i mutageneza in-silico</td></tr>
+          <tr><td><b>Zadanie 5</b> — sprawozdanie, poster, demonstrator</td><td><span class="muted">przed nami</span> · teoria dla zespołu i jury już napisana (<code>docs/teoria.html</code>)</td></tr>
+        </table>
+        <div class="ramka" style="margin-top:.7em;font-size:.92em">
+          <h3>Najbliższy krok: prerejestracja, zanim ruszymy zbiór <code>T</code></h3>
+          Zapisujemy <b>z góry i na stałe</b> (plik + tag Git), jak liczymy wynik: warstwa <b>2</b>, pooling <code>down</code>, <b>C = 1</b>. Dopiero potem otwieramy zaplombowane etykiety 7 303 historycznych VUS — dzięki temu nie da się „dopasować” metody do wyniku.
+        </div>
+      </div>
+      <div>
+        <div class="ramka warn" style="font-size:.9em">
+          <h3>Ryzyka i zastrzeżenia, o których mówimy wprost</h3>
+          <ul style="margin:0">
+            <li>Zbiór jest <b>nierówny</b> (5,6 : 1) — stąd AUC jako metryka główna i ważenie klas.</li>
+            <li>Efekt pretreningu jest <b>istotny, ale mały</b> — nie przedstawiamy go jako przełomu.</li>
+            <li>Setek wariantów nie sprawdził ręcznie człowiek: 100 automatycznie wobec ClinVar, 10 wzrokowo — tak to zapisujemy w sprawozdaniu.</li>
+            <li>Model widzi tylko lokalną sekwencję — nie zna białka ani kontekstu klinicznego.</li>
+          </ul>
+        </div>
+        <div class="ramka" style="font-size:.9em">
+          <h3>Pytania do opiekuna</h3>
+          <ol style="margin:0;padding-left:1.2em">
+            <li>Czy planka „liczba wariantów genu” to właściwy punkt odniesienia dla biologa?</li>
+            <li>Czy przed testem <code>T</code> dołożyć analizę „AUC wewnątrz genów”?</li>
+            <li>Co powinno trafić na poster, a co tylko do sprawozdania?</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="stopka"><span>Wyrocznia DNA / VUS-Forecaster · stan na 18.11.2026</span><span class="zrodlo">PLAN_REALIZACJI.md · CLAUDE.md · docs/dziennik.md</span></div>
+</section>
+
+<div class="pasek">
+  <button type="button" id="poprzedni" aria-label="Poprzedni slajd">‹ Wstecz</button>
+  <span class="licznik" id="licznik">1 / 5</span>
+  <button type="button" id="nastepny" aria-label="Następny slajd">Dalej ›</button>
+  <span class="kropki" id="kropki" role="tablist" aria-label="Slajdy"></span>
+  <span class="podp">strzałki / spacja · wydruk do PDF: Cmd+P (poziomo)</span>
+</div>
+
+<script>
+// Prosta nawigacja po slajdach: strzałki, spacja, kliknięcie, kropki, #hash.
+const slajdy = Array.from(document.querySelectorAll('.slajd'));
+const licznik = document.getElementById('licznik');
+const kropki = document.getElementById('kropki');
+let biezacy = 0;
+
+slajdy.forEach((_, i) => {
+  const k = document.createElement('button');
+  k.type = 'button';
+  k.setAttribute('role', 'tab');
+  k.setAttribute('aria-label', 'Slajd ' + (i + 1));
+  k.addEventListener('click', () => pokaz(i));
+  kropki.appendChild(k);
+});
+
+function pokaz(i) {
+  biezacy = Math.max(0, Math.min(slajdy.length - 1, i));
+  slajdy.forEach((s, j) => s.classList.toggle('aktywny', j === biezacy));
+  Array.from(kropki.children).forEach((k, j) => k.setAttribute('aria-current', String(j === biezacy)));
+  licznik.textContent = (biezacy + 1) + ' / ' + slajdy.length;
+  history.replaceState(null, '', '#s' + (biezacy + 1));
+  window.scrollTo({ top: 0 });
+}
+
+document.getElementById('poprzedni').addEventListener('click', () => pokaz(biezacy - 1));
+document.getElementById('nastepny').addEventListener('click', () => pokaz(biezacy + 1));
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { pokaz(biezacy + 1); e.preventDefault(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { pokaz(biezacy - 1); e.preventDefault(); }
+  else if (e.key === 'Home') { pokaz(0); }
+  else if (e.key === 'End') { pokaz(slajdy.length - 1); }
+});
+
+// Kliknięcie w prawą/lewą połowę slajdu przewija prezentację.
+slajdy.forEach((s) => s.addEventListener('click', (e) => {
+  const x = e.clientX - s.getBoundingClientRect().left;
+  pokaz(x > s.clientWidth / 2 ? biezacy + 1 : biezacy - 1);
+}));
+
+const start = parseInt((location.hash.match(/^#s(\d+)$/) || [])[1], 10);
+pokaz(Number.isFinite(start) ? start - 1 : 0);
+</script>
+</body>
+</html>

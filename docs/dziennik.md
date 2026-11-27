@@ -988,6 +988,36 @@ wartości bez uzasadnienia; do potwierdzenia przez zespół przy przeglądzie st
 
 **Narzędzia AI:** Claude Code (Opus) — wyjaśnienie i tekst uzupełnień.
 
+## 2026-11-18 — Prezentacja dla opiekuna (`docs/prezentacja.html`)
+
+**Zrobiono:** pięć slajdów 16:9 w jednym samodzielnym pliku HTML (offline, bez bibliotek, nawigacja
+strzałkami/spacją, wydruk do PDF przez Cmd+P — jeden slajd na stronę A4 poziomo): (1) co robimy —
+problem VUS, pytanie badawcze, H1–H3, zastrzeżenie „eksperyment, nie narzędzie diagnostyczne”;
+(2) dane — lejek filtrów ClinVar 2026 (4 588 517 → 2 075 953) i 2023 (1 577 987 → 525 883), zbiory
+`S_all`/`S_main`/`T`, podział po genach, plomba, kontrola 100/100; (3) technologie — DNA-GPT
+(6 warstw, 256, 8 głów, 512 nt, 4 871 424 parametry), 16 000 kroków, partia 64, val 1,154 ± 0,001
+wobec ln 4, sonda = regresja logistyczna, bootstrap po genach, 365 testów; (4) wyniki S_main —
+wykres AUC warstwa po warstwie (pre vs rand), tabela metod, H1 (+0,017 [0,010; 0,024]), H2, kontrola
+L0, przegrana z trinukleotydem (−0,025) i LLR 0,465; (5) stan projektu wg zadań 1–5 z wniosku,
+najbliższy krok (prerejestracja przed otwarciem `T`), ryzyka i trzy pytania do opiekuna.
+
+**Decyzje:** liczby wyłącznie z `results/`, `checkpoints/README.md` i dziennika (te same, co w
+`docs/teoria.html`); o sprzęcie mówimy ogólnie — „trenujemy lokalnie, bez serwerowni i bez płatnej
+chmury, na mocniejszym sprzęcie te same przebiegi byłyby szybsze” (prośba zespołu, żeby nie podawać
+modelu komputera). Nie dodano `data-src` ani testu zgodności: prezentacja jest migawką na dany dzień,
+a nie dokumentem utrzymywanym razem z wynikami — przy zmianie wyników aktualizujemy ją ręcznie
+(źródła wypisane w komentarzu na początku pliku i w stopkach slajdów).
+
+**Sprawdzono:** render pięciu slajdów i wydruk do PDF (Chrome headless, 1280×860 i A4 poziomo) —
+nic nie wychodzi poza slajd, PDF ma 5 stron. `pytest -q`: 365 passed, 2 skipped.
+
+**Narzędzia AI:** Claude Code (Opus) — treść i układ slajdów, kontrola liczb wobec `results/`.
+
+> Dopisane 2026-11-24 przy scalaniu: plik `docs/prezentacja.html` i ten wpis zostały odłożone w
+> `git stash` i wklejone po dociągnięciu zmian z 2026-11-21…24 (wydanie `v1.0`). Liczby na slajdach
+> są z 2026-11-18 i **nie uwzględniają** wyników testu czasowego na T ani eksperymentów E5–E7 —
+> przed pokazaniem opiekunowi trzeba je zaktualizować z `results/` (albo użyć `docs/teoria.html`).
+
 ## 2026-11-21 — PLAN ANALIZY — sondy łączone (OpenSpec `e4-combined`)
 
 Plan zacommitowany **przed** jakimkolwiek liczeniem sond łączonych: commit `87f5b84`
@@ -1734,3 +1764,70 @@ Narzędzia AI: Claude Code (Fable 5.2) — plan, treść strony, README, generat
 specyfikacja `project-release` w `openspec/specs/`. Tag `v1.0` postawiony na commicie z tym wpisem
 i wypchnięty razem z gałęzią `main`. Aktywna pozostaje tylko `docs-teoria` (zadanie 7.1: przegląd
 strony przez człowieka). Narzędzia AI: Claude Code (Fable 5.2).
+
+## 2026-11-24 — Demonstrator i wypełnione sprawozdanie konkursowe (sesja 2, maszyna Michała)
+
+**Zrobiono:** (1) **`docs/demonstrator.html`** — obiecany we wniosku (zad. 5) demonstrator
+„reakcji modelu na mutację”: jeden samodzielny plik offline w stylu `teoria.html`; 20 wariantów T
+z mutagenezy (kafelki wg TP/TN/FP/FN), wynik sondy głównej wariantu na tle histogramu całego T
+(7 303), mapa wrażliwości ±50 nt (pre vs rand na wspólnej skali, tooltip z trzema zamianami,
+sekwencja z genomu pod słupkami) i krzywa „AUC vs warstwa” z T2; design minimalistyczny
+(biel/czerń/szarości, bez trybu ciemnego — na prośbę zespołu po pierwszej wersji w palecie
+`teoria.html`); dane osadzone w bloku JSON,
+zgodność ze źródłami (`selected.csv`, `delta_scores.parquet`, `predictions.parquet`, `T2_probe.csv`,
+`data/genome/`) sprawdza nowy **`tests/test_demonstrator.py`** (7 testów; sekwencje pomijane, gdy
+genomu nie ma na dysku). `pytest -q`: **526 passed, 3 skipped**. (2) **Sprawozdanie z realizacji**
+(załącznik 2 regulaminu): wypełniony `docs/Sprawozdanie_Naukolatek_Wyrocznia_DNA.docx` — szablon
+organizatora modyfikowany na poziomie XML (nagłówki z logotypami i bloki podpisów nietknięte);
+treść na bazie `docs/sprawozdanie_szkic.md` i `docs/sprawozdanie_tabele.md`, przełożona na układ
+konkursu: cel (z H1–H3 i werdyktami), metodologia (lejek filtrów, plomba, prerejestracja, 3 ziarna),
+realizacja zadań 1–5 z wniosku z kosztami i uzasadnieniami, rezultaty z tabelą 6 hipotez,
+rys. F1/F3/F6 + zrzut demonstratora, tabela kosztów.
+
+**Decyzje i fakty od zespołu (Michał):** okres realizacji 1.10–30.11.2026; osoba odpowiedzialna za
+raport: Michał Karonczyk; koszty poniesione: MacBook Air M5 24 GB/512 GB **7 499 zł** (plan 6 999),
+SSD 256 GB **305 zł** (plan: 1 TB / 400 zł — wystarczyła mniejsza pojemność), hub USB-C **169 zł**
+(plan 150); poster A0 (plan 150 zł) **nie został kupiony — zabrakło budżetu** (wyższa cena laptopa);
+w tabeli 0 zł z adnotacją, materiały na finał w wersji elektronicznej / wydruk we własnym zakresie;
+razem poniesione 7 973 zł wobec 7 699 zł planu (przekroczenie 274 zł po stronie laptopa —
+do wyjaśnienia z organizatorem, czy wymaga korekty). Konsultacje z opiekunem odbywały się — w
+sprawozdaniu zapisane ogólnie. Demonstrator zbudowany na tej sesji właśnie po to, żeby zapis we
+wniosku był pokryty rzeczywistym produktem.
+
+**Odstępstwo od zasady 8 (jedno zadanie na sesję):** na wyraźną prośbę zespołu sesja objęła
+demonstrator + sprawozdanie; wcześniej w tej samej sesji scalono też zaległy lokalny wpis
+o `docs/prezentacja.html` (sesja 2026-11-18, nigdy nie scommitowana) z historią z GitHuba.
+
+**Do zrobienia przez zespół:** przeczytać sprawozdanie zdanie po zdaniu (zwł. streszczenie, koszty,
+fragmenty o konsultacjach i harmonogramie), podpisy; zaktualizować
+`docs/prezentacja.html` przed pokazaniem opiekunowi (liczby z 18.11); scommitować nowe pliki.
+
+**Narzędzia AI:** Claude Code (Opus 5) — demonstrator z testem, ekstrakcja danych z wyników,
+wypełnienie szablonu DOCX, treść sprawozdania na bazie szkicu i tabel; fakty o kosztach i metryczce
+podał zespół.
+
+## 2026-11-27 — Pakiet do oddania organizatorowi (sesja na maszynie Michała)
+
+**Zrobiono:** komplet do złożenia zgodnie ze s. 8 regulaminu (kody źródłowe + procedury uruchomienia
++ wykaz utworów): (1) **`docs/Wykaz_utworow_Wyrocznia_DNA.docx`** — 13 pozycji (oprogramowanie,
+README/instrukcja, dokumentacja, sprawozdanie, teoria.html, demonstrator, prezentacja, dziennik,
+prerejestracja, wykresy, tabele, raport QC, zbiory danych), z uwagą o narzędziach AI i miejscem na
+podpis; (2) **`Wyrocznia_DNA_NAUKOLATEK_pakiet.zip`** (17,7 MB, 467 plików, w korzeniu repo —
+nie commitować): `CZYTAJ_MNIE.txt` + `sprawozdanie/` + `wykaz_utworow/` + `kod/` (pełne drzewo
+robocze śledzone w Git + demonstrator i jego test; **bez** 158 pośrednich `oof_*.parquet` ze
+`results/probe/` — 102 MB, są na GitHubie, co wyjaśnia CZYTAJ_MNIE) + `dane/` (S_all, S_main,
+T_ids, lejki, MANIFEST — bez plomby) + `wyniki/` (kopie F1–F6 i T1–T7); (3) w sprawozdaniu pełny
+adres repo (https://github.com/TeamMichal-Alexander/genomic-variant-predictor) i wzmianka
+o paczce ZIP — docx przebudowany. Wcześniej w tej sesji: redesign demonstratora na
+minimalistyczny i zamiana długich myślników na "-" (prośby zespołu), zrzut Rys. 4 odświeżony.
+
+**Do zrobienia przed wysyłką (zespół):** podpisy na sprawozdaniu (osoba odpowiedzialna, opiekun
+z uczelni, nauczyciel, dyrektor + pieczątka) i na wykazie utworów; **commit i push nowych plików**
+(demonstrator, test, sprawozdanie, wykaz) — paczka i sprawozdanie odsyłają do repo, więc repo musi
+je zawierać; decyzja, co z **`docs/prezentacja.html`** (w paczce i wykazie, ale liczby z 18.11 —
+zaktualizować albo usunąć z wykazu); rozważyć GitHub Release z 6 checkpointami modeli (u Alexandra;
+wniosek wymieniał checkpointy jako rezultat zad. 2, w paczce jest tylko procedura treningu);
+sprawdzić w regulaminie formalną drogę złożenia (portal/e-mail/wersja papierowa).
+
+**Narzędzia AI:** Claude Code (Opus 5) — wykaz utworów, skrypt paczki, CZYTAJ_MNIE, aktualizacja
+sprawozdania; zawartość zaakceptował Michał.
