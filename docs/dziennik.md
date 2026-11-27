@@ -1851,3 +1851,20 @@ Chrome `--headless --print-to-pdf`). Alexander dorzuci swoje poprawki do HTML. `
 
 **Narzędzia AI:** Claude Code (Opus 5) — treść i skład slajdów, wykresy, eksport PDF;
 wytyczne designu i zakresu od Michała.
+
+## 2026-11-27 — Prezentacja: poprawki po uwagach zespołu (v2)
+
+**Problem wykryty przez zespół:** w wyeksportowanym PDF **nie było wykresów** — rysował je
+JavaScript, którego Chrome nie wykonał przy `--print-to-pdf` (podgląd HTML wyglądał dobrze,
+więc pierwsza kontrola tego nie złapała). **Naprawa u źródła:** wykresy to teraz **statyczne SVG**
+wpisane w plik przez `scratchpad/build_deck.py` (deck bez JS; PDF = podgląd z definicji);
+kontrola jakości robiona od tej pory **na samym PDF** (rasteryzacja PyMuPDF).
+
+**Pozostałe uwagi zespołu wdrożone:** 12 slajdów głównych zamiast 14 (połączone: model+metoda
+pomiaru; wynik testu czasowego+werdykty) · tytuły slajdów czarne, niebieski oszczędnie ·
+werdykty zwykłym tekstem zielonym/czerwonym zamiast „plakietek” · mniej kafelków — liczby
+w stylu pitch-decków (cienka linia nad liczbą), notki boczne bez tła · **kod QR do repozytorium**
+(slajd tytułowy mały + duży na „Dziękujemy”; generowany lokalnie biblioteką qrcode, wklejony
+jako data-URI). Układ: 12 + przerywnik + 4 zapasowe = 17 stron.
+
+**Narzędzia AI:** Claude Code (Opus 5); uwagi do designu i treści — Michał.
